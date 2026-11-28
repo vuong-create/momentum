@@ -45,6 +45,12 @@ export default function Layout({ children }: LayoutProps) {
 
       <main className="momentum-main">
         <div className="momentum-content">
+          {import.meta.env.VITE_MOMENTUM_TEST && (
+            <aside className="momentum-test-notice" aria-label="Test environment">
+              <strong>TEST</strong>
+              <span>Momentum Test · Experimental version. Changes here do not sync to your daily app.</span>
+            </aside>
+          )}
           {children}
         </div>
       </main>

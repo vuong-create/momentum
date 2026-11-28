@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:test": "vite --mode momentum-test --port 5174 --strictPort",
+    "build:test": "tsc -b && vite build --mode momentum-test",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "vitest run",

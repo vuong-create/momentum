@@ -1,3 +1,22 @@
+.momentum-test-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid #726139;
+  border-radius: 8px;
+  background: #211e16;
+  color: #ede0bd;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.momentum-test-notice strong {
+  letter-spacing: 0.08em;
+}
+
 /* Momentum App Shell styling now lives in:
    layout.css
    components.css
