@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Navigation from "./Navigation";
 import AppUpdateNotice from "../features/app-install/AppUpdateNotice";
 import "../styles/app-shell.css";
+import "../styles/instrument-system.css";
 
 type LayoutProps = {
   children: ReactNode;
@@ -10,7 +11,7 @@ type LayoutProps = {
 
 export default function Layout({ children }: LayoutProps) {
   return (
-    <div className="momentum-shell">
+    <div className={`momentum-shell${import.meta.env.VITE_MOMENTUM_TEST ? " instrument-system" : ""}`}>
       <div className="momentum-console-field" aria-hidden="true">
         <svg preserveAspectRatio="none">
           <defs>
@@ -49,6 +50,7 @@ export default function Layout({ children }: LayoutProps) {
             <aside className="momentum-test-notice" aria-label="Test environment">
               <strong>TEST</strong>
               <span>Momentum Test · Experimental version. Changes here do not sync to your daily app.</span>
+              <a href="/design-lab.html" style={{ color: 'inherit' }}>Explore Home concepts ↗</a>
             </aside>
           )}
           {children}

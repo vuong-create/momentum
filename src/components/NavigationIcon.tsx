@@ -1,3 +1,4 @@
+import { InstrumentIcon } from './InstrumentIcon';
 export type NavigationIconName =
   | "home"
   | "planner"
@@ -12,7 +13,7 @@ type NavigationIconProps = {
   name: NavigationIconName;
 };
 
-export function MomentumMark() {
+export function LegacyMomentumMark() {
   return (
     <svg
       className="momentum-mark"
@@ -67,7 +68,7 @@ export function MomentumMark() {
   );
 }
 
-export default function NavigationIcon({ name }: NavigationIconProps) {
+export function LegacyNavigationIcon({ name }: NavigationIconProps) {
   return (
     <svg
       className="navigation-illustration"
@@ -134,4 +135,11 @@ export default function NavigationIcon({ name }: NavigationIconProps) {
       )}
     </svg>
   );
+}
+
+export function MomentumMark() {
+  return import.meta.env.VITE_MOMENTUM_TEST ? <InstrumentIcon name="momentum" /> : <LegacyMomentumMark />;
+}
+export default function NavigationIcon({ name }: NavigationIconProps) {
+  return import.meta.env.VITE_MOMENTUM_TEST ? <InstrumentIcon name={name} /> : <LegacyNavigationIcon name={name} />;
 }

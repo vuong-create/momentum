@@ -413,7 +413,39 @@ export default function HomeDashboard() {
 
   return (
     <div className="living-home">
-      <header className="home-masthead">
+      {import.meta.env.VITE_MOMENTUM_TEST ? <>
+        <header className="instrument-home-header"><section className="living-home-time"><div className="instrument-time-heading"><span>Local time</span><span>{new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(today)}</span></div><PixelTerminalClock /></section><section className="instrument-reflection" aria-label="Daily reflection"><article className="daily-quote">
+              <blockquote className="font-quote">“{quote.text}”</blockquote>
+              <div className="daily-reflection-footer">
+                <cite>— {quote.author}</cite>
+                <button
+                  type="button"
+                  aria-pressed={quoteSaved}
+                  aria-label={`${quoteSaved ? "Remove" : "Save"} quote by ${quote.author}`}
+                  className={`daily-quote-save${quoteSaved ? " daily-quote-save-active" : ""}`}
+                  onClick={() => toggleQuote(quote)}
+                >
+                  {quoteSaved ? "♥ Saved" : "♡ Save"}
+                </button>
+              </div>
+            </article></section></header>
+        <aside className="instrument-home-companion"><MomentumXPCard summary={xpSummary} expanded={xpBreakdownOpen} onOpen={() => setXPBreakdownOpen(true)} /><article className="daily-idiom">
+              <div className="daily-idiom-heading">
+                <strong lang="zh-Hant">{idiom.text}</strong>
+                <button
+                  type="button"
+                  aria-pressed={idiomSaved}
+                  aria-label={`${idiomSaved ? "Remove" : "Save"} Chinese idiom ${idiom.text}`}
+                  className={`daily-quote-save${idiomSaved ? " daily-quote-save-active" : ""}`}
+                  onClick={() => toggleQuote(idiomQuote)}
+                >
+                  {idiomSaved ? "♥ Saved" : "♡ Save"}
+                </button>
+              </div>
+              <span>{idiom.pinyin}</span>
+              <p>{idiom.meaning}</p>
+            </article></aside>
+      </> : (      <header className="home-masthead">
         <div className="living-home-header">
           <section className="living-home-date-copy" aria-label="Today's date">
             <span className="living-home-label">
@@ -472,6 +504,7 @@ export default function HomeDashboard() {
           </div>
         </section>
       </header>
+)}
 
       <main className="living-home-main">
         <HomeTodo

@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => {
   const isTest = process.env.VERCEL_ENV !== 'production' &&
     (mode === 'momentum-test' || process.env.VERCEL_GIT_COMMIT_REF === 'momentum-test')
   return {
+  build: isTest ? { rollupOptions: { input: { app: 'index.html', designLab: 'design-lab.html' } } } : {},
   define: {
     'import.meta.env.VITE_MOMENTUM_BUILD_ID': JSON.stringify(buildId),
     'import.meta.env.VITE_MOMENTUM_TEST': JSON.stringify(isTest),

@@ -1,0 +1,156 @@
+/* Test-branch presentation layer. No storage, scheduling, or calculation changes.
+   Finance overrides are deliberately limited to Overview and Reports. */
+.momentum-shell.instrument-system {
+  --color-text-primary:#eeeeee;
+  --color-text-secondary:#cccccc;
+  --color-text-muted:#b4b4b4;
+  --color-text-disabled:#929292;
+  --color-border-subtle:#303030;
+  --color-border-default:#424242;
+  --color-border-strong:#686868;
+  background:#0c0c0c;
+}
+.instrument-system .momentum-console-field svg { opacity:.7; }
+.instrument-system .momentum-console-field circle { fill:#444; }
+.instrument-system .momentum-console-field path,.instrument-system .momentum-console-crosshair,.instrument-system .momentum-console-field small { display:none; }
+.instrument-system .momentum-content { padding:28px 30px 40px; max-width:1600px; }
+.instrument-system .momentum-dock { background:#181818; border-color:#444; box-shadow:none; }
+.instrument-system .dock-wordmark { background:#222; box-shadow:none; border-radius:10px; }
+.instrument-system .dock-wordmark-aura { display:none; }
+.instrument-system .dock-active-lens { background:#303030; box-shadow:none; border-color:#606060; }
+.instrument-system .dock-item.pillar-chinese { color:#e9949e; }
+.instrument-system .dock-item.pillar-athletics { color:#9ebfff; }
+.instrument-system .dock-item.pillar-cooking { color:#b9c9a0; }
+.instrument-system .dock-item.pillar-finance { color:#96cdb4; }
+.instrument-system .dock-item.pillar-happiness { color:#e2d6bd; }
+.instrument-system .dock-item:hover { filter:brightness(1.2); }
+.instrument-system :is(button,a,input,select,textarea):focus-visible { outline:2px solid #c2b0ef; outline-offset:3px; }
+.instrument-system .living-home { display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:24px; }
+.instrument-home-header { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:40px; padding:14px 0 4px; }
+.instrument-system .instrument-home-header .living-home-time { justify-self:stretch; text-align:left; min-width:0; }
+.instrument-time-heading { display:flex; justify-content:space-between; gap:12px; color:#b4b4b4; font-size:11px; }
+.instrument-system .pixel-terminal-clock { width:100%; margin:18px 0; }
+.instrument-system .pixel-terminal-time { justify-content:flex-start; font-size:clamp(44px,5vw,76px); letter-spacing:-.06em; }
+.instrument-system .pixel-terminal-time::after { display:none; }
+.instrument-timer-track { height:10px; border:1px solid #555; border-radius:2px; overflow:hidden; background:#242424; }
+.instrument-timer-track > span { display:block; width:100%; height:100%; background:#bbb; transform-origin:left; }
+.instrument-timer-labels { display:flex; justify-content:space-between; gap:10px; color:#b4b4b4; font-size:10px; margin-top:8px; }
+.instrument-reflection { border-left:1px solid #383838; padding-left:30px; display:flex; align-items:center; min-width:0; }
+.instrument-system .instrument-reflection .daily-quote { width:100%; }
+.instrument-system .instrument-reflection blockquote { font-size:clamp(22px,2.2vw,30px); line-height:1.3; color:#dedbe5; margin-bottom:18px; }
+.instrument-system .daily-quote cite { color:#b4b4b4; font-size:11px; }
+.instrument-system .daily-quote-save { font-size:11px; min-height:32px; }
+.instrument-home-companion { grid-column:2; grid-row:2; min-width:0; display:flex; flex-direction:column; gap:18px; }
+.instrument-system .living-home-main { grid-column:1; grid-row:2; min-width:0; padding:22px; background:#151515; border:1px solid #383838; border-radius:12px; align-self:start; }
+.instrument-system .home-todo-heading h2 { font-size:28px; }
+.instrument-system .home-todo-input-strip { background:#222; border-color:#555; border-radius:7px; box-shadow:none; }
+.instrument-system .home-todo-input-strip:focus-within { background:#242424; transform:none; }
+.instrument-system .home-todo-strip { background:transparent; border:0; border-bottom:1px solid #383838; box-shadow:none; border-radius:0; min-height:44px; padding:7px 2px; }
+.instrument-system .home-todo-strip:hover { background:#222; transform:none; }
+.instrument-system .home-todo-today-list { display:flex; max-height:500px; gap:2px; }
+.instrument-system .home-todo-title { font-size:13px; }
+.instrument-system .home-week-view,.instrument-system .home-thoughts { grid-column:1/-1; }
+.instrument-system .home-week-view { margin-top:0; }
+.instrument-system .home-week-day { background:#151515; border-color:#383838; box-shadow:none; }
+.instrument-system .home-thoughts-box { background:#141414; border-color:#444; box-shadow:none; }
+.instrument-system .instrument-home-companion .daily-idiom { padding:18px; border:1px solid #383838; border-radius:12px; background:#151515; }
+.instrument-system .daily-idiom strong { font-size:26px; letter-spacing:.16em; color:#efbec6; }
+.instrument-system .daily-idiom > span,.instrument-system .daily-idiom p { font-size:12px; line-height:1.6; color:#b4b4b4; }
+.instrument-xp { display:block; width:100%; border:1px solid #50465e; border-radius:12px; background:#151515; padding:18px; color:#d9cdef; text-align:left; cursor:pointer; }
+.instrument-xp:hover { background:#1b1b1b; border-color:#a394bf; }
+.instrument-xp-heading,.instrument-xp-values { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12px; }
+.instrument-xp-heading > span:last-child { border:1px solid #54495f; padding:4px 7px; border-radius:4px; font-size:10px; }
+.instrument-xp-dial { position:relative; display:block; width:min(100%,210px); aspect-ratio:1; margin:18px auto; color:#aa96c9; }
+.instrument-xp-dial > svg { width:100%; height:100%; }
+.instrument-xp-center { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:7px; }
+.instrument-xp-center > svg { width:28px; height:28px; }
+.instrument-xp-center strong { font:48px/1 var(--font-pixel); color:#eee7fa; }
+.instrument-xp-center small { font-size:9px; letter-spacing:.15em; }
+.instrument-xp-values small { font-size:10px; }
+.instrument-xp-segments { display:flex; gap:3px; margin:12px 0; }
+.instrument-xp-segments i { height:5px; background:#3b3448; flex:1; }
+.instrument-xp-segments i.is-filled { background:#c2b0ef; }
+.instrument-xp-paths { display:flex; justify-content:space-between; gap:8px; border-top:1px solid #383838; margin-top:18px; padding-top:14px; }
+.instrument-xp-paths svg { width:22px; height:22px; }
+/* Existing controls stay wired to the shared planner/habit services. */
+.instrument-system :is(.planner-page,.progress-page,.athletics-page) { color:#eee; }
+.instrument-system :is(.planner-composer,.planner-day-card,.planner-month-overview,.task-ledger,.habit-manager,.progress-calendar,.progress-detail,.habit-week,.athletics-training-calendar,.athletics-builder,.athletics-block-templates) { background:#151515; border-color:#383838; border-radius:12px; box-shadow:none; }
+.instrument-system :is(.planner-page,.progress-page,.athletics-page) :is(input,select,textarea) { background:#242424; border-color:#555; color:#eee; }
+.instrument-system :is(.planner-page,.progress-page,.athletics-page) :is(input,textarea)::placeholder { color:#aaa; }
+.instrument-system :is(.planner-page,.progress-page,.athletics-page) :is(h1,h2,h3) { color:#eee; }
+.instrument-system :is(.planner-day-card,.planner-task,.athletics-workout-card,.athletics-block-day) { box-shadow:none; background:#202020; border-color:#3b3b3b; }
+.instrument-system .planner-day-card { border-radius:8px; }
+.instrument-system .pixel-atlas { --cell:22px; }
+.instrument-system .progress-calendar { padding:22px; }
+.instrument-system .pixel-weeks button { border-radius:2px; }
+.instrument-system .athletics-block-week { background:#151515; border-color:#383838; }
+.instrument-system .athletics-block-week>div { min-width:0; grid-template-columns:repeat(7,minmax(0,1fr)); }
+.instrument-system .athletics-block-day { min-width:0; padding:10px 8px; }
+.instrument-system .athletics-block-day button { background:#242424; border-color:#555; border-radius:5px; overflow-wrap:anywhere; }
+.instrument-system .athletics-block-day button.status-completed { border-top-color:#b4ccb8; }
+.instrument-system .athletics-week-board { min-width:0; grid-template-columns:repeat(7,minmax(0,1fr)); }
+.instrument-system .athletics-week-dropzone { background:#151515; border-color:#383838; }
+.instrument-system .athletics-tabs button { background:transparent; border-radius:5px; }
+.instrument-system .athletics-tabs button.is-selected { background:#303030; color:#eee; }
+/* Deliberately do not target finance-page, finance-tabs or generic finance-panel:
+   rejected Ledger/Budget/Goals/Accounts screens must retain their own design. */
+.instrument-system :is(.finance-overview,.finance-reports-view) { --finance-line:#383838; color:#eee; }
+.instrument-system :is(.finance-overview,.finance-reports-view) .finance-panel { background:#151515; border:1px solid #383838; border-radius:12px; box-shadow:none; }
+.instrument-system :is(.finance-overview,.finance-reports-view) :is(h2,h3,strong) { color:#eee; }
+.instrument-system :is(.finance-overview,.finance-reports-view) :is(p,small,.text-label) { color:#b4b4b4; }
+.instrument-system :is(.finance-overview,.finance-reports-view) :is(input,select) { background:#242424; color:#eee; border-color:#555; }
+.instrument-system .finance-overview .finance-net-worth>div:first-child { background:none; }
+.instrument-system .finance-overview .finance-month-strip { background:#151515; border-radius:8px; }
+.instrument-system .finance-overview .finance-month-strip article { padding:18px; }
+.instrument-system .finance-overview .finance-month-strip strong { font-family:var(--font-pixel); font-size:24px; }
+.instrument-system .finance-overview .finance-category-summary article { background:transparent; border-radius:0; box-shadow:none; }
+.instrument-system .finance-overview .finance-category-summary article:hover { background:#222; transform:none; }
+.instrument-system .finance-overview .finance-recent article { background:transparent; box-shadow:none; border-radius:0; }
+.instrument-system .finance-reports-view .finance-report-hero { background:#151515; }
+.instrument-system .finance-reports-view .finance-review-category-track { background:#383838; }
+.instrument-finance-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.instrument-finance-summary article { display:grid; gap:12px; padding:22px; background:#151515; border:1px solid #383838; border-radius:8px; }
+.instrument-finance-summary article > span { font-size:12px; color:#ccc; }
+.instrument-finance-summary strong { font:28px var(--font-pixel); }
+.instrument-finance-summary small { font-size:10px; color:#b4b4b4; }
+.instrument-system .finance-overview .finance-net-worth { grid-template-columns:1fr; min-height:0; }
+.instrument-system .finance-overview .finance-net-worth > div:first-child { padding:18px 24px; display:block; }
+.instrument-system .finance-overview .finance-allocation-hero > strong { font:22px var(--font-pixel); margin:12px 0; }
+.instrument-system .finance-overview .finance-flow-chart { padding:24px; border-top:1px solid #383838; }
+.instrument-system .finance-overview .finance-flow-chart .income { background:#a8cfba; }
+.instrument-system .finance-overview .finance-flow-chart .expense { background:#888; }
+.instrument-system .finance-overview .finance-category-summary-v2 > div { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 24px; }
+.instrument-system .finance-overview .finance-category-body header { font-size:12px; color:#ddd; }
+.instrument-system .finance-overview .finance-category-body>small { font-size:10px; color:#b4b4b4; }
+.instrument-system .finance-overview .finance-category-body>i span { background:#a8cfba; box-shadow:none; }
+.instrument-system .finance-reports-view .finance-category-orbit { position:relative; width:260px; height:260px; box-shadow:none; }
+.instrument-system .finance-reports-view .finance-report-categories { grid-template-columns:minmax(0,1fr); }
+.instrument-system .finance-reports-view .finance-category-orbit { margin:0 auto 20px; max-width:100%; }
+.instrument-system .finance-category-orbit .instrument-category-donut { position:absolute; inset:0; width:100%; height:100%; }
+.instrument-system .finance-reports-view .finance-category-orbit > div { position:relative; background:transparent; max-width:180px; }
+.instrument-system .finance-reports-view .finance-review-hero { background:#202020; }
+.instrument-system .finance-reports-view .finance-category-ranks article { font-size:12px; }
+.instrument-system .finance-reports-view .finance-category-ranks article > span { color:#ddd; }
+.instrument-system .home-thoughts-box textarea { background:#141414; box-shadow:none; }
+@media(max-width:1000px) {
+  .instrument-system .momentum-content { padding:24px 20px; }
+  .instrument-system .living-home { grid-template-columns:minmax(0,1fr) 235px; gap:18px; }
+  .instrument-home-header { gap:24px; }
+  .instrument-reflection { padding-left:20px; }
+}
+@media(max-width:760px) {
+  .instrument-finance-summary { grid-template-columns:1fr; }
+  .instrument-system .finance-overview .finance-category-summary-v2 > div { grid-template-columns:1fr; }
+  .instrument-system .living-home { grid-template-columns:minmax(0,1fr); }
+  .instrument-home-header { grid-template-columns:1fr; gap:18px; }
+  .instrument-reflection { border-left:0; border-top:1px solid #383838; padding:18px 0 0; }
+  .instrument-home-companion { grid-column:1; grid-row:3; display:grid; grid-template-columns:1fr 1fr; align-items:start; }
+  .instrument-system .living-home-main { grid-row:2; padding:16px; }
+  .instrument-system .athletics-block-week>div,.instrument-system .athletics-week-board { grid-template-columns:1fr; }
+}
+@media(max-width:480px) {
+  .instrument-system .momentum-content { padding:18px 12px; }
+  .instrument-home-companion { grid-template-columns:1fr; }
+  .instrument-time-heading { font-size:10px; }
+}
+@media(prefers-reduced-motion:reduce) { .instrument-system .instrument-xp { transition:none; } }

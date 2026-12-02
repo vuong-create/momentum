@@ -112,6 +112,7 @@ export default function FinanceOverview({
   }
 
   return <div className="finance-overview finance-overview-v2">
+    {import.meta.env.VITE_MOMENTUM_TEST && <section className="instrument-finance-summary"><article><span>Expense budget left</span><strong className="finance-balance-value">{formatMoney(expenseCategories.reduce((total, row) => total + row.remaining, 0))}</strong><small>Allocation + carry-in + adjustments − spent</small></article><article><span>Income received</span><strong className="finance-balance-value">{formatMoney(current.income)}</strong><small>This month</small></article><article><span>Invested this month</span><strong className="finance-balance-value">{formatMoney(current.invested)}</strong><small>Contributions, not market value</small></article></section>}
     <section className="finance-net-worth finance-month-focus finance-panel">
       <div className="finance-allocation-hero">
         <header>

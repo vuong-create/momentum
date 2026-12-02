@@ -1,0 +1,12 @@
+.icon-refinements { margin: 0 16px 24px; padding: 30px; background: #0e1117; border: 1px solid #39414d; border-radius: 12px; color: #e9ecf2; }
+.icon-refinements header { padding-bottom: 22px; margin-bottom: 20px; border-bottom: 1px solid #343b46; }
+.icon-refinements header > span { color: #c2b0ef; letter-spacing: .12em; font-size: 11px; }
+.icon-refinements h2 { font: 30px 'Geist Pixel', sans-serif; margin: 12px 0; }
+.icon-refinements header p { font-size: 13px; color: #b0bbcd; margin: 0; }
+.refinement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.refinement-grid article { padding: 16px 22px; background: #151a22; border: 1px solid #343d4a; border-radius: 9px; }
+.refinement-title { display: flex; align-items: center; gap: 12px; }.refinement-title strong { font: 16px 'Geist Pixel', sans-serif; }.refinement-title h3 { font-size: 13px; margin: 0; font-weight: 400; color: #d1d7e1; }
+.refinement-large { width: 84px; height: 84px; margin: 12px auto; display: grid; place-items: center; border: 1px solid #414d5f; border-radius: 12px; background: #1d2531; }.refinement-large svg { width: 56px; height: 56px; }
+.refinement-grid footer { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid #343d4a; padding-top: 12px; }.refinement-grid footer p { font-size: 11px; line-height: 1.5; color: #b9c3d1; margin: 0; max-width: 180px; }.refinement-grid footer > div { display: flex; gap: 14px; align-items: flex-end; }.refinement-grid footer span { display: grid; justify-items: center; gap: 6px; font-size: 9px; }.refinement-grid footer svg { width: 20px; height: 20px; }.refinement-grid footer span:last-child svg { width: 28px; height: 28px; }
+.approved-icons { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; border-top: 1px solid #343b46; margin-top: 22px; padding-top: 20px; }.approved-icons > div { display: grid; justify-items: center; gap: 8px; }.approved-icons > div:first-child { justify-items: start; color: #c5cedb; }.approved-icons strong { font-size: 12px; font-weight: 500; }.approved-icons span { font-size: 10px; }.approved-icons svg { width: 27px; height: 27px; }
+@media (max-width: 700px) { .icon-refinements { padding: 18px; margin-inline: 8px; }.refinement-grid { grid-template-columns: minmax(0, 1fr); }.icon-refinements h2 { font-size: 25px; } }

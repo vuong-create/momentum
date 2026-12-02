@@ -1,0 +1,88 @@
+.orbit {
+  --o-bg: #0c0e12;
+  --o-panel: #12151b;
+  --o-raised: #1b2029;
+  --o-line: #323943;
+  --o-text: #edf0f4;
+  --o-muted: #a8b2c2;
+  --o-violet: #c2b0ef;
+  --o-ice: #b0d5e8;
+  position: relative;
+  margin: 0 16px 24px;
+  padding: 0 24px 22px;
+  isolation: isolate;
+  color: var(--o-text);
+  background-color: var(--o-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='1' cy='1' r='.8' fill='%23434c5c' fill-opacity='.55'/%3E%3C/svg%3E");
+  border: 1px solid var(--o-line);
+  border-radius: 16px;
+  font-family: 'Geist', sans-serif;
+  font-size: 13px;
+}
+/* Home palette study: neutral surfaces, with the approved pillar accents retained. */
+.orbit:has(.orbit-masthead) {
+  --o-bg: #0c0c0c;
+  --o-panel: #151515;
+  --o-raised: #222222;
+  --o-line: #383838;
+  --o-text: #eeeeee;
+  --o-muted: #b4b4b4;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='1' cy='1' r='.8' fill='%23444444' fill-opacity='.55'/%3E%3C/svg%3E");
+}
+.orbit:has(.orbit-masthead) .orbit-dock { background: #181818; border-color: #444444; }
+.orbit:has(.orbit-masthead) .orbit-dock-active { background: #303030; border-color: #606060; }
+.orbit:has(.orbit-masthead) .orbit-dock-divider { background: #484848; }
+.orbit:has(.orbit-masthead) .orbit-add { background: #222222; border-color: #585858; }
+.orbit:has(.orbit-masthead) .orbit-add button { border-color: #484848; }
+.orbit:has(.orbit-masthead) .orbit-task { border-bottom-color: #303030; }
+.orbit:has(.orbit-masthead) .orbit-task:hover { background: #222222; }
+.orbit:has(.orbit-masthead) .orbit-task-toggle:hover { background: #303030; border-color: #585858; }
+.orbit:has(.orbit-masthead) .orbit-task-note { color: #bbbbbb; border-color: #484848; }
+.orbit:has(.orbit-masthead) .orbit-task-done .orbit-task-toggle { background: #292929; }
+.orbit:has(.orbit-masthead) .orbit-thoughts textarea { background: #141414; border-color: #3a3a3a; }
+.orbit:has(.orbit-masthead) .orbit-tag, .orbit:has(.orbit-masthead) .orbit-idiom-glyphs > span { background: #242424; }
+.orbit:has(.orbit-masthead) .orbit-week-track i { background: #404040; }
+.orbit:has(.orbit-masthead) .orbit-week-track i.lit { background: #cccccc; }
+.orbit button { color: inherit; }
+.orbit button:focus-visible, .orbit input:focus-visible, .orbit textarea:focus-visible { outline: 2px solid var(--o-ice); outline-offset: 3px; }
+.orbit svg { width: 26px; height: 26px; display: block; flex-shrink: 0; }
+.orbit-topline { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--o-line); }
+.orbit-wordmark { display: flex; align-items: center; gap: 10px; font-size: 20px; letter-spacing: -.05em; }
+.orbit-wordmark > svg { color: var(--o-violet); width: 29px; height: 29px; }.orbit-wordmark-dot { color: var(--o-violet); }
+.orbit-top-caption { color: var(--o-muted); font-size: 11px; }.orbit-environment { font-size: 10px; color: var(--o-muted); letter-spacing: .06em; }
+.orbit-workspace { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 26px; padding-top: 26px; }
+.orbit-dock { display: flex; flex-direction: column; align-items: center; gap: 8px; align-self: start; padding: 0 7px 16px; background: #161a21; border: 1px solid #414956; border-radius: 18px; box-shadow: 0 12px 24px #00000038; }
+.orbit-dock-grip { color: var(--o-muted); font-size: 22px; line-height: 24px; letter-spacing: 3px; }
+.orbit-dock-item { width: 42px; min-height: 42px; display: grid; place-items: center; position: relative; color: var(--o-muted); }.orbit-dock-item > span { display: none; }
+.orbit-dock-active { border: 1px solid #59616d; background: #2a303b; border-radius: 10px; color: #e4d3b1; }.orbit-dock-active::before { content: ''; width: 3px; height: 15px; border-radius: 2px; background: var(--o-violet); position: absolute; left: -10px; }
+.orbit-dock-divider { width: 18px; height: 1px; background: #454d58; margin: 4px 0; }
+.orbit-main { min-width: 0; }.orbit-masthead { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 36px; margin-bottom: 26px; align-items: stretch; }
+.orbit-module-label { display: flex; align-items: center; gap: 8px; color: var(--o-muted); font-size: 10px; letter-spacing: .03em; }
+.orbit-live-dot { width: 5px; height: 5px; background: var(--o-ice); border-radius: 50%; }.orbit-time-date { margin-left: auto; }
+.orbit-time-face { display: flex; align-items: baseline; gap: 3px; margin: 14px 0 17px; font: 400 clamp(40px, 5vw, 68px)/1 'Geist Pixel', sans-serif; letter-spacing: -.07em; color: #e1e8f4; font-variant-numeric: tabular-nums; }
+.orbit-colon { color: #8599b2; padding: 0 2px; }.orbit-time-face > div { display: flex; flex-direction: column; gap: 7px; margin-left: 16px; letter-spacing: 0; }.orbit-time-face b { font: 400 12px 'Geist', sans-serif; color: var(--o-ice); }.orbit-time-face small { font: 10px 'Geist', sans-serif; color: var(--o-muted); }
+.orbit-day-scale { display: flex; align-items: center; justify-content: space-between; position: relative; height: 12px; }.orbit-day-scale > i { width: 1px; height: 4px; background: #556274; }.orbit-day-scale > i.major { height: 10px; background: #8492a6; }.orbit-day-scale > span { position: absolute; top: -2px; width: 3px; height: 15px; background: var(--o-ice); box-shadow: 0 0 8px #afd6ef55; }.orbit-scale-labels { display: flex; justify-content: space-between; font-size: 9px; color: var(--o-muted); margin-top: 6px; }
+.orbit-quote { border-left: 1px solid var(--o-line); padding-left: 28px; display: flex; flex-direction: column; min-width: 0; }.orbit-quote .orbit-module-label { justify-content: space-between; }.orbit-quote .orbit-module-label > div { display: flex; align-items: center; gap: 8px; }.orbit-quote button { background: transparent; border: 0; min-height: 26px; min-width: 26px; font-size: 10px; padding: 4px; color: var(--o-muted); }.orbit-quote button:hover { color: var(--o-text); background: var(--o-raised); }.orbit-quote blockquote { margin: auto 0; padding: 12px 0; font: italic 27px/1.12 'Cormorant Garamond', serif; color: #dad8ea; text-wrap: balance; animation: orbit-quote-in 180ms ease-out; }.orbit-quote-credit { display: flex; align-items: center; justify-content: space-between; gap: 12px; }.orbit-quote cite { font: normal 10px 'Geist', sans-serif; color: var(--o-muted); }.orbit-quote button[aria-pressed=true] { color: var(--o-violet); }
+.orbit-columns { display: grid; grid-template-columns: minmax(0, 1fr) 258px; gap: 22px; }.orbit-primary, .orbit-secondary { min-width: 0; }
+.orbit-panel { background: var(--o-panel); border: 1px solid var(--o-line); border-radius: 12px; position: relative; }.orbit-panel::before { content: ''; position: absolute; top: -1px; left: 18px; width: 30px; height: 2px; background: #9caec1; }
+.orbit-tasks { padding: 20px 20px 12px; }.orbit-tasks-heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 20px; }.orbit-section-index { font-size: 9px; letter-spacing: .12em; color: var(--o-muted); }.orbit-tasks h1 { font: 400 27px/1.1 'Geist Pixel', sans-serif; letter-spacing: -.04em; margin: 8px 0 0; }.orbit-tasks h1 > span { color: var(--o-violet); }.orbit-count { display: grid; gap: 5px; justify-items: end; color: var(--o-muted); font-size: 9px; }.orbit-count b { font: 24px 'Geist Pixel', sans-serif; color: var(--o-text); }
+.orbit-add { display: flex; align-items: center; gap: 8px; border: 1px solid #515c6d; background: #1b222c; border-radius: 7px; margin-bottom: 12px; padding: 0 10px; }.orbit-add label { font-size: 22px; color: var(--o-muted); }.orbit-add input { min-width: 0; width: 100%; flex: 1; height: 42px; border: 0; background: transparent; color: var(--o-text); font-size: 12px; }.orbit-add input::placeholder { color: #b7c0cf; }.orbit-add button { border: 0; border-left: 1px solid #465164; background: transparent; padding: 4px 0 4px 12px; min-height: 30px; font-size: 11px; white-space: nowrap; }.orbit-add button:hover { color: var(--o-ice); }
+.orbit-task { display: flex; align-items: center; gap: 10px; min-height: 43px; padding: 2px 0; border-bottom: 1px solid #2a313b; transition: background 140ms ease; }.orbit-task:last-child { border: 0; }.orbit-task:hover { background: #1b2029; }.orbit-task-toggle { display: grid; place-items: center; width: 31px; min-height: 36px; flex-shrink: 0; padding: 5px; border: 1px solid transparent; background: transparent; border-radius: 6px; }.orbit-task-toggle svg { width: 21px; height: 21px; }.orbit-task-toggle:hover { background: #282e39; border-color: #536073; }.orbit-task-name { font-size: 12px; min-width: 0; overflow-wrap: anywhere; }.orbit-task-note { font-size: 9px; color: #b6bed0; border: 1px solid #414958; border-radius: 3px; padding: 2px 4px; white-space: nowrap; }.orbit-task-pillar { font-size: 9px; margin-left: auto; padding-left: 8px; }.orbit-task-done .orbit-task-name { color: var(--o-muted); text-decoration: line-through; }.orbit-task-done .orbit-task-toggle { background: #232e2c; }
+.orbit-task-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--o-line); color: var(--o-muted); font-size: 10px; }.orbit-status-dots { display: flex; flex-wrap: wrap; gap: 4px; max-width: 100px; }.orbit-status-dots i { width: 4px; height: 4px; background: #566174; }.orbit-status-dots i.lit { background: #b5d5c0; }
+.orbit-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 10px; color: var(--o-muted); }.orbit-rank { padding: 16px 18px; border-color: #4b445d; }.orbit-rank::before { background: var(--o-violet); }.orbit-tag { color: #d2c5ea; padding: 4px 7px; border: 1px solid #554a68; border-radius: 4px; font-size: 9px; background: #282231; }
+.orbit-rank-button { width: 100%; border: 0; padding: 0; background: transparent; text-align: left; display: block; }.orbit-dial { position: relative; width: min(100%, 190px); margin: 12px auto 6px; aspect-ratio: 1; color: #8c7da9; }.orbit .orbit-dial-svg { width: 100%; height: 100%; }.orbit-outer-ring { opacity: .5; }.orbit-tick { stroke: #4a4258; stroke-width: 2; }.orbit-tick-lit { stroke: var(--o-violet); stroke-width: 2; }.orbit-inner-ring { stroke: #40394e; stroke-width: 1; }.orbit-progress-arc { stroke: var(--o-violet); stroke-width: 2; transition: stroke-dasharray 250ms ease; }.orbit-dial-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }.orbit-dial-center svg { width: 27px; height: 27px; color: var(--o-violet); transition: transform 250ms ease; }.orbit-rank-button:hover .orbit-dial-center svg { transform: rotate(12deg); }.orbit-dial-center > span { font-size: 8px; letter-spacing: .2em; color: #c3b5d9; }.orbit-dial-center strong { font: 42px/1 'Geist Pixel', sans-serif; color: #eee7fa; }
+.orbit-xp-numbers { display: flex; align-items: baseline; justify-content: space-between; font-size: 11px; color: #d3c5e8; }.orbit-xp-numbers strong { font-weight: 500; font-size: 16px; }.orbit-xp-numbers small { font-size: 10px; font-weight: 400; color: #b8adc9; }.orbit-xp-pixels { display: flex; gap: 3px; margin-top: 9px; }.orbit-xp-pixels i { flex: 1; height: 5px; background: #3b3448; }.orbit-xp-pixels i.lit { background: var(--o-violet); }.orbit-next-level { display: flex; justify-content: space-between; gap: 8px; color: #bfb2d4; font-size: 9px; margin-top: 9px; }.orbit-pillar-miniatures { display: flex; justify-content: space-between; border-top: 1px solid #39333f; margin-top: 16px; padding-top: 12px; }.orbit-pillar-miniatures svg { width: 20px; height: 20px; }.orbit-pillar-levels { margin-top: 12px; padding-top: 4px; }.orbit-pillar-levels > div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 11px; color: #bfb2d4; }
+.orbit-idiom { margin-top: 18px; padding: 14px 18px; }.orbit-idiom::before { background: #bd858e; }.orbit-idiom button { font-size: 10px; background: transparent; border: 0; min-height: 26px; color: var(--o-muted); }.orbit-idiom button:hover, .orbit-idiom button[aria-pressed=true] { color: #efc6cd; }.orbit-idiom-glyphs { display: flex; justify-content: space-between; gap: 8px; margin: 12px 0 10px; }.orbit-idiom-glyphs > span { display: grid; place-items: center; flex: 1; min-width: 0; aspect-ratio: 1; border: 1px solid #634a52; border-radius: 3px; background: #241e25; color: #f0bdc6; font-size: 23px; }.orbit-pinyin { font-size: 10px; color: #c0a8b0; }.orbit-idiom p { margin: 8px 0 0; font-size: 11px; line-height: 1.5; color: var(--o-muted); }
+.orbit-week { margin-top: 22px; padding: 0 2px; }.orbit-week-heading { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; margin-bottom: 12px; }.orbit-week h2, .orbit-thoughts h2 { font: 18px 'Geist Pixel', sans-serif; margin: 0; }.orbit-week-heading > span { font-size: 10px; color: var(--o-muted); }.orbit-week-heading b { font-weight: 400; color: var(--o-ice); margin-left: 12px; }.orbit-week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }.orbit-week-track { display: flex; gap: 3px; }.orbit-week-track i { flex: 1; height: 7px; background: #3c424e; }.orbit-week-track i.lit { background: #b8c6dc; }.orbit-week-days > div > span { display: block; color: var(--o-muted); font-size: 9px; margin-top: 7px; }
+.orbit-thoughts { display: flex; gap: 28px; align-items: center; margin-top: 24px; padding: 18px 0; border-top: 1px solid var(--o-line); border-bottom: 1px solid var(--o-line); }.orbit-thoughts h2 { margin-top: 5px; }.orbit-thoughts textarea { background: #11151b; color: var(--o-text); border: 1px solid #333e4d; border-radius: 5px; padding: 12px; min-height: 56px; flex: 1; min-width: 0; resize: vertical; font-size: 12px; }.orbit-thoughts textarea::placeholder { color: var(--o-muted); }.orbit-thought-mark { color: var(--o-muted); font-size: 22px; }.orbit-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 9px; color: var(--o-muted); padding-top: 16px; }
+@keyframes orbit-quote-in { from { opacity: .4; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 1100px) { .orbit { padding-inline: 18px; }.orbit-workspace { gap: 20px; grid-template-columns: 56px minmax(0, 1fr); }.orbit-columns { grid-template-columns: minmax(0, 1fr) 225px; gap: 18px; }.orbit-tasks { padding: 16px; }.orbit-tasks h1 { font-size: 23px; }.orbit-task-note { display: none; }.orbit-masthead { gap: 24px; }.orbit-quote { padding-left: 22px; }.orbit-time-face { font-size: 54px; }.orbit-time-face > div { margin-left: 10px; }.orbit-time-face small { display: none; } }
+@media (max-width: 850px) { .orbit-columns { grid-template-columns: minmax(0, 1fr); }.orbit-secondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }.orbit-idiom { margin-top: 0; }.orbit-masthead { grid-template-columns: minmax(0, 1fr); gap: 20px; }.orbit-quote { border-left: 0; padding: 14px 0 0; border-top: 1px solid var(--o-line); }.orbit-quote blockquote { font-size: 24px; }.orbit-top-caption { display: none; }.orbit-time-face { font-size: 64px; }.orbit-time-face small { display: block; }.orbit-task-note { display: inline; } }
+@media (max-width: 560px) { .orbit { padding: 0 12px 16px; margin-inline: 8px; border-radius: 10px; }.orbit-topline { min-height: 56px; gap: 10px; }.orbit-environment { font-size: 9px; }.orbit-wordmark { font-size: 17px; }.orbit-workspace { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; }.orbit-dock { align-self: stretch; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 3px; padding: 6px; border-radius: 10px; }.orbit-dock-grip, .orbit-dock-divider { display: none; }.orbit-dock-item { width: 30px; min-height: 32px; }.orbit-dock-item svg { width: 21px; height: 21px; }.orbit-dock-active::before { display: none; }.orbit-secondary { grid-template-columns: minmax(0, 1fr); }.orbit-time-face { font-size: 52px; }.orbit-masthead { gap: 16px; margin-bottom: 18px; }.orbit-quote { padding-top: 12px; }.orbit-tasks { padding: 14px 10px; }.orbit-tasks h1 { font-size: 22px; }.orbit-task-note, .orbit-task-pillar { display: none; }.orbit-task-name { font-size: 13px; }.orbit-task { min-height: 45px; gap: 6px; }.orbit-count { flex-shrink: 0; }.orbit-count b { font-size: 20px; }.orbit-week-heading { flex-wrap: wrap; gap: 8px; }.orbit-week-days { gap: 4px; }.orbit-week-track { gap: 2px; }.orbit-add input { font-size: 13px; }.orbit-thoughts { flex-direction: column; align-items: stretch; gap: 12px; }.orbit-thought-mark { display: none; }.orbit-time-date { font-size: 9px; } }
+@media (prefers-reduced-motion: reduce) { .orbit *, .orbit *::before { animation: none !important; transition: none !important; }.orbit-rank-button:hover .orbit-dial-center svg { transform: none; } }
+.orbit-half-hour { position: relative; height: 12px; overflow: hidden; background: #242424; border: 1px solid #484848; border-radius: 2px; }
+.orbit-half-hour-fill { position: absolute; inset: 0; background: #bcbcbc; transform-origin: left; }
+.orbit-half-hour-ticks { position: absolute; inset: 0; display: flex; align-items: end; justify-content: space-between; }
+.orbit-half-hour-ticks i { width: 1px; height: 4px; background: #101010; }
+.orbit-half-hour-ticks i.major { height: 8px; }
+
