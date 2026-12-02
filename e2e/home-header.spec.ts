@@ -12,7 +12,7 @@ for (const width of [1440, 1100, 768, 390, 320]) {
     await page.evaluate(() => document.fonts.ready);
     const date = (await page.locator(".living-home-date-copy").boundingBox())!;
     const clock = (await page.locator(".living-home-time").boundingBox())!;
-    const xp = (await page.locator(".momentum-level-display").boundingBox())!;
+    const xp = (await page.locator(".instrument-xp").boundingBox())!;
     expect(date.x + date.width).toBeLessThanOrEqual(clock.x);
     expect(xp.y).toBeGreaterThanOrEqual(Math.max(date.y + date.height, clock.y + clock.height));
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -21,6 +21,7 @@ for (const width of [1440, 1100, 768, 390, 320]) {
       const reflection = (await page.getByRole("region", { name: "Daily reflection" }).boundingBox())!;
       expect(reflection.x).toBeGreaterThan(xp.x + xp.width);
     }
+    if (width === 1440) await page.screenshot({ path: "/tmp/momentum-main-xp-background.png", fullPage: true });
   });
 }
 
@@ -39,8 +40,11 @@ test("both reflections retain independent saves after reload", async ({ page }) 
 
 test("progression details still open and compact tasks remain two columns", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".momentum-level-fill")).toHaveAttribute("style", "width: 0%;");
-  await page.getByRole("button", { name: /Open progression details/ }).click();
+  await expect(page.locator(".instrument-xp-segments .is-filled")).toHaveCount(0);
+  const xpButton = page.getByRole("button", { name: /Open progression details/ });
+  await xpButton.focus();
+  await expect(xpButton).toBeFocused();
+  await xpButton.press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Close", exact: true }).click();
   const input = page.getByRole("textbox", { name: "Add a task for today" });
