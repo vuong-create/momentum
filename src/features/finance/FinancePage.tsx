@@ -29,6 +29,7 @@ import { confirmFinanceRecurring, createFinanceRecurring, dueFinanceRecurring, s
 
 import "./finance.css";
 import "./components/finance-pixel-controls.css";
+import "./components/finance-quick-entry.css";
 
 type FinanceView = "transactions" | "budget" | "goals" | "accounts" | "reports";
 const tabs: Array<{ id: FinanceView; label: string; mark: string }> = [

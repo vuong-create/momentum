@@ -88,6 +88,9 @@ test("combined Finance reports show monthly spending, pace, and spending room", 
   await page.setViewportSize({ width: 1440, height: 900 });
   await sections.getByRole("button", { name: /Reports/ }).click();
   const rentLedger = page.getByRole("button", { name: "View transactions for Reports test rent" });
+  await expect(rentLedger).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(rentLedger).toHaveCSS("border-top-width", "0px");
+  await expect(rentLedger).toHaveCSS("width", "24px");
   await rentLedger.click();
   const filters = page.getByRole("region", { name: "Ledger filters" });
   const ledgerRows = page.locator(".finance-transaction-table > article");
@@ -135,6 +138,7 @@ test("Spending Texture switches ranks without growing the card", async ({ page }
   await expect(list.getByRole("listitem")).toHaveCount(10);
   expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
   const merchantShortcut = panel.getByRole("button", { name: "View transactions for Merchant 1", exact: true });
+  await expect(merchantShortcut).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await merchantShortcut.click();
   const filters = page.getByRole("region", { name: "Ledger filters" });
   const rows = page.locator(".finance-transaction-table > article");
