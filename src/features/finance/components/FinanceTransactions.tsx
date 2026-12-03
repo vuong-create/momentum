@@ -1,31 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { FinanceAccount, FinanceCategory, FinanceTransaction } from "../../../database/db";
-import { formatMoney, isTransactionHiddenFromLedger, transactionSignedAmount } from "../services/financeCalculations";
+import { financeMerchantLabel, formatMoney, isTransactionHiddenFromLedger, transactionSignedAmount } from "../services/financeCalculations";
 import { auditFinanceTransactions, buildFinanceTransactionsCsv, type FinanceLedgerAudit } from "../services/financeLedgerDataService";
 
 type Visibility = "visible" | "all" | "hidden";
-export type FinanceReportLedgerFilter = { period: string; categoryId: number };
+export type FinanceReportLedgerFilter = { period: string } & ({ categoryId: number } | { merchant: string });
 interface Props { reportFilter?: FinanceReportLedgerFilter | null; accounts: FinanceAccount[]; categories: FinanceCategory[]; transactions: FinanceTransaction[]; recurringCount: number; recurringDueCount: number; onRecurring: () => void; onImport: () => void; onEdit: (item: FinanceTransaction) => void; onDelete: (item: FinanceTransaction) => Promise<void>; onSetVisibility: (item: FinanceTransaction, hidden: boolean) => Promise<void>; }
 
 export default function FinanceTransactions({ reportFilter, accounts, categories, transactions, recurringCount, recurringDueCount, onRecurring, onImport, onEdit, onDelete, onSetVisibility }: Props) {
-  const [search, setSearch] = useState(""); const [type, setType] = useState(reportFilter ? "expense" : "all"); const [period, setPeriod] = useState(reportFilter?.period ?? "all"); const [merchant, setMerchant] = useState("all"); const [accountId, setAccountId] = useState("all"); const [categoryId, setCategoryId] = useState(reportFilter ? String(reportFilter.categoryId) : "all"); const [visibility, setVisibility] = useState<Visibility>("visible");
+  const [search, setSearch] = useState(""); const [type, setType] = useState(reportFilter ? "expense" : "all"); const [period, setPeriod] = useState(reportFilter?.period ?? "all"); const [merchant, setMerchant] = useState(reportFilter && "merchant" in reportFilter ? reportFilter.merchant : ""); const [accountId, setAccountId] = useState("all"); const [categoryId, setCategoryId] = useState(reportFilter && "categoryId" in reportFilter ? String(reportFilter.categoryId) : "all"); const [visibility, setVisibility] = useState<Visibility>("visible");
   const [filtersOpen, setFiltersOpen] = useState(Boolean(reportFilter)); const ledgerRef = useRef<HTMLDivElement>(null);
   const [audit, setAudit] = useState<FinanceLedgerAudit | null>(null);
   const accountMap = new Map(accounts.map((item) => [item.id, item.name])); const categoryMap = new Map(categories.map((item) => [item.id, item.name]));
   const hiddenCount = transactions.filter(isTransactionHiddenFromLedger).length;
-  const months = [...new Set([...transactions.map((item) => item.date.slice(0, 7)), ...(period.length === 7 ? [period] : [])])].sort((a, b) => b.localeCompare(a)); const merchants = [...new Set(transactions.map((item) => item.merchant).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const months = [...new Set([...transactions.map((item) => item.date.slice(0, 7)), ...(period.length === 7 ? [period] : [])])].sort((a, b) => b.localeCompare(a)); const merchants = [...new Set(transactions.map((item) => financeMerchantLabel(item.merchant)))].sort((a, b) => a.localeCompare(b));
   const years = [...new Set([...months.map((month) => month.slice(0, 4)), ...(period.length === 4 ? [period] : [])])].sort((a, b) => b.localeCompare(a));
   const filtered = transactions.filter((item) => {
     const category = categoryMap.get(item.categoryId) ?? item.category ?? ""; const accountNames = item.type === "transfer" ? `${accountMap.get(item.fromAccountId) ?? ""} ${accountMap.get(item.toAccountId) ?? ""}` : accountMap.get(item.accountId) ?? "";
     const haystack = `${item.merchant} ${category} ${accountNames} ${item.notes ?? ""}`.toLocaleLowerCase(); const selectedAccountId = Number(accountId);
     const hidden = isTransactionHiddenFromLedger(item); const visibilityMatches = visibility === "all" || (visibility === "hidden" ? hidden : !hidden);
-    return visibilityMatches && (type === "all" || item.type === type) && (period === "all" || item.date.startsWith(`${period}-`)) && (merchant === "all" || item.merchant === merchant) && (categoryId === "all" || item.categoryId === Number(categoryId)) && (accountId === "all" || item.accountId === selectedAccountId || item.fromAccountId === selectedAccountId || item.toAccountId === selectedAccountId) && haystack.includes(search.trim().toLocaleLowerCase());
+    return visibilityMatches && (type === "all" || item.type === type) && (period === "all" || item.date.startsWith(`${period}-`)) && (!merchant || financeMerchantLabel(item.merchant) === merchant) && (categoryId === "all" || item.categoryId === Number(categoryId)) && (accountId === "all" || item.accountId === selectedAccountId || item.fromAccountId === selectedAccountId || item.toAccountId === selectedAccountId) && haystack.includes(search.trim().toLocaleLowerCase());
   }).sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt));
-  const hasFilters = Boolean(search.trim()) || type !== "all" || period !== "all" || merchant !== "all" || accountId !== "all" || categoryId !== "all" || visibility !== "visible"; const incoming = filtered.reduce((total, item) => total + Math.max(0, transactionSignedAmount(item)), 0); const outgoing = filtered.reduce((total, item) => total + Math.max(0, -transactionSignedAmount(item)), 0); const net = incoming - outgoing;
-  const activeFilterCount = [Boolean(search.trim()), type !== "all", period !== "all", merchant !== "all", accountId !== "all", categoryId !== "all", visibility !== "visible"].filter(Boolean).length;
+  const hasFilters = Boolean(search.trim()) || type !== "all" || period !== "all" || Boolean(merchant) || accountId !== "all" || categoryId !== "all" || visibility !== "visible"; const incoming = filtered.reduce((total, item) => total + Math.max(0, transactionSignedAmount(item)), 0); const outgoing = filtered.reduce((total, item) => total + Math.max(0, -transactionSignedAmount(item)), 0); const net = incoming - outgoing;
+  const activeFilterCount = [Boolean(search.trim()), type !== "all", period !== "all", Boolean(merchant), accountId !== "all", categoryId !== "all", visibility !== "visible"].filter(Boolean).length;
   useEffect(() => { const frame = requestAnimationFrame(() => { if (ledgerRef.current) ledgerRef.current.scrollTop = ledgerRef.current.scrollHeight; }); return () => cancelAnimationFrame(frame); }, [filtered.length]);
-  function clearFilters() { setSearch(""); setType("all"); setPeriod("all"); setMerchant("all"); setAccountId("all"); setCategoryId("all"); setVisibility("visible"); }
+  function clearFilters() { setSearch(""); setType("all"); setPeriod("all"); setMerchant(""); setAccountId("all"); setCategoryId("all"); setVisibility("visible"); }
   function validateData() { setAudit(auditFinanceTransactions(transactions, accounts, categories)); }
   function exportData() {
     const blob = new Blob([buildFinanceTransactionsCsv(transactions, accounts, categories)], { type: "text/csv;charset=utf-8" });
@@ -42,7 +42,7 @@ export default function FinanceTransactions({ reportFilter, accounts, categories
         <optgroup label="Years">{years.map((year) => <option key={year} value={year}>{year}</option>)}</optgroup>
         <optgroup label="Months">{months.map((month) => <option key={month} value={month}>{new Date(`${month}-15T12:00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" })}</option>)}</optgroup>
       </select></label>
-      <label><span>Merchant</span><select value={merchant} onChange={(event) => setMerchant(event.target.value)}><option value="all">All merchants</option>{merchants.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+      <label><span>Merchant</span><select value={merchant} onChange={(event) => setMerchant(event.target.value)}><option value="">All merchants</option>{merchants.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
       <label><span>Category</span><select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}><option value="all">All categories</option>{categories.filter((item) => !item.deletedAt).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       <label><span>Account</span><select value={accountId} onChange={(event) => setAccountId(event.target.value)}><option value="all">All accounts</option>{accounts.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       <label><span>Type</span><select value={type} onChange={(event) => setType(event.target.value)}><option value="all">All types</option><option value="expense">Expenses</option><option value="income">Income</option><option value="transfer">Transfers</option><option value="investment">Investments</option><option value="adjustment">Adjustments</option></select></label>

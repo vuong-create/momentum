@@ -97,7 +97,7 @@ export default function FinanceReports({ now, categories: categoryRecords, month
         </summary>
         <dl>{([["Base budget", row.baseAmount], ["Rolled in", row.rolloverAmount], ["Adjustment", row.manualAdjustmentAmount ?? 0], ["Available", row.available], [scope === "year" ? "Monthly average" : "Prior 3-month average", row.averageActual]] as const).map(([label, value]) => <div key={label}><dt>{label}</dt><dd className="finance-balance-value">{formatMoney(value)}</dd></div>)}</dl>
       </details>
-      <button type="button" className="finance-report-category-ledger" title="View transactions"
+      <button type="button" className="finance-report-ledger-button finance-report-category-ledger" title="View transactions"
         aria-label={`View transactions for ${row.category.name}`}
         onClick={() => { if (row.category.id !== undefined) onViewTransactions({ period, categoryId: row.category.id }); }}>
         <span aria-hidden="true">↗</span>
@@ -131,6 +131,11 @@ export default function FinanceReports({ now, categories: categoryRecords, month
             <span className="finance-merchant-rank" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             <span>{item.merchant}</span>
             <strong className="finance-balance-value">{formatMoney(item.amount)}</strong>
+            <button type="button" className="finance-report-ledger-button" title="View transactions"
+              aria-label={`View transactions for ${item.merchant}`}
+              onClick={() => onViewTransactions({ period, merchant: item.merchant })}>
+              <span aria-hidden="true">↗</span>
+            </button>
           </li>)}
         </ol> : <p className="finance-empty-copy">No expense merchants recorded for this {scope}.</p>}
       </div>

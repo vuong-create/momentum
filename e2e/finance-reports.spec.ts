@@ -114,6 +114,10 @@ test("Spending Texture switches ranks without growing the card", async ({ page }
     await db.financeTransactions.bulkAdd(Array.from({ length: 27 }, (_, index) => ({
       date: "2026-12-03", type: "expense", merchant: `Merchant ${index + 1}`, amount: 27 - index, tags: [], createdAt: timestamp, updatedAt: timestamp,
     })));
+    await db.financeTransactions.bulkAdd([
+      { date: "2026-11-03", type: "expense", merchant: "Merchant 1 ", amount: 5, tags: [], createdAt: timestamp, updatedAt: timestamp },
+      { date: "2026-12-03", type: "income", merchant: "Merchant 1", amount: 9, tags: [], createdAt: timestamp, updatedAt: timestamp },
+    ]);
   });
   await page.getByRole("navigation", { name: "Finance sections" }).getByRole("button", { name: /Reports/ }).click();
   const panel = page.getByRole("region", { name: "Top merchants" });
@@ -130,4 +134,19 @@ test("Spending Texture switches ranks without growing the card", async ({ page }
   await panel.getByRole("button", { name: "Top 10" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(10);
   expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
+  const merchantShortcut = panel.getByRole("button", { name: "View transactions for Merchant 1", exact: true });
+  await merchantShortcut.click();
+  const filters = page.getByRole("region", { name: "Ledger filters" });
+  const rows = page.locator(".finance-transaction-table > article");
+  await expect(filters.getByLabel("Merchant")).toHaveValue("Merchant 1");
+  await expect(filters.getByLabel("Period")).toHaveValue("2026-12");
+  await expect(filters.getByLabel("Category")).toHaveValue("all");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("$27.00");
+  await page.getByRole("navigation", { name: "Finance sections" }).getByRole("button", { name: /Reports/ }).click();
+  await page.getByRole("button", { name: "Year", exact: true }).click();
+  await merchantShortcut.click();
+  await expect(filters.getByLabel("Period")).toHaveValue("2026");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText("$5.00");
 });

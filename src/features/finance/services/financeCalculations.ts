@@ -105,6 +105,10 @@ export function getSixMonthCashFlow(transactions: FinanceTransaction[], now: Dat
   return getCashFlowRange(transactions, now, 6, categories);
 }
 
+export function financeMerchantLabel(merchant: string) {
+  return merchant.trim() || "Unlabeled";
+}
+
 export function formatMoney(value: number, compact = false) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
