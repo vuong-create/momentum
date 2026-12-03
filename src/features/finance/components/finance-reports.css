@@ -25,11 +25,13 @@
   font-size: 12px;
 }
 .finance-report-support { align-items: start; margin: 12px 0; }
-.finance-spending-room, .finance-spending-breakdown { padding: clamp(14px, 2vw, 24px); }
+.finance-spending-breakdown { padding: clamp(14px, 2vw, 24px); }
+.finance-spending-room { padding: 12px 16px; }
 .finance-spending-room h3, .finance-spending-breakdown h3 { margin: 0; font-size: 16px; }
-.finance-spending-room > strong { display: block; margin-top: 8px; font-size: 24px; font-weight: 520; }
+.finance-spending-room > strong { display: block; margin-top: 4px; font-size: 21px; font-weight: 520; }
 .finance-spending-room p, .finance-spending-breakdown p { color: #b0afab; font-size: 13px; }
-.finance-spending-room summary, .finance-report-more summary, .finance-spending-breakdown summary { cursor: pointer; }
+.finance-spending-room > p { margin: 4px 0 6px; }
+.finance-spending-room summary, .finance-spending-breakdown summary { cursor: pointer; }
 .finance-spending-room dl {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -46,24 +48,25 @@
 .finance-spending-breakdown > header { margin-bottom: 16px; }
 .finance-spending-mix { display: flex; height: 8px; overflow: hidden; border-radius: 5px; margin-bottom: 12px; }
 .finance-spending-mix i { flex-basis: 0; }
-.finance-spending-breakdown > details, .finance-spending-other { border-top: 1px solid rgba(255, 255, 255, .09); }
+.finance-report-categories-grid { align-items: start; }
+.finance-report-categories-grid > details, .finance-spending-other { border-top: 1px solid var(--finance-line); }
 .finance-spending-breakdown summary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(42px, .8fr) minmax(84px, auto);
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
   align-items: center;
   padding: 8px 0;
   min-height: 44px;
   font-size: 13px;
 }
 .finance-spending-breakdown summary::-webkit-details-marker { display: none; }
-.finance-spending-breakdown summary > :last-child { text-align: right; }
+.finance-spending-amount { text-align: right; }
 .finance-spending-breakdown summary small { display: block; font-size: 12px; color: #b0afab; }
+.finance-spending-breakdown .is-over summary small { color: #f1aea3; }
 .finance-spending-name { overflow-wrap: anywhere; }
 .finance-spending-name::before { content: "+" / ""; color: var(--category-color); margin-right: 8px; }
 .finance-spending-breakdown details[open] .finance-spending-name::before { content: "−" / ""; }
-.finance-spending-track { display: block; height: 5px; border-radius: 4px; background: #333; overflow: hidden; }
-.finance-spending-track i { display: block; height: 100%; background: var(--category-color); }
+.finance-spending-track { grid-column: 1 / -1; }
 .finance-spending-breakdown dl {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr));
@@ -75,10 +78,38 @@
 }
 .finance-spending-breakdown dt { color: #b0afab; margin-bottom: 4px; }
 .finance-spending-other { padding-block: 12px; font-size: 13px; }
-.finance-report-more { margin-top: 16px; padding: 16px; }
-.finance-report-more > summary small { margin-left: 8px; color: #b0afab; }
-.finance-report-more-content { display: grid; gap: 14px; margin-top: 16px; }
+.finance-report-more > h3 { margin: 0 0 12px; font-size: 18px; }
+.finance-report-more-content { display: grid; gap: 14px; min-width: 0; }
+.finance-report-more-content .finance-report-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.finance-report-more-content .finance-panel {
+  min-width: 0;
+  padding: clamp(14px, 2vw, 24px);
+  background: rgba(255, 255, 255, .018);
+}
+.finance-report-more-content .finance-panel > header h3 { font-size: 16px; color: #ecebe8; }
+.finance-report-more-content :is(.text-label, .finance-rollover-story > p, .finance-rollover-story article span, .finance-investment-report h4, header small) {
+  color: #b0afab;
+  font-size: 11px;
+}
+.finance-report-more-content :is(.finance-rollover-story, .finance-merchant-insight, .finance-category-changes, .finance-investment-report) article :is(strong, span) {
+  color: #e2e5e2;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.finance-report-more-content .finance-category-changes article {
+  grid-template-columns: minmax(70px, 1fr) minmax(24px, 1fr) auto;
+}
+.finance-report-more-content .finance-investment-report article {
+  grid-template-columns: minmax(55px, 1fr) minmax(24px, 1fr) auto;
+}
+.finance-report-more-content :is(.finance-investment-report, .finance-category-changes) article > i {
+  border-radius: 0;
+  mask-image: repeating-linear-gradient(to right, #000 0 6px, transparent 6px 8px);
+}
 .finance-page.is-balances-hidden :is(.finance-spending-track, .finance-spending-mix, .finance-report-more-content) { filter: blur(8px); user-select: none; }
 @media (max-width: 700px) {
   .finance-report-support { grid-template-columns: minmax(0, 1fr); }
+  .finance-report-more-content .finance-report-grid { grid-template-columns: minmax(0, 1fr); }
 }

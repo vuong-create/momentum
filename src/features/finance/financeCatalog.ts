@@ -1,4 +1,20 @@
-import type { FinanceAccountType, FinanceCategoryFlow, FinanceTransactionType } from "../../database/db";
+import type { FinanceAccountType, FinanceCategory, FinanceCategoryFlow, FinanceTransactionType } from "../../database/db";
+
+const financeCategoryPastels = [
+  "#d9a6a1", "#dfb18e", "#dcc18c", "#d4cc91", "#b8ca9f",
+  "#9fc4ad", "#9fc8c2", "#9fc2d0", "#a4b7d4", "#afaed3",
+  "#c0acd0", "#cba9bf", "#d0a5ae", "#c9a691", "#c9b99d",
+  "#bdc08f", "#94b9ac", "#97aec5", "#b7a5bf", "#adb8b3",
+] as const;
+
+export function financeCategoryColorMap(categories: FinanceCategory[]) {
+  return new Map(
+    categories
+      .filter((category) => !category.deletedAt)
+      .sort((first, second) => (first.sortOrder ?? 0) - (second.sortOrder ?? 0))
+      .map((category, index) => [category.id, financeCategoryPastels[index % financeCategoryPastels.length]])
+  );
+}
 
 export const financeAccountTypes: Array<{ value: FinanceAccountType; label: string }> = [
   { value: "checking", label: "Checking" },
