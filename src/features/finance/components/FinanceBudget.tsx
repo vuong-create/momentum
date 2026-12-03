@@ -92,8 +92,10 @@ export default function FinanceBudget(props: Props) {
           : row.actual > 0 ? "Unplanned" : "Not set";
         return <article key={`${month}:${row.category.id}`} className={over ? "is-over" : ""}>
           <div className="finance-budget-category-copy">
-            <strong>{row.category.name}</strong>
-            <small className="finance-balance-value finance-budget-actual-amount">{row.actual ? `${formatMoney(row.actual)} ${actualLabel(flow)}` : `Nothing ${actualLabel(flow)}`}</small>
+            <div className="finance-budget-category-heading">
+              <strong>{row.category.name}</strong>
+              <small className="finance-balance-value finance-budget-actual-amount">{formatMoney(row.actual)} {actualLabel(flow)}</small>
+            </div>
             {(row.rolloverAmount > 0 || Boolean(row.manualAdjustmentAmount)) && <small className="finance-balance-value">
               {[
                 row.rolloverAmount > 0 ? `+${formatMoney(row.rolloverAmount)} rollover` : "",
@@ -112,12 +114,18 @@ export default function FinanceBudget(props: Props) {
       return (<section className={`finance-budget-flow finance-panel flow-${flow}`} key={flow}><header><div><span className="finance-flow-mark">{flow === "expense" ? "−" : flow === "income" ? "+" : flow === "investment" ? "↗" : "◇"}</span><div><h3>{financeFlowLabels[flow]}</h3><small className="finance-balance-value">{formatMoney(realized)} {actualLabel(flow)} of {formatMoney(planned)} planned</small></div></div><strong className={`finance-balance-value ${planned - realized < 0 && flow !== "income" ? "is-negative" : ""}`}>{formatMoney(planned - realized)}</strong></header>
         {flow === "expense" ? (
           <div className="finance-budget-groups">
-            {groupExpenseRows(flowRows).map((group) => (
-              <details className="finance-budget-expense-group" key={group.label} open>
-                <summary><span>{group.label}</span><small>{group.rows.length}</small></summary>
+            {groupExpenseRows(flowRows).map((group) => {
+              const spent = group.rows.reduce((total, row) => total + row.actual, 0);
+              const available = group.rows.reduce((total, row) => total + row.available, 0);
+              return <details className="finance-budget-expense-group" key={group.label} open>
+                <summary>
+                  <span className="finance-budget-group-chevron" aria-hidden="true">▸</span>
+                  <span>{group.label}</span>
+                  <small className="finance-balance-value">{formatMoney(spent)} spent / {formatMoney(available)} available</small>
+                </summary>
                 <div className="finance-budget-categories">{group.rows.map(renderRow)}</div>
-              </details>
-            ))}
+              </details>;
+            })}
           </div>
         ) : <div className="finance-budget-categories">{flowRows.map(renderRow)}</div>}
       </section>);
