@@ -32,6 +32,16 @@ test("combined Finance reports show monthly spending, pace, and spending room", 
   await expect(room).toContainText("$1,000.00");
   const category = page.getByRole("region", { name: "Spending by category" }).locator("summary").filter({ hasText: "Reports test dining" });
   const rent = page.locator(".finance-report-categories-grid summary").filter({ hasText: "Reports test rent" });
+  const mix = page.getByRole("group", { name: "Spending mix" });
+  const diningSegment = mix.getByRole("button", { name: "Reports test dining" });
+  const tooltip = page.getByRole("tooltip");
+  await diningSegment.hover();
+  await expect(tooltip).toContainText("Reports test dining");
+  await expect(tooltip).toContainText("$300.00 spent");
+  await mix.getByRole("button", { name: "Reports test rent" }).focus();
+  await expect(tooltip).toContainText("Reports test rent");
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toHaveCount(0);
   await expect(category).toContainText("$100.00 over");
   const first = (await category.boundingBox())!;
   const second = (await rent.boundingBox())!;
@@ -55,6 +65,8 @@ test("combined Finance reports show monthly spending, pace, and spending room", 
 
   await page.getByRole("button", { name: "Blur amounts" }).click();
   await expect(room.locator(":scope > strong")).toHaveCSS("filter", "blur(8px)");
+  await diningSegment.hover();
+  await expect(tooltip).toHaveText("Reports test dining");
   await page.getByRole("button", { name: "Show amounts" }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("region", { name: "Spending by category" })).toBeVisible();
@@ -72,6 +84,24 @@ test("combined Finance reports show monthly spending, pace, and spending room", 
   const budgetRent = page.locator(".finance-budget-flow article").filter({ hasText: "Reports test rent" });
   await expect(budgetRent.locator(".finance-pixel-fill")).toHaveCSS("background-color", rentColor);
   await expect(budgetRent.locator(".finance-pixel-track")).toHaveCSS("height", "8px");
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await sections.getByRole("button", { name: /Reports/ }).click();
+  const rentLedger = page.getByRole("button", { name: "View transactions for Reports test rent" });
+  await rentLedger.click();
+  const filters = page.getByRole("region", { name: "Ledger filters" });
+  const ledgerRows = page.locator(".finance-transaction-table > article");
+  await expect(filters.getByLabel("Period")).toHaveValue("2026-12");
+  await expect(filters.getByLabel("Category").locator("option:checked")).toHaveText("Reports test rent");
+  await expect(ledgerRows).toHaveCount(1);
+  await expect(ledgerRows.first()).toContainText("$100.00");
+
+  await sections.getByRole("button", { name: /Reports/ }).click();
+  await page.getByRole("button", { name: "Year", exact: true }).click();
+  await rentLedger.click();
+  await expect(filters.getByLabel("Period")).toHaveValue("2026");
+  await expect(ledgerRows).toHaveCount(2);
+  await expect(ledgerRows.first()).toContainText("$350.00");
 });
 
 test("Spending Texture switches ranks without growing the card", async ({ page }) => {
@@ -84,6 +114,10 @@ test("Spending Texture switches ranks without growing the card", async ({ page }
     await db.financeTransactions.bulkAdd(Array.from({ length: 27 }, (_, index) => ({
       date: "2026-12-03", type: "expense", merchant: `Merchant ${index + 1}`, amount: 27 - index, tags: [], createdAt: timestamp, updatedAt: timestamp,
     })));
+    await db.financeTransactions.bulkAdd([
+      { date: "2026-11-03", type: "expense", merchant: "Merchant 1 ", amount: 5, tags: [], createdAt: timestamp, updatedAt: timestamp },
+      { date: "2026-12-03", type: "income", merchant: "Merchant 1", amount: 9, tags: [], createdAt: timestamp, updatedAt: timestamp },
+    ]);
   });
   await page.getByRole("navigation", { name: "Finance sections" }).getByRole("button", { name: /Reports/ }).click();
   const panel = page.getByRole("region", { name: "Top merchants" });
@@ -100,4 +134,19 @@ test("Spending Texture switches ranks without growing the card", async ({ page }
   await panel.getByRole("button", { name: "Top 10" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(10);
   expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
+  const merchantShortcut = panel.getByRole("button", { name: "View transactions for Merchant 1", exact: true });
+  await merchantShortcut.click();
+  const filters = page.getByRole("region", { name: "Ledger filters" });
+  const rows = page.locator(".finance-transaction-table > article");
+  await expect(filters.getByLabel("Merchant")).toHaveValue("Merchant 1");
+  await expect(filters.getByLabel("Period")).toHaveValue("2026-12");
+  await expect(filters.getByLabel("Category")).toHaveValue("all");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("$27.00");
+  await page.getByRole("navigation", { name: "Finance sections" }).getByRole("button", { name: /Reports/ }).click();
+  await page.getByRole("button", { name: "Year", exact: true }).click();
+  await merchantShortcut.click();
+  await expect(filters.getByLabel("Period")).toHaveValue("2026");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText("$5.00");
 });

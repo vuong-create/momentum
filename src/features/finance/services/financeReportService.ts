@@ -1,5 +1,6 @@
 import type { FinanceTransaction } from "../../../database/db";
 import type { BudgetRow } from "./financeBudgetService";
+import { financeMerchantLabel } from "./financeCalculations";
 
 type RecordedOutflows = { expenses: number; invested: number; saved: number };
 
@@ -36,7 +37,7 @@ export function getTopExpenseMerchants(transactions: FinanceTransaction[], perio
   const totals = new Map<string, number>();
   for (const item of transactions) {
     if (item.deletedAt || item.type !== "expense" || !item.date.startsWith(periodPrefix)) continue;
-    const merchant = item.merchant.trim() || "Unlabeled";
+    const merchant = financeMerchantLabel(item.merchant);
     totals.set(merchant, (totals.get(merchant) ?? 0) + item.amount);
   }
   return [...totals].map(([merchant, amount]) => ({ merchant, amount: Math.round(amount * 100) / 100 })).sort((a, b) => b.amount - a.amount || a.merchant.localeCompare(b.merchant)).slice(0, limit);

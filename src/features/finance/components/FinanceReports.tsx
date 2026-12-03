@@ -7,6 +7,8 @@ import { formatMoney, getMonthSummary } from "../services/financeCalculations";
 import { getComfortableSpendingRoom, getTopExpenseMerchants } from "../services/financeReportService";
 import FinanceMonthPace from "./FinanceMonthPace";
 import FinanceSpendingGraphics from "./FinanceSpendingGraphics";
+import FinanceSpendingMix from "./FinanceSpendingMix";
+import type { FinanceReportLedgerFilter } from "./FinanceTransactions";
 import "./finance-reports.css";
 
 type ReportScope = "month" | "year";
@@ -18,11 +20,12 @@ interface Props {
   transactions: FinanceTransaction[];
   balancesHidden: boolean;
   onToggleBalances: () => void;
+  onViewTransactions: (filter: FinanceReportLedgerFilter) => void;
 }
 function currentMonth(now: Date) { return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`; }
 function monthLabel(month: string) { const [year, number] = month.split("-").map(Number); return new Date(year, number - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" }); }
 
-export default function FinanceReports({ now, categories: categoryRecords, months, allocations, transactions, balancesHidden, onToggleBalances }: Props) {
+export default function FinanceReports({ now, categories: categoryRecords, months, allocations, transactions, balancesHidden, onToggleBalances, onViewTransactions }: Props) {
   const [month, setMonth] = useState(currentMonth(now));
   const [scope, setScope] = useState<ReportScope>("month");
   const [merchantLimit, setMerchantLimit] = useState<10 | 25>(10);
@@ -77,20 +80,29 @@ export default function FinanceReports({ now, categories: categoryRecords, month
 
     <section className="finance-panel finance-spending-breakdown" aria-labelledby="finance-spending-title">
       <header><div><span className="text-label">{scope === "year" ? year : monthLabel(month)}</span><h3 id="finance-spending-title">Spending by category</h3></div><strong className="finance-balance-value">{formatMoney(totals.expenses)}</strong></header>
-      {totals.expenses > 0 && <div className="finance-spending-mix" aria-hidden="true">
-        {spendingRows.map((row) => row.actual > 0 && <i key={row.category.id} style={{ flexGrow: row.actual, backgroundColor: categoryColors.get(row.category.id) }} />)}
-        {otherSpending > 0 && <i style={{ flexGrow: otherSpending, backgroundColor: "#858585" }} />}
-      </div>}
+      {totals.expenses > 0 && <FinanceSpendingMix key={period} balancesHidden={balancesHidden} segments={[
+        ...spendingRows.filter((row) => row.actual > 0).map((row) => ({
+          id: String(row.category.id), label: row.category.name, amount: row.actual, color: categoryColors.get(row.category.id),
+        })),
+        ...(otherSpending > 0 ? [{ id: "other", label: "Spending outside active expense categories", amount: otherSpending }] : []),
+      ]} />}
       {!spendingRows.length && !otherSpending && <p>No spending or expense budgets in this period.</p>}
       <div className="finance-category-pair-grid finance-report-categories-grid">
-      {spendingRows.map((row) => <details key={row.category.id} className={row.available > 0 && row.remaining < 0 ? "is-over" : undefined} style={{ "--category-color": categoryColors.get(row.category.id) } as CSSProperties}>
+      {spendingRows.map((row) => <div className="finance-report-category" key={row.category.id}>
+      <details className={row.available > 0 && row.remaining < 0 ? "is-over" : undefined} style={{ "--category-color": categoryColors.get(row.category.id) } as CSSProperties}>
         <summary>
           <span className="finance-spending-name">{row.category.name}</span>
           <span className="finance-spending-amount"><b className="finance-balance-value">{formatMoney(row.actual)}</b><small className="finance-balance-value">{row.available <= 0 ? "No budget" : `${formatMoney(Math.abs(row.remaining))} ${row.remaining < 0 ? "over" : "left"}`}</small></span>
           <span className="finance-spending-track finance-pixel-track" aria-hidden="true"><i className="finance-pixel-fill" style={{ width: `${row.available > 0 ? Math.min(100, Math.max(0, row.percentage)) : 0}%` }} /></span>
         </summary>
         <dl>{([["Base budget", row.baseAmount], ["Rolled in", row.rolloverAmount], ["Adjustment", row.manualAdjustmentAmount ?? 0], ["Available", row.available], [scope === "year" ? "Monthly average" : "Prior 3-month average", row.averageActual]] as const).map(([label, value]) => <div key={label}><dt>{label}</dt><dd className="finance-balance-value">{formatMoney(value)}</dd></div>)}</dl>
-      </details>)}
+      </details>
+      <button type="button" className="finance-report-ledger-button finance-report-category-ledger" title="View transactions"
+        aria-label={`View transactions for ${row.category.name}`}
+        onClick={() => { if (row.category.id !== undefined) onViewTransactions({ period, categoryId: row.category.id }); }}>
+        <span aria-hidden="true">↗</span>
+      </button>
+      </div>)}
       </div>
       {otherSpending > 0 && <div className="finance-spending-other"><span>Spending outside active expense categories</span><b className="finance-balance-value">{formatMoney(otherSpending)}</b></div>}
     </section>
@@ -119,6 +131,11 @@ export default function FinanceReports({ now, categories: categoryRecords, month
             <span className="finance-merchant-rank" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             <span>{item.merchant}</span>
             <strong className="finance-balance-value">{formatMoney(item.amount)}</strong>
+            <button type="button" className="finance-report-ledger-button" title="View transactions"
+              aria-label={`View transactions for ${item.merchant}`}
+              onClick={() => onViewTransactions({ period, merchant: item.merchant })}>
+              <span aria-hidden="true">↗</span>
+            </button>
           </li>)}
         </ol> : <p className="finance-empty-copy">No expense merchants recorded for this {scope}.</p>}
       </div>
