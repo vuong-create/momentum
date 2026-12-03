@@ -5,8 +5,11 @@ import { financeFlowLabels, financeFlowOrder } from "../financeCatalog";
 import { formatMoney, getMonthSummary } from "../services/financeCalculations";
 import { calculateBudgetRows, getBudgetSummary } from "../services/financeBudgetService";
 import { auditFinanceRolloverChain } from "../services/financeCloseService";
+import "./finance-budget-layout.css";
 
 interface Props {
+  balancesHidden: boolean;
+  onToggleBalances: () => void;
   now: Date; categories: FinanceCategory[]; months: FinanceBudgetMonth[]; allocations: FinanceBudgetAllocation[]; transactions: FinanceTransaction[]; reviews: FinanceMonthlyReview[];
   onSetAllocation: (month: string, categoryId: number, amount: number) => Promise<void>; onSetBalance: (month: string, categoryId: number, balance: number | null) => Promise<void>; onCopyPrevious: (month: string) => Promise<number>; onManageCategories: () => void; onCloseMonth: (month: string) => void; onReopenMonth: (month: string) => Promise<void>;
 }
@@ -38,14 +41,53 @@ export default function FinanceBudget(props: Props) {
   const rolloverAudit = auditFinanceRolloverChain(props.reviews, props.allocations);
   async function copyPrevious() { setError(""); setNotice(""); try { const count = await props.onCopyPrevious(month); setNotice(`${count} ${count === 1 ? "plan" : "plans"} copied.`); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not copy the previous budget."); } }
   return <section className="finance-budget-view">
-    <header className="finance-section-heading"><div><span className="text-label">Monthly intention</span><h2>Budget</h2><p>Plan expenses, investments, income, and long-term saving in one calm view.</p></div><div className="finance-budget-month"><button type="button" onClick={() => setMonth(shiftMonth(month, -1))}>←</button><strong>{monthLabel(month)}</strong><button type="button" onClick={() => setMonth(shiftMonth(month, 1))}>→</button></div></header>
-    <section className="finance-budget-summary finance-panel"><article><span>Planned income</span><strong>{formatMoney(summary.expectedIncome)}</strong><small>NEO + SJVBC</small></article><article><span>Received</span><strong className="is-positive">{formatMoney(actual.income)}</strong><small>From transactions</small></article><article><span>Planned outflow</span><strong>{formatMoney(summary.budgeted)}</strong><small>Spending, investing, saving</small></article><article><span>Actual outflow</span><strong>{formatMoney(summary.spent)}</strong><small>All planned destinations</small></article><article><span>Unassigned</span><strong className={summary.unassigned >= 0 ? "is-positive" : "is-negative"}>{formatMoney(summary.unassigned)}</strong><small>{summary.unassigned >= 0 ? "Income still available" : "Plan exceeds income"}</small></article></section>
+    <header className="finance-section-heading finance-reports-heading finance-period-header">
+      <div><h2>Budget</h2>
+        <div className="finance-report-month">
+          <button type="button" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}>←</button>
+          <strong>{monthLabel(month)}</strong>
+          <button type="button" aria-label="Next month" onClick={() => setMonth(shiftMonth(month, 1))}>→</button>
+        </div>
+      </div>
+      <div className="finance-period-controls">
+        <button className="finance-privacy-button" type="button" aria-pressed={props.balancesHidden} onClick={props.onToggleBalances}>{props.balancesHidden ? "Show amounts" : "Blur amounts"}</button>
+      </div>
+    </header>
+    <section className="finance-month-strip finance-period-totals" aria-label="Budget totals">
+      <article><span>Expected income</span><strong className="finance-balance-value">{formatMoney(summary.expectedIncome)}</strong></article>
+      <article><span>Actual income</span><strong className="finance-balance-value">{formatMoney(actual.income)}</strong></article>
+      <article><span title="Includes expenses, investments, and savings">Expected spend</span><strong className="finance-balance-value">{formatMoney(summary.budgeted)}</strong></article>
+      <article><span title="Includes expenses, investments, and savings">Actual spend</span><strong className="finance-balance-value">{formatMoney(summary.spent)}</strong></article>
+      <article><span>Unassigned</span><strong className={`finance-balance-value ${summary.unassigned < 0 ? "is-negative" : ""}`}>{formatMoney(summary.unassigned)}</strong></article>
+    </section>
     <div className="finance-budget-actions"><button type="button" onClick={copyPrevious}>Copy last month</button><button type="button" onClick={props.onManageCategories}>Manage categories</button>{review ? <button className="finance-reopen-month" type="button" onClick={async () => { setError(""); try { await props.onReopenMonth(month); setNotice(`${monthLabel(month)} reopened.`); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not reopen this month."); } }}>✓ Closed · Reopen</button> : <button className="finance-close-month" type="button" disabled={isFuture} onClick={() => props.onCloseMonth(month)}>{isFuture ? "Future month" : "Close month →"}</button>}{rolloverAudit.closedMonths > 0 && <small className={`finance-rollover-audit ${rolloverAudit.valid ? "is-valid" : "is-warning"}`}>{rolloverAudit.valid ? `✓ ${rolloverAudit.closedMonths} closed ${rolloverAudit.closedMonths === 1 ? "month" : "months"} · rollover chain verified` : `! ${rolloverAudit.issues.length} rollover ${rolloverAudit.issues.length === 1 ? "mismatch" : "mismatches"}`}</small>}{notice && <small className="is-positive">{notice}</small>}{error && <small className="is-negative">{error}</small>}</div>
     <div className="finance-budget-flows">{financeFlowOrder.map((flow) => {
       const flowRows = rows.filter((row) => row.category.flowType === flow); const planned = flowRows.reduce((total, row) => total + row.available, 0); const realized = flowRows.reduce((total, row) => total + row.actual, 0);
-      return <section className={`finance-budget-flow finance-panel flow-${flow}`} key={flow}><header><div><span className="finance-flow-mark">{flow === "expense" ? "−" : flow === "income" ? "+" : flow === "investment" ? "↗" : "◇"}</span><div><h3>{financeFlowLabels[flow]}</h3><small>{formatMoney(realized)} {actualLabel(flow)} of {formatMoney(planned)} planned</small></div></div><strong className={planned - realized < 0 && flow !== "income" ? "is-negative" : ""}>{formatMoney(planned - realized)}</strong></header><div>{flowRows.map((row) => {
-        const max = Math.max(500, Math.ceil(Math.max(summary.expectedIncome, row.available * 2, row.actual * 2) / 100) * 100); const over = row.actual > row.available && row.actual > 0;
-        return <article key={row.category.id} className={over ? "is-over" : ""}><div><strong>{row.category.name}</strong><small>{row.actual ? `${formatMoney(row.actual)} ${actualLabel(flow)}` : `Nothing ${actualLabel(flow)}`}{row.rolloverAmount > 0 ? ` · +${formatMoney(row.rolloverAmount)} rollover` : ""}{row.manualAdjustmentAmount ? ` · ${row.manualAdjustmentAmount > 0 ? "+" : ""}${formatMoney(row.manualAdjustmentAmount)} adjustment` : ""}</small></div><div className="finance-budget-progress"><i><span style={{ width: `${Math.min(100, row.percentage)}%` }} /></i><small>{row.available ? `${Math.round(row.percentage)}%` : row.actual ? "Unplanned" : "Not set"}</small></div><AllocationControl key={`${row.category.id}:${row.baseAmount}`} value={row.baseAmount} max={max} onCommit={(amount) => props.onSetAllocation(month, row.category.id!, amount)} /><CategoryBalanceControl key={`${row.category.id}:${row.remaining}:${row.manualAdjustmentAmount ?? "base"}`} value={row.remaining} adjusted={row.manualAdjustmentAmount !== 0 && row.manualAdjustmentAmount !== undefined} onCommit={(balance) => props.onSetBalance(month, row.category.id!, balance)} /></article>;
+      return <section className={`finance-budget-flow finance-panel flow-${flow}`} key={flow}><header><div><span className="finance-flow-mark">{flow === "expense" ? "−" : flow === "income" ? "+" : flow === "investment" ? "↗" : "◇"}</span><div><h3>{financeFlowLabels[flow]}</h3><small className="finance-balance-value">{formatMoney(realized)} {actualLabel(flow)} of {formatMoney(planned)} planned</small></div></div><strong className={`finance-balance-value ${planned - realized < 0 && flow !== "income" ? "is-negative" : ""}`}>{formatMoney(planned - realized)}</strong></header><div className="finance-budget-categories">{flowRows.map((row) => {
+        const max = Math.max(500, Math.ceil(Math.max(summary.expectedIncome, row.available * 2, row.actual * 2) / 100) * 100);
+        const hasPlan = row.available > 0;
+        const over = hasPlan && row.actual > row.available && flow !== "income";
+        const progressLabel = hasPlan
+          ? `${Math.round(row.percentage)}% ${flow === "expense" ? "used" : "of plan"}`
+          : row.actual > 0 ? "Unplanned" : "Not set";
+        return <article key={`${month}:${row.category.id}`} className={over ? "is-over" : ""}>
+          <div className="finance-budget-category-copy">
+            <strong>{row.category.name}</strong>
+            <small className="finance-balance-value finance-budget-actual-amount">{row.actual ? `${formatMoney(row.actual)} ${actualLabel(flow)}` : `Nothing ${actualLabel(flow)}`}</small>
+            {(row.rolloverAmount > 0 || Boolean(row.manualAdjustmentAmount)) && <small className="finance-balance-value">
+              {[
+                row.rolloverAmount > 0 ? `+${formatMoney(row.rolloverAmount)} rollover` : "",
+                row.manualAdjustmentAmount ? `${row.manualAdjustmentAmount > 0 ? "+" : ""}${formatMoney(row.manualAdjustmentAmount)} adjustment` : "",
+              ].filter(Boolean).join(" · ")}
+            </small>}
+          </div>
+          <div className="finance-budget-progress">
+            <i aria-hidden="true"><span style={{ width: `${hasPlan ? Math.max(0, Math.min(100, row.percentage)) : 0}%` }} /></i>
+            <div><strong>{progressLabel}</strong>{over && <small>{flow === "expense" ? "Over budget" : "Over plan"}</small>}</div>
+          </div>
+          <AllocationControl key={`${row.category.id}:${row.baseAmount}`} value={row.baseAmount} max={max} onCommit={(amount) => props.onSetAllocation(month, row.category.id!, amount)} />
+          <CategoryBalanceControl key={`${row.category.id}:${row.remaining}:${row.manualAdjustmentAmount ?? "base"}`} value={row.remaining} adjusted={Boolean(row.manualAdjustmentAmount)} onCommit={(balance) => props.onSetBalance(month, row.category.id!, balance)} />
+        </article>;
       })}</div></section>;
     })}</div>
   </section>;
