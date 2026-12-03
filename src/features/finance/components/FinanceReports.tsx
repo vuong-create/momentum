@@ -71,7 +71,7 @@ export default function FinanceReports({ now, accounts, categories: categoryReco
   const topMerchants = getTopExpenseMerchants(transactions, scope === "year" ? String(year) : month);
   const rolloverBase = expenseRows.reduce((total, row) => total + row.baseAmount, 0); const rolloverIn = expenseRows.reduce((total, row) => total + row.rolloverAmount, 0); const manualAdjustments = expenseRows.reduce((total, row) => total + (row.manualAdjustmentAmount ?? 0), 0); const rolloverEligible = expenseRows.reduce((total, row) => total + Math.max(0, row.remaining), 0);
   return <section className="finance-reports-view">
-    <header className="finance-section-heading finance-reports-heading">
+    <header className="finance-section-heading finance-reports-heading finance-period-header">
       <div><h2>Reports</h2>
         <div className="finance-report-month">
           <button type="button" aria-label={`Previous ${scope}`} onClick={() => setMonth(scope === "year" ? `${year - 1}-${month.slice(5)}` : shiftMonthKey(month, -1))}>←</button>
@@ -79,12 +79,12 @@ export default function FinanceReports({ now, accounts, categories: categoryReco
           <button type="button" aria-label={`Next ${scope}`} onClick={() => setMonth(scope === "year" ? `${year + 1}-${month.slice(5)}` : shiftMonthKey(month, 1))}>→</button>
         </div>
       </div>
-      <div className="finance-reports-controls">
+      <div className="finance-period-controls">
         <div className="finance-report-scope">{(["month", "year"] as const).map((item) => <button type="button" key={item} aria-pressed={scope === item} className={scope === item ? "is-selected" : ""} onClick={() => setScope(item)}>{item === "month" ? "Month" : "Year"}</button>)}</div>
         <button className="finance-privacy-button" type="button" aria-pressed={balancesHidden} onClick={onToggleBalances}>{balancesHidden ? "Show amounts" : "Blur amounts"}</button>
       </div>
     </header>
-    <section className="finance-month-strip" aria-label="Period totals">
+    <section className="finance-month-strip finance-period-totals" aria-label="Period totals">
       {([["Income", totals.income], ["Spent", totals.expenses], ["Invested & saved", totals.invested + totals.saved], ["Expense budget left", expenseBudgetLeft]] as const).map(([label, amount]) => <article key={label}><span>{label}</span><strong className="finance-balance-value">{formatMoney(amount)}</strong></article>)}
     </section>
 

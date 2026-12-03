@@ -6,19 +6,19 @@
   outline: 2px solid #b8ccbe;
   outline-offset: 3px;
 }
-.finance-reports-controls,
-.finance-reports-view .finance-reports-heading {
+.finance-period-controls,
+.finance-section-heading.finance-period-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
-.finance-reports-view .finance-reports-heading { justify-content: space-between; }
-.finance-reports-view .finance-report-month { margin-top: 8px; }
-.finance-reports-controls button,
-.finance-reports-view .finance-report-month button { min-height: 32px; }
-.finance-reports-view .finance-month-strip span,
-.finance-reports-controls button,
+.finance-section-heading.finance-period-header { justify-content: space-between; }
+.finance-period-header .finance-report-month { margin-top: 8px; }
+.finance-period-controls button,
+.finance-period-header .finance-report-month button { min-height: 32px; }
+.finance-period-totals span,
+.finance-period-controls button,
 .finance-reports-view .finance-pace-legend,
 .finance-reports-view .finance-month-pace footer small {
   color: #b5b5b1;
