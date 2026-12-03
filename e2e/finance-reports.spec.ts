@@ -21,6 +21,7 @@ test("combined Finance reports show monthly spending, pace, and spending room", 
     ]);
     await db.financeTransactions.add({ ...timestamps, date: "2026-12-02", merchant: "Reports test merchant", type: "expense", amount: 300, categoryId: dining, tags: [] });
     await db.financeTransactions.add({ ...timestamps, date: "2026-12-02", merchant: "Reports test landlord", type: "expense", amount: 100, categoryId: rent, tags: [] });
+    await db.financeTransactions.add({ ...timestamps, date: "2026-11-02", merchant: "Reports test landlord", type: "expense", amount: 350, categoryId: rent, tags: [] });
   });
 
   await sections.getByRole("button", { name: /Reports/ }).click();
@@ -41,8 +42,15 @@ test("combined Finance reports show monthly spending, pace, and spending room", 
   await expect(rent.locator(".finance-pixel-track")).toHaveCSS("height", "8px");
   await category.click();
   await expect(category.locator("..")).toContainText("Rolled in");
-  await expect(page.getByRole("heading", { name: "More analytics" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "More analytics" })).toHaveCount(0);
+  await expect(page.getByText("Where the plan came from")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Top merchants" })).toBeVisible();
+  const rhythm = page.getByRole("region", { name: "Spending rhythm" });
+  await expect(rhythm.getByRole("listitem").first()).toContainText("Days 1–7");
+  await expect(rhythm.getByRole("listitem").first()).toContainText("$400.00");
+  const changes = page.getByRole("region", { name: "Biggest changes" });
+  await expect(changes).toContainText("Compared with November 2026");
+  await expect(changes.getByRole("listitem").filter({ hasText: "Reports test rent" })).toContainText("-$250.00");
   await expect(page.getByText("Net worth history", { exact: true })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Blur amounts" }).click();
@@ -57,9 +65,39 @@ test("combined Finance reports show monthly spending, pace, and spending room", 
   await expect(room).toHaveCount(0);
   await page.getByRole("button", { name: "Year", exact: true }).click();
   await expect(category).toContainText("$300.00");
+  await expect(rhythm.getByRole("listitem")).toHaveCount(12);
+  await expect(rhythm.getByRole("listitem").nth(10)).toContainText("$350.00");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await sections.getByRole("button", { name: /Budget/ }).click();
   const budgetRent = page.locator(".finance-budget-flow article").filter({ hasText: "Reports test rent" });
   await expect(budgetRent.locator(".finance-pixel-fill")).toHaveCSS("background-color", rentColor);
   await expect(budgetRent.locator(".finance-pixel-track")).toHaveCSS("height", "8px");
+});
+
+test("Spending Texture switches ranks without growing the card", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-03T12:00:00-05:00") });
+  await page.goto("/finance");
+  await page.evaluate(async () => {
+    const dbModule = "/src/database/db.ts";
+    const { db } = await import(dbModule);
+    const timestamp = "2026-12-03T12:00:00Z";
+    await db.financeTransactions.bulkAdd(Array.from({ length: 27 }, (_, index) => ({
+      date: "2026-12-03", type: "expense", merchant: `Merchant ${index + 1}`, amount: 27 - index, tags: [], createdAt: timestamp, updatedAt: timestamp,
+    })));
+  });
+  await page.getByRole("navigation", { name: "Finance sections" }).getByRole("button", { name: /Reports/ }).click();
+  const panel = page.getByRole("region", { name: "Top merchants" });
+  const list = panel.getByRole("region", { name: "Ranked merchant spending" });
+  await expect(list.getByRole("listitem")).toHaveCount(10);
+  const before = (await panel.boundingBox())!.height;
+  await panel.getByRole("button", { name: "Top 25" }).click();
+  await expect(list.getByRole("listitem")).toHaveCount(25);
+  await expect(list.getByRole("listitem").last()).toContainText("Merchant 25");
+  expect((await panel.boundingBox())!.height).toBe(before);
+  await list.focus();
+  await list.press("End");
+  await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await panel.getByRole("button", { name: "Top 10" }).click();
+  await expect(list.getByRole("listitem")).toHaveCount(10);
+  expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
 });
