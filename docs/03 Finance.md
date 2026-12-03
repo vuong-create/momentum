@@ -1134,8 +1134,10 @@ schedule, so reports and budgets continue to use one transaction source of truth
 Transactions is the default Finance tab. Reports replaces the standalone Overview:
 the current month opens with compact totals, the existing month-pace indicator,
 and expandable expense categories. Month and Year views share the spending
-breakdown. Trends, merchants, investments, rollover, and closed-month reflections
-are available under More analysis.
+breakdown. Spending Rhythm shows when recorded expenses occurred; Biggest
+Changes compares category spending with the prior month or year. Spending
+Texture ranks the selected period's top 10 or 25 expense merchants in a
+fixed-height, scrollable list.
 
 Comfortable Spending Room is a budget estimate, not a cash balance. Subtract
 the month's new expense, investment, and savings allocations from planned

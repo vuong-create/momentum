@@ -42,6 +42,23 @@ export function getTopExpenseMerchants(transactions: FinanceTransaction[], perio
   return [...totals].map(([merchant, amount]) => ({ merchant, amount: Math.round(amount * 100) / 100 })).sort((a, b) => b.amount - a.amount || a.merchant.localeCompare(b.merchant)).slice(0, limit);
 }
 
+export function getExpenseRhythm(transactions: FinanceTransaction[], period: string) {
+  const [year, month] = period.split("-").map(Number);
+  const days = month ? new Date(year, month, 0).getDate() : 0;
+  const numberOfBuckets = month ? Math.ceil(days / 7) : 12;
+  const monthName = new Intl.DateTimeFormat("en-US", { month: "short" });
+  const buckets = Array.from({ length: numberOfBuckets }, (_, index) => ({
+    label: month ? `${index * 7 + 1}–${Math.min((index + 1) * 7, days)}` : monthName.format(new Date(year, index, 1)),
+    cents: 0,
+  }));
+  for (const item of transactions) {
+    if (item.deletedAt || item.type !== "expense" || !item.date.startsWith(`${period}-`)) continue;
+    const index = month ? Math.floor((Number(item.date.slice(8, 10)) - 1) / 7) : Number(item.date.slice(5, 7)) - 1;
+    if (buckets[index]) buckets[index].cents += Math.round(item.amount * 100);
+  }
+  return buckets.map(({ label, cents }) => ({ label, amount: cents / 100 }));
+}
+
 export function getExpenseCategoryChanges(currentRows: BudgetRow[], previousRows: BudgetRow[], limit = 6) {
   const previous = new Map(previousRows.filter((row) => row.category.flowType === "expense").map((row) => [row.category.id!, row.actual]));
   return currentRows
