@@ -38,10 +38,10 @@ function dateKey(date: Date) {
   return `${monthKey(date)}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-export function getFinanceMonthPace(rows: BudgetRow[], now: Date): FinanceMonthPace {
+export function getFinanceMonthPace(rows: BudgetRow[], now: Date, recordedExpenses?: number): FinanceMonthPace {
   const expenseRows = rows.filter((row) => row.category.flowType === "expense");
   const planned = expenseRows.reduce((total, row) => total + row.available, 0);
-  const spent = expenseRows.reduce((total, row) => total + row.actual, 0);
+  const spent = recordedExpenses ?? expenseRows.reduce((total, row) => total + row.actual, 0);
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const day = Math.min(daysInMonth, Math.max(1, now.getDate()));
   const calendarPercentage = day / daysInMonth * 100;

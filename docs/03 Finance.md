@@ -1128,3 +1128,22 @@ the cent. Momentum surfaces due occurrences for review; it never adds one to the
 ledger automatically. A due item can be confirmed, skipped, paused, edited, or
 removed. Confirming creates the normal ledger transaction and advances the
 schedule, so reports and budgets continue to use one transaction source of truth.
+
+## Unified Reports
+
+Transactions is the default Finance tab. Reports replaces the standalone Overview:
+the current month opens with compact totals, the existing month-pace indicator,
+and expandable expense categories. Month and Year views share the spending
+breakdown. Trends, merchants, investments, rollover, and closed-month reflections
+are available under More analysis.
+
+Comfortable Spending Room is a budget estimate, not a cash balance. Subtract
+the month's new expense, investment, and savings allocations from planned
+income, then subtract category overages and outflows not covered by a category.
+Split any positive remainder in half, rounding the spending half down to the
+cent. Rollover and manual adjustments count toward the category's available
+balance, but not as new monthly allocations. Under-budget categories stay
+reserved rather than canceling overages elsewhere.
+
+Net worth and snapshot views are deferred. Existing data and automatic snapshot
+recording are unchanged.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 
-import { db, type FinanceAccount, type FinanceGoal, type FinanceNetWorthSnapshot, type FinanceTransaction } from "../../database/db";
+import { db, type FinanceAccount, type FinanceGoal, type FinanceTransaction } from "../../database/db";
 import useExperience from "../../experience/useExperience";
 import ActivityUndoToast from "../activities/components/ActivityUndoToast";
 import useActivityUndo from "../activities/hooks/useActivityUndo";
@@ -13,33 +13,35 @@ import FinanceCategoryManager from "./components/FinanceCategoryManager";
 import FinanceImportModal from "./components/FinanceImportModal";
 import FinanceGoals from "./components/FinanceGoals";
 import FinanceMonthlyCloseModal from "./components/FinanceMonthlyCloseModal";
-import FinanceOverview from "./components/FinanceOverview";
 import FinanceReports from "./components/FinanceReports";
 import FinanceRecurringModal from "./components/FinanceRecurringModal";
 import FinanceTransactions from "./components/FinanceTransactions";
 import TransactionComposer from "./components/TransactionComposer";
 import { getAccountBalance, visibleFinanceAccounts, visibleFinanceTransactions } from "./services/financeCalculations";
-import { calculateBudgetRows, copyPreviousBudget, setBudgetAllocation, setBudgetCategoryBalance } from "./services/financeBudgetService";
+import { copyPreviousBudget, setBudgetAllocation, setBudgetCategoryBalance } from "./services/financeBudgetService";
 import { closeFinanceMonth, reopenFinanceMonth, visibleFinanceReviews } from "./services/financeCloseService";
 import { archiveFinanceCategory, createFinanceCategory, ensureFinanceCategories, moveFinanceCategory, renameFinanceCategory, restoreFinanceCategory, visibleFinanceCategories } from "./services/financeCategoryService";
 import { createFinanceAccount, createFinanceTransaction, restoreFinanceAccount, restoreFinanceTransaction, setFinanceAccountBalance, setFinanceTransactionLedgerVisibility, softDeleteFinanceAccount, softDeleteFinanceTransaction, updateFinanceAccount, updateFinanceTransaction, type FinanceAccountInput, type FinanceTransactionInput } from "./services/financeService";
 import { createFinanceGoal, restoreFinanceGoal, softDeleteFinanceGoal, updateFinanceGoal, visibleFinanceGoals, type FinanceGoalInput } from "./services/financeGoalService";
-import { restoreNetWorthSnapshot, saveManualNetWorthSnapshot, softDeleteNetWorthSnapshot, upsertMonthlyNetWorthSnapshot, visibleNetWorthSnapshots } from "./services/financeSnapshotService";
+import { upsertMonthlyNetWorthSnapshot } from "./services/financeSnapshotService";
 import { importFinanceCsv, revertFinanceImport, type FinanceCsvPreview, type FinanceImportOptions } from "./services/financeImportService";
 import { confirmFinanceRecurring, createFinanceRecurring, dueFinanceRecurring, setFinanceRecurringActive, skipFinanceRecurring, softDeleteFinanceRecurring, updateFinanceRecurring, visibleFinanceRecurring, type FinanceRecurringInput } from "./services/financeRecurringService";
 
 import "./finance.css";
 
-type FinanceView = "overview" | "transactions" | "budget" | "goals" | "accounts" | "reports";
+type FinanceView = "transactions" | "budget" | "goals" | "accounts" | "reports";
 const tabs: Array<{ id: FinanceView; label: string; mark: string }> = [
-  { id: "overview", label: "Overview", mark: "◇" },
   { id: "transactions", label: "Transactions", mark: "≡" },
   { id: "budget", label: "Budget", mark: "▤" },
   { id: "reports", label: "Reports", mark: "↗" },
   { id: "goals", label: "Goals", mark: "◎" },
   { id: "accounts", label: "Accounts", mark: "○" },
 ];
-function initialView(): FinanceView { const stored = sessionStorage.getItem("momentum.finance.tab"); return tabs.some((item) => item.id === stored) ? stored as FinanceView : "overview"; }
+function initialView(): FinanceView {
+  const stored = sessionStorage.getItem("momentum.finance.tab");
+  if (stored === "overview") return "reports";
+  return tabs.some((item) => item.id === stored) ? stored as FinanceView : "transactions";
+}
 function dateKey(date: Date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`; }
 
 export default function FinancePage() {
@@ -62,16 +64,12 @@ export default function FinancePage() {
   const budgetAllocations = useLiveQuery(() => db.financeBudgetAllocations.toArray(), []) ?? [];
   const allGoals = useLiveQuery(() => db.financeGoals.toArray(), []) ?? [];
   const allReviews = useLiveQuery(() => db.financeMonthlyReviews.toArray(), []) ?? [];
-  const allSnapshots = useLiveQuery(() => db.financeNetWorthSnapshots.toArray(), []) ?? [];
   const accounts = visibleFinanceAccounts(allAccounts);
   const transactions = visibleFinanceTransactions(allTransactions);
   const recurring = visibleFinanceRecurring(allRecurring);
   const categories = visibleFinanceCategories(allCategories);
-  const snapshots = visibleNetWorthSnapshots(allSnapshots);
   const goals = visibleFinanceGoals(allGoals); const reviews = visibleFinanceReviews(allReviews);
   const todayKey = dateKey(experience.now);
-  const month = todayKey.slice(0, 7);
-  const currentBudgetRows = calculateBudgetRows(month, budgetAllocations, categories, transactions);
 
   useEffect(() => { void ensureFinanceCategories(); }, []);
   useEffect(() => { void upsertMonthlyNetWorthSnapshot(accounts, transactions, new Date(`${todayKey}T12:00:00`)); }, [accounts, transactions, todayKey]);
@@ -107,13 +105,12 @@ export default function FinancePage() {
     <header className="finance-page-header finance-page-header-compact"><div><span className="text-label">Clarity · Intention · Growth</span><h1 className="font-pixel">Finance</h1></div></header>
     <nav className="finance-tabs" aria-label="Finance sections">{tabs.map((tab) => <button key={tab.id} type="button" className={view === tab.id ? "is-selected" : ""} onClick={() => selectView(tab.id)}><span>{tab.mark}</span>{tab.label}</button>)}</nav>
     <main className="finance-content">
-      {view === "overview" && <FinanceOverview accounts={accounts} transactions={transactions} recurring={recurring} categories={allCategories} budgetRows={currentBudgetRows} now={experience.now} balancesHidden={balancesHidden} onToggleBalances={toggleBalances} onAddAccount={() => setAccountModal("new")} onOpenTransactions={() => selectView("transactions")} onOpenBudget={() => selectView("budget")} onOpenRecurring={() => setRecurringOpen(true)} />}
       {view === "transactions" && <FinanceTransactions accounts={accounts} categories={allCategories} transactions={transactions} recurringCount={recurring.length} recurringDueCount={dueFinanceRecurring(recurring, todayKey).length} onRecurring={() => setRecurringOpen(true)} onImport={() => setImportOpen(true)} onEdit={editTransaction} onDelete={removeTransaction} onSetVisibility={async (item, hidden) => { if (!item.id) return; await setFinanceTransactionLedgerVisibility(item.id, hidden); experience.playFeedback(hidden ? "task-dismissed" : "task-restored"); undo.show({ message: hidden ? "Transaction hidden from ledger" : "Transaction restored to ledger", undo: () => setFinanceTransactionLedgerVisibility(item.id!, !hidden) }); }} />}
       {view === "transactions" && (!quickEntryHidden ? <TransactionComposer key={editingTransaction?.id ?? "new"} accounts={accounts} transactions={transactions} categories={categories} editing={editingTransaction} todayKey={todayKey} onSave={saveTransaction} onCancelEdit={() => setEditingTransaction(null)} onHide={() => { setEditingTransaction(null); setQuickEntryHidden(true); }} /> : <button className="finance-quick-entry-restore" type="button" onClick={() => setQuickEntryHidden(false)}>＋ Show Quick Entry</button>)}
       {view === "budget" && <FinanceBudget now={experience.now} categories={categories} months={budgetMonths} allocations={budgetAllocations} transactions={transactions} reviews={reviews} onSetAllocation={async (budgetMonth, categoryId, amount) => { await reopenForChange([budgetMonth]); await setBudgetAllocation(budgetMonth, categoryId, amount); experience.playFeedback("task-updated"); }} onSetBalance={async (budgetMonth, categoryId, balance) => { await reopenForChange([budgetMonth]); await setBudgetCategoryBalance(budgetMonth, categoryId, balance); experience.playFeedback(balance === null ? "task-restored" : "task-updated"); }} onCopyPrevious={async (budgetMonth) => { await reopenForChange([budgetMonth]); const count = await copyPreviousBudget(budgetMonth); experience.playFeedback("task-restored"); return count; }} onManageCategories={() => setCategoryManagerOpen(true)} onCloseMonth={setClosingMonth} onReopenMonth={async (budgetMonth) => { await reopenFinanceMonth(budgetMonth); experience.playFeedback("task-restored"); }} />}
       {view === "goals" && <FinanceGoals now={experience.now} accounts={accounts} transactions={transactions} goals={goals} onCreate={async (input: FinanceGoalInput) => { const id = await createFinanceGoal(input); experience.playFeedback("task-added"); undo.show({ message: `${input.name.trim()} goal created`, undo: () => softDeleteFinanceGoal(id) }); }} onUpdate={async (id, input) => { const previous = { ...allGoals.find((item) => item.id === id)! }; await updateFinanceGoal(id, input); experience.playFeedback("task-updated"); undo.show({ message: "Goal updated", undo: () => db.financeGoals.put(previous) }); }} onDelete={async (goal: FinanceGoal) => { await softDeleteFinanceGoal(goal.id!); experience.playFeedback("task-dismissed"); undo.show({ message: "Goal archived", undo: () => restoreFinanceGoal(goal.id!) }); }} />}
       {view === "accounts" && <FinanceAccounts accounts={accounts} transactions={transactions} balancesHidden={balancesHidden} onToggleBalances={toggleBalances} onAdd={() => setAccountModal("new")} onEdit={setAccountModal} onAdjust={setBalanceAccount} />}
-      {view === "reports" && <FinanceReports now={experience.now} accounts={accounts} categories={allCategories} allocations={budgetAllocations} transactions={transactions} snapshots={snapshots} reviews={reviews} onSaveSnapshot={async () => { const id = await saveManualNetWorthSnapshot(accounts, transactions, experience.now); experience.playFeedback("finance-snapshot"); undo.show({ message: "Net worth snapshot saved", undo: () => softDeleteNetWorthSnapshot(id) }); }} onDeleteSnapshot={async (snapshot: FinanceNetWorthSnapshot) => { await softDeleteNetWorthSnapshot(snapshot.id!); experience.playFeedback("task-dismissed"); undo.show({ message: "Snapshot removed", undo: () => restoreNetWorthSnapshot(snapshot.id!) }); }} />}
+      {view === "reports" && <FinanceReports now={experience.now} accounts={accounts} categories={allCategories} months={budgetMonths} allocations={budgetAllocations} transactions={transactions} reviews={reviews} balancesHidden={balancesHidden} onToggleBalances={toggleBalances} />}
     </main>
     {accountModal && <FinanceAccountModal account={accountModal === "new" ? null : accountModal} onClose={() => setAccountModal(null)} onSave={saveAccount} onDelete={accountModal !== "new" && accountModal.id ? async () => { await softDeleteFinanceAccount(accountModal.id!); experience.playFeedback("task-dismissed"); undo.show({ message: `${accountModal.name} removed`, undo: () => restoreFinanceAccount(accountModal.id!) }); } : undefined} />}
     {balanceAccount?.id && <FinanceBalanceModal account={balanceAccount} currentBalance={getAccountBalance(balanceAccount, transactions)} todayKey={todayKey} onClose={() => setBalanceAccount(null)} onSave={async (targetBalance, date, notes) => { await reopenForChange([date.slice(0, 7)]); const result = await setFinanceAccountBalance(balanceAccount.id!, targetBalance, date, notes); experience.playFeedback("finance-snapshot"); undo.show({ message: `${balanceAccount.name} balance adjusted`, undo: () => softDeleteFinanceTransaction(result.id) }); }} />}
