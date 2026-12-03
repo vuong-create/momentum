@@ -1,6 +1,37 @@
 import type { FinanceTransaction } from "../../../database/db";
 import type { BudgetRow } from "./financeBudgetService";
 
+type RecordedOutflows = { expenses: number; invested: number; saved: number };
+
+export function getComfortableSpendingRoom(rows: BudgetRow[], expectedIncome: number, recorded: RecordedOutflows) {
+  const cents = (amount: number) => Math.round(amount * 100);
+  const budgetedIncome = rows.filter((row) => row.category.flowType === "income")
+    .reduce((total, row) => total + cents(row.baseAmount), 0) || cents(expectedIncome);
+  const outflowRows = rows.filter((row) => row.category.flowType !== "income");
+  const budgetedOutflow = outflowRows.reduce((total, row) => total + cents(row.baseAmount), 0);
+  const unbudgeted = budgetedIncome - budgetedOutflow;
+  const groups = [
+    ["expense", recorded.expenses],
+    ["investment", recorded.invested],
+    ["saving", recorded.saved],
+  ] as const;
+  const overages = groups.reduce((total, [type, actual]) => {
+    const group = outflowRows.filter((row) => row.category.flowType === type);
+    const categorized = group.reduce((sum, row) => sum + cents(row.actual), 0);
+    const categoryOverages = group.reduce((sum, row) => sum + Math.max(0, cents(row.actual) - Math.max(0, cents(row.available))), 0);
+    return total + categoryOverages + Math.max(0, cents(actual) - categorized);
+  }, 0);
+  const remaining = unbudgeted - overages;
+  return {
+    budgetedIncome: budgetedIncome / 100,
+    budgetedOutflow: budgetedOutflow / 100,
+    unbudgeted: unbudgeted / 100,
+    overages: overages / 100,
+    amount: Math.floor(Math.max(0, remaining) / 2) / 100,
+    shortfall: Math.max(0, -remaining) / 100,
+  };
+}
+
 export function getTopExpenseMerchants(transactions: FinanceTransaction[], periodPrefix: string, limit = 6) {
   const totals = new Map<string, number>();
   for (const item of transactions) {
