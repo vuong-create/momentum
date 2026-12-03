@@ -1,0 +1,23 @@
+.finance-category-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(245px, calc(50% - 8px))), 1fr));
+  column-gap: 16px;
+}
+
+.finance-page .finance-pixel-track {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 0;
+  background: #424541;
+  mask-image: repeating-linear-gradient(to right, #000 0 6px, transparent 6px 8px);
+}
+
+.finance-page .finance-pixel-track > .finance-pixel-fill {
+  display: block;
+  height: 100%;
+  border-radius: 0;
+  background: var(--category-color, #a5c9b0);
+}
+
+.finance-page .is-over .finance-pixel-track > .finance-pixel-fill { background: #e7a093; }

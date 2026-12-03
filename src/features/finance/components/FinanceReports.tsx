@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 
 import type { FinanceAccount, FinanceBudgetAllocation, FinanceBudgetMonth, FinanceCategory, FinanceCategoryFlow, FinanceMonthlyReview, FinanceTransaction } from "../../../database/db";
-import { financeFlowLabels, financeFlowOrder } from "../financeCatalog";
+import { financeCategoryColorMap, financeFlowLabels, financeFlowOrder } from "../financeCatalog";
 import { calculateMonthReviewRows, calculateYearReviewRows, shiftMonthKey } from "../services/financeBudgetService";
 import { formatMoney, getCashFlowRange, getInvestmentContributionBreakdown } from "../services/financeCalculations";
 import { getComfortableSpendingRoom, getExpenseCategoryChanges, getTopExpenseMerchants } from "../services/financeReportService";
@@ -25,22 +25,6 @@ function currentMonth(now: Date) { return `${now.getFullYear()}-${String(now.get
 function monthLabel(month: string) { const [year, number] = month.split("-").map(Number); return new Date(year, number - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" }); }
 function balanceLabel(flow: FinanceCategoryFlow) { return flow === "expense" ? "Budget left" : flow === "investment" ? "Contribution left" : flow === "saving" ? "Transfer left" : "Income variance"; }
 
-const financeCategoryPastels = [
-  "#d9a6a1", "#dfb18e", "#dcc18c", "#d4cc91", "#b8ca9f",
-  "#9fc4ad", "#9fc8c2", "#9fc2d0", "#a4b7d4", "#afaed3",
-  "#c0acd0", "#cba9bf", "#d0a5ae", "#c9a691", "#c9b99d",
-  "#bdc08f", "#94b9ac", "#97aec5", "#b7a5bf", "#adb8b3",
-] as const;
-
-function categoryColorMap(categories: FinanceCategory[]) {
-  return new Map(
-    categories
-      .filter((category) => !category.deletedAt)
-      .sort((first, second) => (first.sortOrder ?? 0) - (second.sortOrder ?? 0))
-      .map((category, index) => [category.name, financeCategoryPastels[index % financeCategoryPastels.length]])
-  );
-}
-
 export default function FinanceReports({ now, accounts, categories: categoryRecords, months, allocations, transactions, reviews, balancesHidden, onToggleBalances }: Props) {
   const [month, setMonth] = useState(currentMonth(now));
   const [scope, setScope] = useState<ReportScope>("month");
@@ -62,7 +46,7 @@ export default function FinanceReports({ now, accounts, categories: categoryReco
   const spendingRows = [...expenseRows].sort((a, b) => b.actual - a.actual || a.category.sortOrder - b.category.sortOrder);
   const otherSpending = Math.max(0, Math.round((totals.expenses - spendingRows.reduce((sum, row) => sum + row.actual, 0)) * 100) / 100);
   const expenseBudgetLeft = spendingRows.reduce((sum, row) => sum + row.remaining, 0) - otherSpending;
-  const categoryColors = categoryColorMap(categoryRecords); const colorForCategory = (name: string, index = 0) => categoryColors.get(name) ?? financeCategoryPastels[index % financeCategoryPastels.length];
+  const categoryColors = financeCategoryColorMap(categoryRecords);
   const annualIncome = flow.reduce((total, item) => total + item.income, 0); const annualExpenses = flow.reduce((total, item) => total + item.expenses, 0); const displayedSavingsRate = scope === "year" ? (annualIncome ? Math.max(0, (annualIncome - annualExpenses) / annualIncome * 100) : 0) : flow.at(-1)?.savingsRate ?? 0;
   const investmentBreakdown = getInvestmentContributionBreakdown(transactions, accounts, scope === "year" ? String(year) : month); const investmentMax = Math.max(1, ...investmentBreakdown.byAccount.map((item) => item.amount), ...investmentBreakdown.byHolding.map((item) => item.amount));
   const selectedReview = scope === "month" ? reviews.find((item) => item.month === month && item.closedAt) : undefined; const reflections = selectedReview ? [selectedReview.reflectionWentWell && ["What went well", selectedReview.reflectionWentWell], selectedReview.reflectionChange && ["What to change", selectedReview.reflectionChange], selectedReview.reflectionRemember && ["Worth remembering", selectedReview.reflectionRemember]].filter(Boolean) as string[][] : [];
@@ -111,23 +95,25 @@ export default function FinanceReports({ now, accounts, categories: categoryReco
     <section className="finance-panel finance-spending-breakdown" aria-labelledby="finance-spending-title">
       <header><div><span className="text-label">{scope === "year" ? year : monthLabel(month)}</span><h3 id="finance-spending-title">Spending by category</h3></div><strong className="finance-balance-value">{formatMoney(totals.expenses)}</strong></header>
       {totals.expenses > 0 && <div className="finance-spending-mix" aria-hidden="true">
-        {spendingRows.map((row, index) => row.actual > 0 && <i key={row.category.id} style={{ flexGrow: row.actual, backgroundColor: colorForCategory(row.category.name, index) }} />)}
+        {spendingRows.map((row) => row.actual > 0 && <i key={row.category.id} style={{ flexGrow: row.actual, backgroundColor: categoryColors.get(row.category.id) }} />)}
         {otherSpending > 0 && <i style={{ flexGrow: otherSpending, backgroundColor: "#858585" }} />}
       </div>}
       {!spendingRows.length && !otherSpending && <p>No spending or expense budgets in this period.</p>}
-      {spendingRows.map((row, index) => <details key={row.category.id} style={{ "--category-color": colorForCategory(row.category.name, index) } as CSSProperties}>
+      <div className="finance-category-pair-grid finance-report-categories-grid">
+      {spendingRows.map((row) => <details key={row.category.id} className={row.available > 0 && row.remaining < 0 ? "is-over" : undefined} style={{ "--category-color": categoryColors.get(row.category.id) } as CSSProperties}>
         <summary>
           <span className="finance-spending-name">{row.category.name}</span>
-          <span className="finance-spending-track" aria-hidden="true"><i style={{ width: `${Math.min(100, Math.max(0, row.percentage))}%` }} /></span>
-          <span><b className="finance-balance-value">{formatMoney(row.actual)}</b><small className="finance-balance-value">{row.available <= 0 ? "No budget" : `${formatMoney(Math.abs(row.remaining))} ${row.remaining < 0 ? "over" : "left"}`}</small></span>
+          <span className="finance-spending-amount"><b className="finance-balance-value">{formatMoney(row.actual)}</b><small className="finance-balance-value">{row.available <= 0 ? "No budget" : `${formatMoney(Math.abs(row.remaining))} ${row.remaining < 0 ? "over" : "left"}`}</small></span>
+          <span className="finance-spending-track finance-pixel-track" aria-hidden="true"><i className="finance-pixel-fill" style={{ width: `${row.available > 0 ? Math.min(100, Math.max(0, row.percentage)) : 0}%` }} /></span>
         </summary>
         <dl>{([["Base budget", row.baseAmount], ["Rolled in", row.rolloverAmount], ["Adjustment", row.manualAdjustmentAmount ?? 0], ["Available", row.available], [scope === "year" ? "Monthly average" : "Prior 3-month average", row.averageActual]] as const).map(([label, value]) => <div key={label}><dt>{label}</dt><dd className="finance-balance-value">{formatMoney(value)}</dd></div>)}</dl>
       </details>)}
+      </div>
       {otherSpending > 0 && <div className="finance-spending-other"><span>Spending outside active expense categories</span><b className="finance-balance-value">{formatMoney(otherSpending)}</b></div>}
     </section>
 
-    <details className="finance-panel finance-report-more">
-      <summary>More analysis <small>Trends, merchants, investments, and rollover</small></summary>
+    <section className="finance-report-more" aria-labelledby="finance-analytics-title">
+      <h3 id="finance-analytics-title">More analytics</h3>
       <div className="finance-report-more-content">
 
     <section className="finance-month-review finance-panel">
@@ -155,6 +141,6 @@ export default function FinanceReports({ now, accounts, categories: categoryReco
 
 
       </div>
-    </details>
+    </section>
   </section>;
 }

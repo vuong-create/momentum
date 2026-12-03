@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 
 import type { FinanceBudgetAllocation, FinanceBudgetMonth, FinanceCategory, FinanceCategoryFlow, FinanceMonthlyReview, FinanceTransaction } from "../../../database/db";
-import { financeFlowLabels, financeFlowOrder } from "../financeCatalog";
+import { financeCategoryColorMap, financeFlowLabels, financeFlowOrder } from "../financeCatalog";
 import { formatMoney, getMonthSummary } from "../services/financeCalculations";
 import { calculateBudgetRows, getBudgetSummary, type BudgetRow } from "../services/financeBudgetService";
 import { auditFinanceRolloverChain } from "../services/financeCloseService";
@@ -59,6 +59,7 @@ export default function FinanceBudget(props: Props) {
   const review = props.reviews.find((item) => item.month === month && item.closedAt); const isFuture = month > monthKey(props.now);
   const actual = getMonthSummary(props.transactions, month, props.categories); const summary = getBudgetSummary(budgetMonth, rows, actual.income);
   const rolloverAudit = auditFinanceRolloverChain(props.reviews, props.allocations);
+  const categoryColors = financeCategoryColorMap(props.categories);
   async function copyPrevious() { setError(""); setNotice(""); try { const count = await props.onCopyPrevious(month); setNotice(`${count} ${count === 1 ? "plan" : "plans"} copied.`); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not copy the previous budget."); } }
   return <section className="finance-budget-view">
     <header className="finance-section-heading finance-reports-heading finance-period-header">
@@ -90,7 +91,7 @@ export default function FinanceBudget(props: Props) {
         const progressLabel = hasPlan
           ? `${Math.round(row.percentage)}% ${flow === "expense" ? "used" : "of plan"}`
           : row.actual > 0 ? "Unplanned" : "Not set";
-        return <article key={`${month}:${row.category.id}`} className={over ? "is-over" : ""}>
+        return <article key={`${month}:${row.category.id}`} className={over ? "is-over" : ""} style={{ "--category-color": categoryColors.get(row.category.id) } as CSSProperties}>
           <div className="finance-budget-category-copy">
             <div className="finance-budget-category-heading">
               <strong>{row.category.name}</strong>
@@ -104,7 +105,7 @@ export default function FinanceBudget(props: Props) {
             </small>}
           </div>
           <div className="finance-budget-progress">
-            <i aria-hidden="true"><span style={{ width: `${hasPlan ? Math.max(0, Math.min(100, row.percentage)) : 0}%` }} /></i>
+            <i className="finance-pixel-track" aria-hidden="true"><span className="finance-pixel-fill" style={{ width: `${hasPlan ? Math.max(0, Math.min(100, row.percentage)) : 0}%` }} /></i>
             <div><strong>{progressLabel}</strong>{over && <small>{flow === "expense" ? "Over budget" : "Over plan"}</small>}</div>
           </div>
           <AllocationControl key={`${row.category.id}:${row.baseAmount}`} value={row.baseAmount} max={max} onCommit={(amount) => props.onSetAllocation(month, row.category.id!, amount)} />
@@ -123,7 +124,7 @@ export default function FinanceBudget(props: Props) {
                   <span>{group.label}</span>
                   <small className="finance-balance-value">{formatMoney(spent)} spent / {formatMoney(available)} available</small>
                 </summary>
-                <div className="finance-budget-categories">{group.rows.map(renderRow)}</div>
+                <div className="finance-budget-categories finance-category-pair-grid">{group.rows.map(renderRow)}</div>
               </details>;
             })}
           </div>

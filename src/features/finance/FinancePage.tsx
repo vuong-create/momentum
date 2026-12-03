@@ -28,6 +28,7 @@ import { importFinanceCsv, revertFinanceImport, type FinanceCsvPreview, type Fin
 import { confirmFinanceRecurring, createFinanceRecurring, dueFinanceRecurring, setFinanceRecurringActive, skipFinanceRecurring, softDeleteFinanceRecurring, updateFinanceRecurring, visibleFinanceRecurring, type FinanceRecurringInput } from "./services/financeRecurringService";
 
 import "./finance.css";
+import "./components/finance-pixel-controls.css";
 
 type FinanceView = "transactions" | "budget" | "goals" | "accounts" | "reports";
 const tabs: Array<{ id: FinanceView; label: string; mark: string }> = [

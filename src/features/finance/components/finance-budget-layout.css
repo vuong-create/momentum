@@ -23,6 +23,8 @@
 
 .finance-budget-categories {
   display: grid;
+}
+.finance-budget-categories:not(.finance-category-pair-grid) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(320px, calc(50% - 12px))), 1fr));
   gap: 0 24px;
 }
@@ -50,10 +52,6 @@
 .finance-budget-expense-group > summary::-webkit-details-marker { display: none; }
 .finance-budget-expense-group[open] .finance-budget-group-chevron { transform: rotate(90deg); }
 .finance-budget-expense-group > summary small { color: #b5b5b1; font-size: 11px; text-align: right; }
-.finance-budget-expense-group .finance-budget-categories {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(245px, calc(50% - 8px))), 1fr));
-  column-gap: 16px;
-}
 
 .finance-budget-view .finance-budget-flow .finance-budget-categories > article {
   --budget-value-width: 96px;
@@ -79,18 +77,10 @@
   grid-template-columns: minmax(0, 1fr) var(--budget-value-width);
   gap: 8px;
 }
-.finance-budget-view .finance-budget-progress > i {
-  height: 8px;
-  border-radius: 0;
-  background: #424541;
-  mask-image: repeating-linear-gradient(to right, #000 0 6px, transparent 6px 8px);
-}
-.finance-budget-view .finance-budget-progress > i span { background: #a5c9b0; }
 .finance-budget-view .finance-budget-progress > div { text-align: right; }
 .finance-budget-view .finance-budget-progress strong { display: block; color: #e0e6e1; font: 400 11px/1.4 var(--font-pixel); }
 .finance-budget-view .finance-budget-progress small { display: block; color: #f1aea3; font-size: 10px; }
 .finance-budget-view article.is-over .finance-budget-progress strong { color: #f1aea3; }
-.finance-budget-view article.is-over .finance-budget-progress > i span { background: #e7a093; }
 .finance-budget-view .finance-allocation-control { grid-area: allocation; grid-template-columns: minmax(0, 1fr) var(--budget-value-width); gap: 8px; }
 .finance-budget-view .finance-allocation-control > input[type="range"] {
   --budget-slider-track: repeating-linear-gradient(to right, #767c76 0 1px, #505550 1px 8px);
