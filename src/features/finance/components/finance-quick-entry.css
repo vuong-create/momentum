@@ -1,0 +1,156 @@
+.finance-page .finance-transaction-composer {
+  --entry-surface: rgba(0, 0, 0, .14);
+  --entry-line: rgba(255, 255, 255, .1);
+  --entry-text: #e7e7e4;
+  --entry-muted: #b5b5b1;
+  background: rgba(255, 255, 255, .018);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.finance-page .finance-transaction-composer > header { align-items: center; }
+.finance-page .finance-transaction-composer h2 { color: var(--entry-text); font-size: 15px; }
+.finance-page .finance-transaction-composer > header .finance-composer-header-actions button {
+  color: var(--entry-muted);
+  font-size: 11px;
+}
+
+.finance-page .finance-transaction-composer .finance-type-switch {
+  margin: 8px 0 10px;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.finance-page .finance-transaction-composer .finance-type-switch button {
+  min-height: 28px;
+  border-radius: 7px;
+  border-color: var(--entry-line);
+  color: var(--entry-muted);
+  font-size: 11px;
+}
+.finance-page .finance-transaction-composer .finance-type-switch button.is-selected {
+  color: #d6e8db;
+  border-color: rgba(127, 174, 145, .35);
+  background: var(--finance-soft);
+}
+
+.finance-transaction-composer :is(.finance-composer-entry, .finance-composer-supporting) label > span {
+  color: var(--entry-muted);
+  font-size: 11px;
+  letter-spacing: .045em;
+}
+.finance-page .finance-transaction-composer :is(.finance-composer-entry, .finance-composer-supporting) :is(input, select) {
+  border-color: var(--entry-line);
+  border-radius: 8px;
+  background: var(--entry-surface);
+  color: var(--entry-text);
+  font-size: 13px;
+}
+.finance-page .finance-transaction-composer input::placeholder { color: #92938f; }
+.finance-page .finance-transaction-composer .finance-amount-field input {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.finance-page .finance-transaction-composer .finance-merchant-field > small {
+  inset: 0 0 auto auto;
+  color: var(--entry-muted);
+  font-size: 9px;
+  pointer-events: none;
+}
+@media (max-width: 560px), (min-width: 1181px) {
+  .finance-page .finance-transaction-composer .finance-merchant-field > small {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.finance-transaction-composer .finance-entry-date {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.finance-page.is-transactions-view .finance-transaction-composer .finance-entry-date {
+  gap: 4px;
+}
+.finance-transaction-composer .finance-entry-date-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.finance-transaction-composer .finance-date-lock {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 20px;
+  margin-block: -2px;
+  padding: 0;
+  border: 1px solid var(--entry-line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--entry-muted);
+}
+.finance-transaction-composer .finance-date-lock:hover {
+  border-color: #81998a;
+}
+.finance-transaction-composer .finance-date-lock[aria-pressed="true"] {
+  border-color: #81998a;
+  background: #233129;
+  color: #e1eee4;
+}
+.finance-transaction-composer .finance-date-lock svg {
+  width: 13px;
+  height: 13px;
+}
+.finance-page.is-transactions-view .finance-transaction-composer .finance-save-transaction {
+  min-width: 116px;
+  height: 42px;
+  justify-content: space-between;
+  border-radius: 8px;
+  color: #e1eee4;
+  background: #233129;
+  font-size: 13px;
+}
+.finance-page .finance-transaction-composer .finance-save-transaction:not(:disabled):hover { background: #2c3e33; }
+.finance-page .finance-transaction-composer :is(button, input, select):focus-visible {
+  outline: 2px solid #b8ccbe;
+  outline-offset: 1px;
+}
+.finance-page .finance-transaction-composer .finance-composer-supporting {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+  padding-top: 8px;
+}
+.finance-page .finance-transaction-composer .finance-composer-supporting > label {
+  width: min(210px, 100%);
+  margin-inline-end: auto;
+}
+.finance-page .finance-transaction-composer .finance-category-combobox [role="option"] {
+  color: var(--entry-text);
+  font-size: 12px;
+}
+@media (min-width: 821px) and (min-height: 700px) {
+  .finance-page.is-transactions-view .finance-transaction-composer .finance-category-combobox [role="listbox"] {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
+}
+@media (min-width: 1181px) {
+  .finance-transaction-composer .finance-composer-entry {
+    grid-template-columns: 142px minmax(0, 1.1fr) 124px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .finance-transaction-composer .finance-composer-entry:is(.is-transfer, .is-investment) {
+    grid-template-columns: 142px minmax(0, 1.1fr) 124px repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 821px) and (max-width: 1180px) {
+  .finance-transaction-composer .finance-composer-entry:is(.is-transfer, .is-investment) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 561px) and (max-width: 820px) {
+  .finance-composer-entry:is(.is-transfer, .is-investment) .finance-entry-notes {
+    grid-column: 1;
+  }
+}
