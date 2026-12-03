@@ -20,12 +20,14 @@ test("Budget matches the period header and keeps compact category editing usable
   await expect(home.getByText("Clothing", { exact: true })).toBeVisible();
   await expect(food.getByText("Groceries", { exact: true })).toBeVisible();
   await expect(other.getByText("Subscriptions", { exact: true })).toBeVisible();
-  const first = (await home.boundingBox())!;
-  const second = (await food.boundingBox())!;
+  const rent = home.locator("article").filter({ has: page.getByText("Rent", { exact: true }) });
+  const household = home.locator("article").filter({ has: page.getByText("Household", { exact: true }) });
+  const first = (await rent.boundingBox())!;
+  const second = (await household.boundingBox())!;
   expect(second.x).toBeGreaterThan(first.x + first.width);
   expect(second.y).toBe(first.y);
 
-  const rent = rows.filter({ has: page.getByText("Rent", { exact: true }) });
+  await expect(rent.getByText("$0.00 spent", { exact: true })).toBeVisible();
   const amount = rent.getByRole("textbox", { name: "Exact budget amount" });
   const slider = rent.getByRole("slider");
   const progress = rent.locator(".finance-budget-progress > i");
@@ -63,21 +65,28 @@ test("Budget matches the period header and keeps compact category editing usable
   const groceries = rows.filter({ has: page.getByText("Groceries", { exact: true }) });
   await expect(other.getByText("Custom expense", { exact: true })).toBeVisible();
   await expect(rent.getByText("$125.50 spent", { exact: true })).toBeVisible();
+  await expect(home.locator("summary")).toContainText("$125.50 spent / $125.50 available");
   await expect(rent.getByText("100% used", { exact: true })).toBeVisible();
   await expect(rent.getByText("Over budget", { exact: true })).toHaveCount(0);
   await expect(groceries.getByText("162% used", { exact: true })).toBeVisible();
   await expect(groceries.getByText("Over budget", { exact: true })).toBeVisible();
-  await expect(groceries.locator(".finance-budget-progress > i")).toHaveCSS("height", "5px");
+  await expect(groceries.locator(".finance-budget-progress > i")).toHaveCSS("height", "8px");
+  const balanceLabel = rent.locator(".finance-category-balance button small");
+  await expect(balanceLabel).toHaveText("Current balance");
+  expect(await balanceLabel.evaluate((label) => label.getBoundingClientRect().height)).toBeLessThan(20);
   await expect(groceries.locator(".finance-budget-progress > i span")).toHaveCSS("background-color", "rgb(231, 160, 147)");
 
   await page.getByRole("button", { name: "Blur amounts" }).click();
   await expect(totals.locator("strong").first()).toHaveCSS("filter", "blur(8px)");
+  await expect(home.locator("summary small")).toHaveCSS("filter", "blur(8px)");
   await page.getByRole("button", { name: "Show amounts" }).click();
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const narrowFirst = (await home.boundingBox())!;
-  const narrowSecond = (await food.boundingBox())!;
+  const narrowFirst = (await rent.boundingBox())!;
+  const narrowSecond = (await household.boundingBox())!;
   expect(narrowSecond.y).toBeGreaterThan(narrowFirst.y);
   expect(narrowSecond.x).toBe(narrowFirst.x);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await slider.press("ArrowRight");
+  await expect(amount).toHaveValue("150");
 });

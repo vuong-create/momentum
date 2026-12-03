@@ -21,14 +21,13 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.finance-budget-categories,
-.finance-budget-groups {
+.finance-budget-categories {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(320px, calc(50% - 12px))), 1fr));
   gap: 0 24px;
 }
 
-.finance-budget-groups { align-items: start; gap: 12px 24px; }
+.finance-budget-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .finance-budget-expense-group {
   min-width: 0;
   padding: 0 12px;
@@ -37,6 +36,10 @@
   background: rgba(255, 255, 255, .018);
 }
 .finance-budget-expense-group > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
   min-height: 36px;
   padding-block: 8px;
   color: #e7e7e4;
@@ -44,8 +47,13 @@
   font-weight: 600;
   cursor: pointer;
 }
-.finance-budget-expense-group > summary small { float: right; color: #b5b5b1; font-size: 11px; }
-.finance-budget-expense-group .finance-budget-categories { display: block; }
+.finance-budget-expense-group > summary::-webkit-details-marker { display: none; }
+.finance-budget-expense-group[open] .finance-budget-group-chevron { transform: rotate(90deg); }
+.finance-budget-expense-group > summary small { color: #b5b5b1; font-size: 11px; text-align: right; }
+.finance-budget-expense-group .finance-budget-categories {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(245px, calc(50% - 8px))), 1fr));
+  column-gap: 16px;
+}
 
 .finance-budget-view .finance-budget-flow .finance-budget-categories > article {
   --budget-value-width: 96px;
@@ -60,6 +68,7 @@
 }
 
 .finance-budget-category-copy { grid-area: category; min-width: 0; overflow-wrap: anywhere; }
+.finance-budget-category-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .finance-budget-view .finance-budget-flow .finance-budget-category-copy strong { font-size: 12px; color: #e7e7e4; }
 .finance-budget-view .finance-budget-flow .finance-budget-category-copy small,
 .finance-budget-view .finance-budget-flow header small { font-size: 11px; color: #b5b5b1; }
@@ -70,41 +79,68 @@
   grid-template-columns: minmax(0, 1fr) var(--budget-value-width);
   gap: 8px;
 }
-.finance-budget-view .finance-budget-progress > i { height: 5px; border-radius: 5px; background: #424541; }
-.finance-budget-view .finance-budget-progress > i span { border-radius: inherit; background: #a5c9b0; }
+.finance-budget-view .finance-budget-progress > i {
+  height: 8px;
+  border-radius: 0;
+  background: #424541;
+  mask-image: repeating-linear-gradient(to right, #000 0 6px, transparent 6px 8px);
+}
+.finance-budget-view .finance-budget-progress > i span { background: #a5c9b0; }
 .finance-budget-view .finance-budget-progress > div { text-align: right; }
-.finance-budget-view .finance-budget-progress strong { display: block; color: #e0e6e1; font-size: 11px; font-weight: 600; }
+.finance-budget-view .finance-budget-progress strong { display: block; color: #e0e6e1; font: 400 11px/1.4 var(--font-pixel); }
 .finance-budget-view .finance-budget-progress small { display: block; color: #f1aea3; font-size: 10px; }
 .finance-budget-view article.is-over .finance-budget-progress strong { color: #f1aea3; }
 .finance-budget-view article.is-over .finance-budget-progress > i span { background: #e7a093; }
 .finance-budget-view .finance-allocation-control { grid-area: allocation; grid-template-columns: minmax(0, 1fr) var(--budget-value-width); gap: 8px; }
 .finance-budget-view .finance-allocation-control > input[type="range"] {
+  --budget-slider-track: repeating-linear-gradient(to right, #767c76 0 1px, #505550 1px 8px);
+  --budget-slider-marker: polygon(0 0, 100% 0, 100% 3px, 9px 3px, 9px 13px, 100% 13px, 100% 100%, 0 100%, 0 13px, 5px 13px, 5px 3px, 0 3px);
   appearance: none;
   width: 100%;
   height: 22px;
   margin: 0;
-  border-radius: 5px;
+  border-radius: 3px;
   background: transparent;
 }
-.finance-budget-view .finance-allocation-control > input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: #666d67; }
-.finance-budget-view .finance-allocation-control > input::-moz-range-track { height: 4px; border-radius: 4px; background: #666d67; }
+.finance-budget-view .finance-allocation-control > input::-webkit-slider-runnable-track { height: 4px; background: var(--budget-slider-track); }
+.finance-budget-view .finance-allocation-control > input::-moz-range-track { height: 4px; background: var(--budget-slider-track); }
 .finance-budget-view .finance-allocation-control > input::-webkit-slider-thumb {
   appearance: none;
-  width: 12px;
-  height: 12px;
-  margin-top: -4px;
-  border-radius: 50%;
+  width: 14px;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 0;
   background: #d1dad2;
+  clip-path: var(--budget-slider-marker);
 }
-.finance-budget-view .finance-allocation-control > input::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #d1dad2; }
+.finance-budget-view .finance-allocation-control > input::-moz-range-thumb {
+  width: 14px;
+  height: 16px;
+  border: 0;
+  border-radius: 0;
+  background: #d1dad2;
+  clip-path: var(--budget-slider-marker);
+}
 .finance-budget-view .finance-category-balance { grid-area: balance; }
-.finance-budget-view .finance-category-balance > button { min-height: 30px; }
+.finance-budget-view .finance-category-balance > button {
+  min-height: 36px;
+  justify-items: end;
+  padding: 5px 7px;
+  gap: 3px;
+}
 .finance-budget-view .finance-category-balance.is-editing { grid-template-columns: minmax(0, 1fr) auto; }
-.finance-budget-view .finance-category-balance strong,
 .finance-budget-view .finance-allocation-control > label input,
 .finance-budget-view .finance-category-balance.is-editing input,
 .finance-budget-view .finance-category-balance.is-editing button { font-size: 12px; color: #e7e7e4; }
-.finance-budget-view .finance-category-balance small { font-size: 8px; color: #b5b5b1; }
+.finance-budget-view .finance-category-balance > button strong { font-size: 14px; line-height: 1.15; color: #e7e7e4; overflow-wrap: anywhere; }
+.finance-budget-view .finance-category-balance > button small {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #b5b5b1;
+}
 .finance-budget-view :is(button, input, summary):focus-visible { outline: 2px solid #b8ccbe; outline-offset: 2px; }
 .finance-page.is-balances-hidden .finance-budget-view :is(.finance-allocation-control, .finance-budget-progress, .finance-category-balance) { filter: blur(8px); }
 
