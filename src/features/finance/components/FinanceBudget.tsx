@@ -3,9 +3,29 @@ import { useState } from "react";
 import type { FinanceBudgetAllocation, FinanceBudgetMonth, FinanceCategory, FinanceCategoryFlow, FinanceMonthlyReview, FinanceTransaction } from "../../../database/db";
 import { financeFlowLabels, financeFlowOrder } from "../financeCatalog";
 import { formatMoney, getMonthSummary } from "../services/financeCalculations";
-import { calculateBudgetRows, getBudgetSummary } from "../services/financeBudgetService";
+import { calculateBudgetRows, getBudgetSummary, type BudgetRow } from "../services/financeBudgetService";
 import { auditFinanceRolloverChain } from "../services/financeCloseService";
 import "./finance-budget-layout.css";
+
+// Presentation only: category IDs, transaction assignment, and budget math stay intact.
+const expenseGroups = [
+  { label: "Home & essentials", categories: ["rent", "household", "personal care", "clothing"] },
+  { label: "Food", categories: ["groceries", "dining"] },
+  { label: "Getting around", categories: ["gas", "transportation", "travel"] },
+  { label: "Activities & learning", categories: ["fitness", "volleyball", "language learning", "entertainment"] },
+  { label: "Other", categories: [] },
+];
+
+function groupExpenseRows(rows: BudgetRow[]) {
+  const groups = expenseGroups.map(({ label }) => ({ label, rows: [] as BudgetRow[] }));
+  const other = groups.length - 1;
+  for (const row of rows) {
+    const name = row.category.name.trim().toLowerCase();
+    const index = expenseGroups.findIndex((group) => group.categories.includes(name));
+    groups[index < 0 ? other : index].rows.push(row);
+  }
+  return groups.filter((group) => group.rows.length > 0);
+}
 
 interface Props {
   balancesHidden: boolean;
@@ -63,7 +83,7 @@ export default function FinanceBudget(props: Props) {
     <div className="finance-budget-actions"><button type="button" onClick={copyPrevious}>Copy last month</button><button type="button" onClick={props.onManageCategories}>Manage categories</button>{review ? <button className="finance-reopen-month" type="button" onClick={async () => { setError(""); try { await props.onReopenMonth(month); setNotice(`${monthLabel(month)} reopened.`); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not reopen this month."); } }}>✓ Closed · Reopen</button> : <button className="finance-close-month" type="button" disabled={isFuture} onClick={() => props.onCloseMonth(month)}>{isFuture ? "Future month" : "Close month →"}</button>}{rolloverAudit.closedMonths > 0 && <small className={`finance-rollover-audit ${rolloverAudit.valid ? "is-valid" : "is-warning"}`}>{rolloverAudit.valid ? `✓ ${rolloverAudit.closedMonths} closed ${rolloverAudit.closedMonths === 1 ? "month" : "months"} · rollover chain verified` : `! ${rolloverAudit.issues.length} rollover ${rolloverAudit.issues.length === 1 ? "mismatch" : "mismatches"}`}</small>}{notice && <small className="is-positive">{notice}</small>}{error && <small className="is-negative">{error}</small>}</div>
     <div className="finance-budget-flows">{financeFlowOrder.map((flow) => {
       const flowRows = rows.filter((row) => row.category.flowType === flow); const planned = flowRows.reduce((total, row) => total + row.available, 0); const realized = flowRows.reduce((total, row) => total + row.actual, 0);
-      return <section className={`finance-budget-flow finance-panel flow-${flow}`} key={flow}><header><div><span className="finance-flow-mark">{flow === "expense" ? "−" : flow === "income" ? "+" : flow === "investment" ? "↗" : "◇"}</span><div><h3>{financeFlowLabels[flow]}</h3><small className="finance-balance-value">{formatMoney(realized)} {actualLabel(flow)} of {formatMoney(planned)} planned</small></div></div><strong className={`finance-balance-value ${planned - realized < 0 && flow !== "income" ? "is-negative" : ""}`}>{formatMoney(planned - realized)}</strong></header><div className="finance-budget-categories">{flowRows.map((row) => {
+      function renderRow(row: BudgetRow) {
         const max = Math.max(500, Math.ceil(Math.max(summary.expectedIncome, row.available * 2, row.actual * 2) / 100) * 100);
         const hasPlan = row.available > 0;
         const over = hasPlan && row.actual > row.available && flow !== "income";
@@ -88,7 +108,19 @@ export default function FinanceBudget(props: Props) {
           <AllocationControl key={`${row.category.id}:${row.baseAmount}`} value={row.baseAmount} max={max} onCommit={(amount) => props.onSetAllocation(month, row.category.id!, amount)} />
           <CategoryBalanceControl key={`${row.category.id}:${row.remaining}:${row.manualAdjustmentAmount ?? "base"}`} value={row.remaining} adjusted={Boolean(row.manualAdjustmentAmount)} onCommit={(balance) => props.onSetBalance(month, row.category.id!, balance)} />
         </article>;
-      })}</div></section>;
+      }
+      return (<section className={`finance-budget-flow finance-panel flow-${flow}`} key={flow}><header><div><span className="finance-flow-mark">{flow === "expense" ? "−" : flow === "income" ? "+" : flow === "investment" ? "↗" : "◇"}</span><div><h3>{financeFlowLabels[flow]}</h3><small className="finance-balance-value">{formatMoney(realized)} {actualLabel(flow)} of {formatMoney(planned)} planned</small></div></div><strong className={`finance-balance-value ${planned - realized < 0 && flow !== "income" ? "is-negative" : ""}`}>{formatMoney(planned - realized)}</strong></header>
+        {flow === "expense" ? (
+          <div className="finance-budget-groups">
+            {groupExpenseRows(flowRows).map((group) => (
+              <details className="finance-budget-expense-group" key={group.label} open>
+                <summary><span>{group.label}</span><small>{group.rows.length}</small></summary>
+                <div className="finance-budget-categories">{group.rows.map(renderRow)}</div>
+              </details>
+            ))}
+          </div>
+        ) : <div className="finance-budget-categories">{flowRows.map(renderRow)}</div>}
+      </section>);
     })}</div>
   </section>;
 }

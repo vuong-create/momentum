@@ -12,14 +12,32 @@ test("Budget matches the period header and keeps compact category editing usable
   const expenses = page.locator(".finance-budget-flow.flow-expense");
   const rows = expenses.locator("article");
   await expect(rows.nth(1)).toBeVisible();
-  const first = (await rows.nth(0).boundingBox())!;
-  const second = (await rows.nth(1).boundingBox())!;
+  const groups = expenses.locator(".finance-budget-expense-group");
+  await expect(groups).toHaveCount(5);
+  const home = groups.filter({ has: page.getByText("Home & essentials", { exact: true }) });
+  const food = groups.filter({ has: page.getByText("Food", { exact: true }) });
+  const other = groups.filter({ has: page.getByText("Other", { exact: true }) });
+  await expect(home.getByText("Clothing", { exact: true })).toBeVisible();
+  await expect(food.getByText("Groceries", { exact: true })).toBeVisible();
+  await expect(other.getByText("Subscriptions", { exact: true })).toBeVisible();
+  const first = (await home.boundingBox())!;
+  const second = (await food.boundingBox())!;
   expect(second.x).toBeGreaterThan(first.x + first.width);
   expect(second.y).toBe(first.y);
 
   const rent = rows.filter({ has: page.getByText("Rent", { exact: true }) });
   const amount = rent.getByRole("textbox", { name: "Exact budget amount" });
-  await expect(rent.getByRole("slider")).toBeVisible();
+  const slider = rent.getByRole("slider");
+  const progress = rent.locator(".finance-budget-progress > i");
+  await expect(slider).toBeVisible();
+  const progressBounds = (await progress.boundingBox())!;
+  const sliderBounds = (await slider.boundingBox())!;
+  expect(sliderBounds.x).toBe(progressBounds.x);
+  expect(sliderBounds.y).toBeGreaterThan(progressBounds.y + progressBounds.height);
+  await home.locator("summary").click();
+  await expect(slider).toBeHidden();
+  await home.locator("summary").click();
+  await expect(slider).toBeVisible();
   await amount.fill("125.50");
   await amount.press("Enter");
   await expect(totals).toContainText("$125.50");
@@ -35,6 +53,7 @@ test("Budget matches the period header and keeps compact category editing usable
     const rent = categories.find((category: { name: string }) => category.name === "Rent");
     const groceries = categories.find((category: { name: string }) => category.name === "Groceries");
     const timestamp = "2026-12-03T12:00:00Z";
+    await db.financeCategories.add({ name: "Custom expense", flowType: "expense", sortOrder: 100, createdAt: timestamp, updatedAt: timestamp });
     await db.financeBudgetAllocations.add({ month: "2026-12", categoryId: groceries.id, baseAmount: 50, rolloverAmount: 0, createdAt: timestamp, updatedAt: timestamp });
     await db.financeTransactions.bulkAdd([
       { type: "expense", date: "2026-12-03", merchant: "Test rent", amount: 125.50, categoryId: rent.id, tags: [], createdAt: timestamp, updatedAt: timestamp },
@@ -42,12 +61,13 @@ test("Budget matches the period header and keeps compact category editing usable
     ]);
   });
   const groceries = rows.filter({ has: page.getByText("Groceries", { exact: true }) });
+  await expect(other.getByText("Custom expense", { exact: true })).toBeVisible();
   await expect(rent.getByText("$125.50 spent", { exact: true })).toBeVisible();
   await expect(rent.getByText("100% used", { exact: true })).toBeVisible();
   await expect(rent.getByText("Over budget", { exact: true })).toHaveCount(0);
   await expect(groceries.getByText("162% used", { exact: true })).toBeVisible();
   await expect(groceries.getByText("Over budget", { exact: true })).toBeVisible();
-  await expect(groceries.locator(".finance-budget-progress > i")).toHaveCSS("height", "7px");
+  await expect(groceries.locator(".finance-budget-progress > i")).toHaveCSS("height", "5px");
   await expect(groceries.locator(".finance-budget-progress > i span")).toHaveCSS("background-color", "rgb(231, 160, 147)");
 
   await page.getByRole("button", { name: "Blur amounts" }).click();
@@ -55,8 +75,8 @@ test("Budget matches the period header and keeps compact category editing usable
   await page.getByRole("button", { name: "Show amounts" }).click();
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const narrowFirst = (await rows.nth(0).boundingBox())!;
-  const narrowSecond = (await rows.nth(1).boundingBox())!;
+  const narrowFirst = (await home.boundingBox())!;
+  const narrowSecond = (await food.boundingBox())!;
   expect(narrowSecond.y).toBeGreaterThan(narrowFirst.y);
   expect(narrowSecond.x).toBe(narrowFirst.x);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
