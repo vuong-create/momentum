@@ -93,8 +93,10 @@ export default function NavigationIcon({ name }: NavigationIconProps) {
       )}
 
       {name === "progress" && (
-        <g className="nav-icon-line">
-          <path d="M5 27h22M6 23v-6h5v6zm8 0V12h5v11zm8 0V5h5v18z" />
+        <g fill="currentColor">
+          <path opacity=".28" d="M5 5h6v6H5zM13 13h6v6h-6zM21 21h6v6h-6z" />
+          <path opacity=".6" d="M13 5h6v6h-6zM5 21h6v6H5z" />
+          <path d="M21 5h6v6h-6zM5 13h6v6H5zM21 13h6v6h-6zM13 21h6v6h-6z" />
         </g>
       )}
 
