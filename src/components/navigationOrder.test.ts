@@ -13,4 +13,8 @@ describe("navigation order", () => {
     expect(new Set(order).size).toBe(defaultNavigationOrder.length);
     expect(moveNavigationItem(order, "/bad", "/")).toBe(order);
   });
+  it("inserts Progress after Planner without resetting a customized dock", () => {
+    expect(normalizeNavigationOrder(["/finance", "/chinese", "/planner", "/"])).toEqual(
+      ["/finance", "/chinese", "/planner", "/progress", "/", "/athletics", "/cooking", "/journal"]);
+  });
 });

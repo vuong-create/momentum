@@ -211,6 +211,7 @@ export async function getActivitiesForWeek(
     await db.plannedActivities.toArray();
 
   return activities.filter((activity) => {
+    if (activity.habitId) return false;
     const scheduledDate = resolveScheduledDate(
       activity,
       weekStart
@@ -241,6 +242,7 @@ export async function getActivitiesForMonth(monthKey: string) {
 
   return activities
     .filter((activity) => {
+      if (activity.habitId) return false;
       const scheduledDate = resolveScheduledDate(activity, currentWeekStart);
       return Boolean(
         scheduledDate &&
@@ -297,6 +299,7 @@ export async function moveUnscheduledActivitiesToDate(
   const activities = await db.plannedActivities.toArray();
   const ids = activities.flatMap((activity) =>
     activity.id &&
+    !activity.habitId &&
     !activity.scheduledDate &&
     Boolean(activity.planningWeekStart) &&
     isActivityVisible(activity)

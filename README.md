@@ -61,3 +61,6 @@ records, verify affected workflows, and check PR state before publishing further
 changes. Planner activities own completion; pillar plans link to those records.
 Business rules belong in services. Commit multi-record changes together where
 practical and preserve Momentum's existing icons, typefaces, and visual identity.
+
+Deferred for Progress: a searchable habit icon picker with a curated monochrome
+SVG library. Keep saved habit icon IDs stable so older backups remain usable.

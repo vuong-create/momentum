@@ -28,7 +28,7 @@ describe("habit history",()=>{
     expect(await trackSeries(rule)).toBe(h);
     await materializeOccurrencesForWeek(sunday(d));
     await materializeOccurrencesForWeek(sunday(d));
-    expect(await db.plannedActivities.count()).toBe(2);
+    expect(await db.plannedActivities.count()).toBe(1);
     expect((await db.plannedActivities.toArray()).every(a=>a.habitId===h)).toBe(true);
   });
   it("credits the performed day and moves the tile across a month boundary without another award",async()=>{
@@ -45,9 +45,10 @@ describe("habit history",()=>{
   it("changes only future expectations, even when those tasks already exist",async()=>{
     const next = offset(sunday(todayKey()),7), prior = offset(next,-7);
     const h = await saveHabit("Coach","athletics",prior,{days:[2,4]});
-    await materializeOccurrencesForWeek(prior);await materializeOccurrencesForWeek(next);
+    await habitDayTask(h,offset(prior,2)); await habitDayTask(h,offset(prior,4));
+    await habitDayTask(h,offset(next,2)); await habitDayTask(h,offset(next,4));
     await saveHabit("Coach","athletics",next,{days:[4]},h);
-    await materializeOccurrencesForWeek(next);
+    await habitDayTask(h,offset(next,4));
     const visible = (await db.plannedActivities.toArray()).filter(a=>a.status!=="cancelled");
     expect(visible.map(a=>a.scheduledDate).sort()).toEqual([offset(prior,2),offset(prior,4),offset(next,4)]);
   });

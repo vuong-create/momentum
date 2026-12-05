@@ -1,6 +1,7 @@
 export type NavigationIconName =
   | "home"
   | "planner"
+  | "progress"
   | "chinese"
   | "athletics"
   | "cooking"
@@ -88,6 +89,14 @@ export default function NavigationIcon({ name }: NavigationIconProps) {
         <g className="nav-icon-line">
           <rect x="4.8" y="7.1" width="22.4" height="19.2" rx="3.2" />
           <path d="M10 4.8v4.5M22 4.8v4.5M4.8 12h22.4M10 16.4h3M18.8 16.4h3M10 21h3M18.8 21h3" />
+        </g>
+      )}
+
+      {name === "progress" && (
+        <g fill="currentColor">
+          <path opacity=".28" d="M5 5h6v6H5zM13 13h6v6h-6zM21 21h6v6h-6z" />
+          <path opacity=".6" d="M13 5h6v6h-6zM5 21h6v6H5z" />
+          <path d="M21 5h6v6h-6zM5 13h6v6H5zM21 13h6v6h-6zM13 21h6v6h-6z" />
         </g>
       )}
 

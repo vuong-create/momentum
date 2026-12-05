@@ -40,7 +40,7 @@ export default function TaskLedger({ onOpenActivity }: TaskLedgerProps) {
   const [filters, setFilters] = useState<TaskLedgerFilters>(initialFilters);
   const [limit, setLimit] = useState(50);
   const data = useLiveQuery(async () => Promise.all([
-    db.plannedActivities.toArray(),
+    db.plannedActivities.filter((activity) => !activity.habitId).toArray(),
     db.activityEvents.toArray(),
     db.xpEvents.toArray(),
   ]), []);

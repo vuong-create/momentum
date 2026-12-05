@@ -297,7 +297,7 @@ export async function materializeOccurrencesForWeek(weekStartKey: string, only?:
     async () => {
       const rules = await db.recurrenceRules.filter(rule => rule.active && (!rule.endDate || rule.endDate >= weekStartKey)).toArray();
       for (const rule of rules) {
-        if (!rule.id || (only && rule.id !== only.ruleId)) continue;
+        if (!rule.id || (only ? rule.id !== only.ruleId : rule.habitId)) continue;
         const template = await db.activityTemplates.get(rule.templateId);
         if (!template || template.deletedAt) continue;
 
