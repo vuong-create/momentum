@@ -70,7 +70,6 @@ import {
 } from "../services/recurrenceService";
 
 import "./activity-controls.css";
-import { trackSeries } from "../../progress/habitService";
 
 type ActivityDetailsPanelProps = {
   activityId: number | null;
@@ -617,7 +616,7 @@ function ActivityDetailsForm({
                 <button type="button" className={editScope === "occurrence" ? "is-selected" : ""} onClick={() => setEditScope("occurrence")}>This occurrence</button>
                 <button type="button" className={editScope === "future" ? "is-selected" : ""} onClick={() => setEditScope("future")}>This and future</button>
               </div>}
-              {activity.habitId && <small>Edit this habit’s schedule in Planner → Habits.</small>}
+              {activity.habitId && <small>Edit this habit’s schedule in Progress → Habits.</small>}
             </>
           )}
 
@@ -651,11 +650,6 @@ function ActivityDetailsForm({
           <button type="button" onClick={handleToggleCompletion}>
             {activity.completed ? "Reopen activity" : "Complete activity"}
           </button>
-          {recurrenceRule?.active && !recurrenceRule.habitId && <button type="button" disabled={saving} onClick={async()=>{
-            setSaving(true);
-            try { await trackSeries(recurrenceRule.id!); experience.playFeedback("task-updated"); onClose(); }
-            finally { setSaving(false); }
-          }}>Track as habit</button>}
           {!activity.completed && (
             <button type="button" onClick={handleDismiss}>
               Dismiss

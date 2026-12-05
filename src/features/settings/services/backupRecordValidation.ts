@@ -68,7 +68,18 @@ export function validateBackupRecords(data: Record<string, unknown[]>) {
         if (allowed && !allowed.includes(String(value))) throw new Error(`${table} #${id}: ${field} has an unsupported value.`);
       }
       if (typeof record.startDate === "string" && typeof record.endDate === "string" && record.startDate > record.endDate) throw new Error(`${table} #${id}: end date precedes start date.`);
-      if (table === "habits" && (!(record.periods as unknown[]).length || !(record.periods as unknown[]).every(p => isRecord(p) && typeof p.from === "string" && isValidDateKey(p.from) && (Number.isSafeInteger(p.ruleId) || (Number.isInteger(p.target) && Number(p.target) >= 1 && Number(p.target) <= 7))))) throw new Error("Invalid habit schedule.");
+      if (table === "habits") {
+        const periods = record.periods as unknown[];
+        if (!periods.length || !periods.every(p => isRecord(p) && typeof p.from === "string" && isValidDateKey(p.from) &&
+          (Number.isSafeInteger(p.ruleId) ||
+            (Number.isInteger(p.target) && Number(p.target) >= 1 && Number(p.target) <= 7) ||
+            (Array.isArray(p.weekdays) && p.weekdays.every(day => Number.isInteger(day) && day >= 0 && day <= 6))))) throw new Error("Invalid habit schedule.");
+        if (record.checkIns !== undefined && (!isRecord(record.checkIns) || !Object.entries(record.checkIns).every(([day, entry]) =>
+          isValidDateKey(day) && (entry === null || (isRecord(entry) && (entry.option === undefined || typeof entry.option === "string")))))) throw new Error("Invalid habit check-in.");
+        if (record.options !== undefined && (!Array.isArray(record.options) || !record.options.every(option => typeof option === "string"))) throw new Error("Invalid habit options.");
+        if (record.announcedMilestones !== undefined && (!Array.isArray(record.announcedMilestones) || !record.announcedMilestones.every(id => typeof id === "string"))) throw new Error("Invalid habit milestones.");
+        if (record.archivedOn !== undefined && (typeof record.archivedOn !== "string" || !isValidDateKey(record.archivedOn))) throw new Error("Invalid habit archive date.");
+      }
       if (table === "financeRecurringTransactions" && record.frequency === "custom" && (!Number.isSafeInteger(record.customInterval) || Number(record.customInterval) < 1 || !record.customUnit)) throw new Error(`${table} #${id}: custom frequency is invalid.`);
     }
   }

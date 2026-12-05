@@ -1337,6 +1337,7 @@ export const db = new MomentumDatabase();
 
 export interface HabitPeriod {
   from: string;
+  weekdays?: number[];
   ruleId?: number;
   target?: number;
 }
@@ -1346,4 +1347,10 @@ export interface Habit {
   title: string;
   pillar: Pillar;
   periods: HabitPeriod[];
+  category?: string;
+  icon?: string;
+  options?: string[];
+  archivedOn?: string;
+  checkIns?: Record<string, { option?: string } | null>;
+  announcedMilestones?: string[];
 }

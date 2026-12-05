@@ -25,6 +25,7 @@ type NavigationItem = {
 const navigation: NavigationItem[] = [
   { to: "/", label: "Home", icon: "home", end: true },
   { to: "/planner", label: "Planner", icon: "planner" },
+  { to: "/progress", label: "Progress", icon: "progress" },
   {
     to: "/chinese",
     label: "Chinese",
@@ -58,7 +59,7 @@ const navigation: NavigationItem[] = [
   },
 ];
 
-const itemPositions = [0, 53, 126, 179, 232, 285, 338];
+const itemPositions = [0, 53, 106, 179, 232, 285, 338, 391];
 
 function isItemActive(pathname: string, item: NavigationItem) {
   return item.end
@@ -169,12 +170,12 @@ export default function Navigation() {
 
           {orderedNavigation.map((item, index) => (
             <div
-              className={`dock-item-slot${index === 2 ? " has-divider" : ""}${dropTarget === item.to ? " is-drop-target" : ""}${dragged === item.to ? " is-dragging" : ""}`}
+              className={`dock-item-slot${index === 3 ? " has-divider" : ""}${dropTarget === item.to ? " is-drop-target" : ""}${dragged === item.to ? " is-dragging" : ""}`}
               key={item.to}
               onDragOver={(event) => { if (dragged && dragged !== item.to) { event.preventDefault(); event.dataTransfer.dropEffect = "move"; setDropTarget(item.to); } }}
               onDrop={(event) => { if (!dragged) return; event.preventDefault(); reorder(dragged, item.to); setDragged(null); setDropTarget(null); }}
             >
-              {index === 2 && <span className="dock-divider" aria-hidden="true" />}
+              {index === 3 && <span className="dock-divider" aria-hidden="true" />}
               <NavLink
                 ref={(node) => { itemRefs.current[index] = node; }}
                 to={item.to}

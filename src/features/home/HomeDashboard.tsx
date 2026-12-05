@@ -50,6 +50,7 @@ import { toggleBuiltInQuote } from "../journal/services/quoteService";
 import { completeTrainingSession, getTrainingSessionIdFromActivity, reopenTrainingSession } from "../athletics/services/trainingBlockService";
 
 import HomeTodo from "./components/HomeTodo";
+import TodayHabits from "../progress/TodayHabits";
 
 import "./home-dashboard.css";
 import "./components/home-todo.css";
@@ -197,7 +198,7 @@ export default function HomeDashboard() {
     () =>
       tasks.filter(
         (activity) =>
-          isActivityVisible(activity) &&
+          !activity.habitId && isActivityVisible(activity) &&
           resolveActivityScheduledDate(activity, todayKey) ===
           todayKey
       ),
@@ -252,6 +253,7 @@ export default function HomeDashboard() {
           const activities =
             tasks.filter(
               (activity) =>
+                !activity.habitId &&
                 isActivityVisible(activity) &&
                 resolveActivityScheduledDate(
                   activity,
@@ -486,6 +488,7 @@ export default function HomeDashboard() {
             togglePlannedActivity
           }
         />
+        <TodayHabits today={todayKey} />
       </main>
 
       <section className="home-week-view">
@@ -501,7 +504,7 @@ export default function HomeDashboard() {
           </div>
 
           <div className="home-week-summary">
-            <Link to="/progress">View history ↗</Link>
+            <Link to="/progress/activity">View history ↗</Link>
             <strong>
               {weeklyPercentage}%
             </strong>
