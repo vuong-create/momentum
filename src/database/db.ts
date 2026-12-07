@@ -278,6 +278,8 @@ export interface AthleticsSet {
   reps: number;
   completed: boolean;
   completedAt?: string;
+  durationSeconds?: number;
+  side?: "left" | "right";
 }
 
 export interface AthleticsWorkoutExercise {
@@ -288,6 +290,8 @@ export interface AthleticsWorkoutExercise {
   tracking?: AthleticsExerciseTracking;
   targetLabel?: string;
   repRange?: string;
+  notes?: string;
+  logMode?: AthleticsLogMode;
 }
 
 export interface AthleticsPersonalRecord {
@@ -314,12 +318,15 @@ export interface AthleticsWorkout {
   plannedActivityId?: number;
   activityEventId?: number;
   xpEventId?: number;
+  trainingBlockId?: number;
+  routineId?: string;
   personalRecords: AthleticsPersonalRecord[];
   deletedAt?: string;
 }
 
 export type AthleticsExerciseCategory = "explosive" | "hypertrophy";
 export type AthleticsExerciseTracking = "load-reps" | "completion";
+export type AthleticsLogMode = "load-reps" | "timed" | "check-off";
 export type AthleticsTrainingSessionKind = "gym" | "volleyball" | "custom" | "recovery";
 export type AthleticsTrainingSessionStatus = "planned" | "skipped";
 export type AthleticsSaturdayChoice = "recovery" | "volleyball";
@@ -334,6 +341,7 @@ export interface AthleticsPlannedExercise {
   repRange?: string;
   targetLabel: string;
   perSide?: boolean;
+  logMode?: AthleticsLogMode;
 }
 
 export interface AthleticsBlockTemplateActivity {
@@ -394,6 +402,7 @@ export interface AthleticsTrainingBlock {
   templateId?: number;
   /** Older blocks were Monday-first. New scheduled blocks use Sunday-first calendar weeks. */
   weekStartsOn?: "monday" | "sunday";
+  logOnly?: boolean;
   celebratedWeeks?: number[];
   createdAt: string;
   updatedAt: string;

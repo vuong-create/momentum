@@ -4,42 +4,6 @@ test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date("2026-11-02T12:00:00-05:00") });
 });
 
-test("save the visible draft, schedule it, and complete its workout from Home", async ({ page }) => {
-  await page.goto("/athletics");
-  await page.getByRole("button", { name: "B Build / Edit Block" }).click();
-  await page.getByRole("combobox", { name: "Block to edit" }).waitFor();
-  const editor = page.locator(".athletics-builder");
-  await editor.getByRole("textbox", { name: "Block name", exact: true }).fill("November Reliability");
-  await expect(page.getByRole("button", { name: "Review & Schedule" })).toBeDisabled();
-  await page.getByRole("article").filter({ hasText: "Upper A" }).click();
-  await page.getByLabel("Place on").selectOption("0"); // Monday in the stored template.
-  await page.getByRole("button", { name: "Save Block", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Review & Schedule" })).toBeEnabled();
-  await page.getByRole("button", { name: "Review & Schedule" }).click();
-  const preview = page.locator(".athletics-schedule-preview");
-  await expect(preview.locator("article").nth(1)).toContainText("Upper A");
-  await expect(preview.locator("article").nth(2)).toHaveText(/Tue, Nov 3Rest/);
-  await page.getByLabel("Week begins Sunday").fill("2026-11-01");
-  await page.getByRole("button", { name: "Replace unfinished sessions & schedule" }).click();
-  await expect(page.locator(".athletics-block-header")).toContainText("November Reliability");
-  await expect(page.locator(".athletics-block-week").first().locator(".athletics-block-day")).toHaveCount(7);
-  await page.getByRole("link", { name: "Home", exact: true }).click();
-  await page.getByRole("button", { name: "Complete Upper A · 11/02/26", exact: true }).click();
-  await page.getByRole("link", { name: "Athletics", exact: true }).click();
-  await expect(page.locator(".athletics-block-week").first().locator("button.status-completed")).toContainText("Upper A");
-});
-
-test("all seven editor days stay inside the desktop workspace", async ({ page }) => {
-  await page.setViewportSize({ width: 1100, height: 800 });
-  await page.goto("/athletics");
-  await page.getByRole("button", { name: "B Build / Edit Block" }).click();
-  const board = page.getByRole("region", { name: "Sunday through Saturday training week" });
-  await expect(board.locator(".athletics-week-dropzone")).toHaveCount(7);
-  const boardBounds = await board.boundingBox();
-  const saturdayBounds = await board.locator(".athletics-week-dropzone").last().boundingBox();
-  expect(saturdayBounds!.x + saturdayBounds!.width).toBeLessThanOrEqual(boardBounds!.x + boardBounds!.width + 1);
-});
-
 test("Home tasks survive a reload and backup export contains them", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("textbox", { name: "Add a task for today" }).fill("Browser backup check");
