@@ -4,6 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import useExperience from "../../experience/useExperience";
 import { toDateKey } from "../activities/services/activityLifecycle";
 import HabitCheckIn from "./HabitCheckIn";
+import HabitIcon from "./HabitIcon";
 import HabitEditor from "./HabitEditor";
 import HabitHeatmap from "./HabitHeatmap";
 import ProgressAnalytics from "./ProgressAnalytics";
@@ -105,7 +106,7 @@ export default function ProgressAtlas() {
       <div className="atlas-legend"><span><i data-state="done" /> Done</span><span><i data-state="due" /> Scheduled, not logged</span>
         <span><i data-state="off" /> Not scheduled</span><span>Select a square or pick a past date to edit.</span></div>
       {detailView && selected && <section className="habit-surface atlas-detail" aria-label="Edit dated check-in">
-        <div className="habit-identity"><div>
+        <div className="habit-identity"><HabitIcon id={detailView.habit.icon} /><div>
           <strong>{detailView.habit.title}</strong><small>{displayDate(selected.day)}</small>
         </div></div>
         <label>Date<input type="date" max={today} value={selected.day} onChange={e => {
@@ -125,7 +126,7 @@ export default function ProgressAtlas() {
           const { habit } = view;
           const earned = milestones.filter(mark => mark.earned(streak));
           return <article className="habit-surface atlas-card" key={habit.id}>
-            <header><div className="habit-identity"><h3>{habit.title}</h3></div>
+            <header><div className="habit-identity"><HabitIcon id={habit.icon} /><h3>{habit.title}</h3></div>
               <div className="habit-controls">
                 {!archived && <button type="button" className="habit-subtle" onClick={() => { setEditing(habit.id); top.current?.scrollIntoView({ block: "start" }); }}>Edit</button>}
                 <button type="button" className="habit-subtle" title="Edit a check-in by date" onClick={() => {

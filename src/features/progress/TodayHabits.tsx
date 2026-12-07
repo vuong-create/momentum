@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { lazy, Suspense, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import type { Habit } from "../../database/db";
@@ -6,6 +6,8 @@ import { offset } from "./habitService";
 import { canLogHabit, readHabitViews, setHabitCheckIn, type CheckIn } from "./habitAtlas";
 import HabitCheckIn from "./HabitCheckIn";
 import "./habit-atlas.css";
+
+const HabitIcon = lazy(() => import("./HabitIcon"));
 
 function TodayHabitRow({ habit, entry, open, toggleOpen, busy, onChange }: {
   habit: Habit; entry?: CheckIn; open: boolean; toggleOpen: () => void;
@@ -24,7 +26,9 @@ function TodayHabitRow({ habit, entry, open, toggleOpen, busy, onChange }: {
         if (hasOptions) toggleOpen();
         else void onChange(entry ? null : {});
       }}>
-      <span className="today-habit-circle" aria-hidden="true" />
+      <span className="today-habit-circle" aria-hidden="true">
+        {habit.icon && <Suspense fallback={null}><HabitIcon id={habit.icon} size={18} /></Suspense>}
+      </span>
       <strong>{habit.title}</strong>
       <span id={optionsId + "-state"} className="today-habit-state">{entry ? (entry.option ? `${entry.option} · Done` : "Done") : hasOptions ? "Choose…" : ""}</span>
     </button>
