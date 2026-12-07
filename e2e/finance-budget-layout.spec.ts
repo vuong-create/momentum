@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Budget matches the period header and keeps compact category editing usable", async ({ page }) => {
+test("Budget matches the period header and keeps compact category editing usable", async ({ page }, testInfo) => {
   await page.clock.install({ time: new Date("2026-12-03T12:00:00-05:00") });
   await page.goto("/finance");
   await page.getByRole("navigation", { name: "Finance sections" }).getByRole("button", { name: /Budget/ }).click();
@@ -43,6 +43,7 @@ test("Budget matches the period header and keeps compact category editing usable
   await amount.fill("125.50");
   await amount.press("Enter");
   await expect(totals).toContainText("$125.50");
+  await expect(totals.locator("article").nth(2).locator("strong > span[aria-hidden]")).toHaveText("$125.50");
   await page.getByRole("button", { name: "Previous month" }).click();
   await expect(amount).toHaveValue("");
   await page.getByRole("button", { name: "Next month" }).click();
@@ -70,11 +71,17 @@ test("Budget matches the period header and keeps compact category editing usable
   await expect(rent.getByText("Over budget", { exact: true })).toHaveCount(0);
   await expect(groceries.getByText("162% used", { exact: true })).toBeVisible();
   await expect(groceries.getByText("Over budget", { exact: true })).toBeVisible();
-  await expect(groceries.locator(".finance-budget-progress > i")).toHaveCSS("height", "8px");
+  await expect(groceries.locator(".finance-pixel-track")).toHaveCSS("border-top-width", "1px");
+  await expect(groceries.locator(".finance-pixel-grid")).toHaveCSS("height", "8px");
+  await expect(groceries.locator(".finance-pixel-grid")).toHaveCSS("mask-image", /^repeating-linear-gradient/);
   const balanceLabel = rent.locator(".finance-category-balance button small");
   await expect(balanceLabel).toHaveText("Current balance");
   expect(await balanceLabel.evaluate((label) => label.getBoundingClientRect().height)).toBeLessThan(20);
-  await expect(groceries.locator(".finance-budget-progress > i span")).toHaveCSS("background-color", "rgb(231, 160, 147)");
+  await expect(groceries.locator(".finance-pixel-fill")).toHaveCSS("background-color", "rgb(231, 160, 147)");
+  await expect(groceries.locator(".finance-pixel-fill")).toHaveCSS("transition-duration", "0.36s, 0.18s");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(groceries.locator(".finance-pixel-fill")).toHaveCSS("transition-duration", /^0(?:\.001)?s$/);
+  await food.screenshot({ path: testInfo.outputPath("finance-budget-controls.png"), animations: "disabled" });
 
   await page.getByRole("button", { name: "Blur amounts" }).click();
   await expect(totals.locator("strong").first()).toHaveCSS("filter", "blur(8px)");

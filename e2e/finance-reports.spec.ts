@@ -49,7 +49,8 @@ test("combined Finance reports show monthly spending, pace, and spending room", 
   expect(second.y).toBe(first.y);
   const reportFill = rent.locator(".finance-pixel-fill");
   const rentColor = await reportFill.evaluate((bar) => getComputedStyle(bar).backgroundColor);
-  await expect(rent.locator(".finance-pixel-track")).toHaveCSS("height", "8px");
+  await expect(rent.locator(".finance-pixel-track")).toHaveCSS("border-top-width", "1px");
+  await expect(rent.locator(".finance-pixel-grid")).toHaveCSS("height", "8px");
   await category.click();
   await expect(category.locator("..")).toContainText("Rolled in");
   await expect(page.getByRole("heading", { name: "More analytics" })).toHaveCount(0);
@@ -83,7 +84,7 @@ test("combined Finance reports show monthly spending, pace, and spending room", 
   await sections.getByRole("button", { name: /Budget/ }).click();
   const budgetRent = page.locator(".finance-budget-flow article").filter({ hasText: "Reports test rent" });
   await expect(budgetRent.locator(".finance-pixel-fill")).toHaveCSS("background-color", rentColor);
-  await expect(budgetRent.locator(".finance-pixel-track")).toHaveCSS("height", "8px");
+  await expect(budgetRent.locator(".finance-pixel-track")).toHaveCSS("height", "12px");
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await sections.getByRole("button", { name: /Reports/ }).click();
