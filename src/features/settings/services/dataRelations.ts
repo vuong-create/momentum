@@ -20,6 +20,7 @@ export const DATA_RELATIONS: RelationSpec[] = [
   { sourceTable: "chineseActivities", sourceField: "activityEventId", targetTable: "activityEvents", label: "Chinese logs without their activity event" },
   { sourceTable: "chineseActivities", sourceField: "xpEventId", targetTable: "xpEvents", label: "Chinese logs without their XP event" },
   { sourceTable: "athleticsWorkouts", sourceField: "plannedActivityId", targetTable: "plannedActivities", label: "Workouts without their Planner activity" },
+  { sourceTable: "athleticsWorkouts", sourceField: "trainingBlockId", targetTable: "athleticsTrainingBlocks", label: "Workout logs without their training block" },
   { sourceTable: "athleticsWorkouts", sourceField: "activityEventId", targetTable: "activityEvents", label: "Workouts without their activity event" },
   { sourceTable: "athleticsWorkouts", sourceField: "xpEventId", targetTable: "xpEvents", label: "Workouts without their XP event" },
   { sourceTable: "cookingMealLogs", sourceField: "recipeId", targetTable: "cookingRecipes", label: "Meal history without its recipe" },
