@@ -1,6 +1,9 @@
-import { db, type Habit, type PlannedActivity, type RecurrenceRule } from "../../database/db";
+import { db, type Habit, type Pillar, type PlannedActivity, type RecurrenceRule } from "../../database/db";
 import { matchesRule } from "../activities/services/recurrenceService";
 import { isValidDateKey } from "../settings/services/backupRecordValidation";
+import { getAppSettings, updateAppSettings } from "../settings/services/settingsService";
+import { recordXPEvent, XP_PILLARS } from "../xp/XPService";
+import { HABIT_CHECK_IN_XP } from "../xp/habitXP";
 import { completionDay, offset, periodOn, todayKey } from "./habitService";
 
 export const weekdayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -8,6 +11,28 @@ export const allWeekdays = [0, 1, 2, 3, 4, 5, 6];
 const weekday = (day: string) => new Date(day + "T12:00:00").getDay();
 export type CheckIn = NonNullable<NonNullable<Habit["checkIns"]>[string]>;
 export type HabitView = { habit: Habit; rules: Map<number, RecurrenceRule>; entries: Map<string, CheckIn> };
+
+const categoryKey = (category: string) => category.trim().toLowerCase();
+
+export async function readHabitCategoryPillars() {
+  const settings = await getAppSettings();
+  return new Map(settings.habitCategoryPillars?.map(({ category, pillar }) => [categoryKey(category), pillar]));
+}
+
+export function pillarForHabitCategory(assignments: ReadonlyMap<string, Pillar> | undefined, category?: string) {
+  return category ? assignments?.get(categoryKey(category)) : undefined;
+}
+
+export async function setHabitCategoryPillar(category: string, pillar: Pillar | null) {
+  const key = categoryKey(category);
+  if (!key || (pillar !== null && !XP_PILLARS.includes(pillar))) throw new Error("Choose a valid habit category and pillar.");
+  await db.transaction("rw", db.appSettings, async () => {
+    const settings = await getAppSettings();
+    const assignments = (settings.habitCategoryPillars ?? []).filter(item => categoryKey(item.category) !== key);
+    if (pillar) assignments.push({ category: category.trim(), pillar });
+    await updateAppSettings({ habitCategoryPillars: assignments });
+  });
+}
 
 export function buildHabitViews(habits: Habit[], rules: RecurrenceRule[], activities: PlannedActivity[]): HabitView[] {
   const ruleMap = new Map(rules.flatMap(rule => rule.id === undefined ? [] : [[rule.id, rule] as const]));
@@ -106,7 +131,7 @@ export async function saveAtlasHabit(input: {
 export async function setHabitCheckIn(id: number, day: string, entry: CheckIn | null) {
   const today = todayKey();
   if (!isValidDateKey(day) || day > today) throw new Error("Choose today or an earlier day.");
-  return db.transaction("rw", [db.habits, db.recurrenceRules, db.plannedActivities], async () => {
+  return db.transaction("rw", [db.habits, db.recurrenceRules, db.plannedActivities, db.appSettings, db.xpEvents], async () => {
     const habit = await db.habits.get(id);
     if (!habit) throw new Error("Habit not found.");
     const rules = await db.recurrenceRules.filter(rule => rule.habitId === id).toArray();
@@ -116,6 +141,22 @@ export async function setHabitCheckIn(id: number, day: string, entry: CheckIn | 
     if (entry?.option && !habit.options?.includes(entry.option)) throw new Error("That option is no longer available.");
     const existing = view.entries.get(day);
     if (entry ? existing && existing.option === entry.option : !existing) return [];
+    const dedupeKey = `habit-check-in:${id}:${day}`;
+    const award = await db.xpEvents.where("dedupeKey").equals(dedupeKey).first();
+    if (!entry && award?.id && !award.voidedAt) {
+      await db.xpEvents.update(award.id, { voidedAt: new Date().toISOString() });
+    } else if (entry && !existing) {
+      if (award?.id && award.voidedAt) {
+        // Restoring a check-in restores its original award, even after a category or rate change.
+        await db.xpEvents.update(award.id, { voidedAt: undefined });
+      } else if (!award && !tasks.some(task => completionDay(task) === day)) {
+        const pillar = pillarForHabitCategory(await readHabitCategoryPillars(), habit.category);
+        if (pillar && HABIT_CHECK_IN_XP > 0) await recordXPEvent({
+          amount: HABIT_CHECK_IN_XP, source: "habit", scope: "pillar", actionType: "habit-check-in",
+          sourceType: "habit", sourceId: String(id), description: habit.title, pillar, dedupeKey, date: day,
+        });
+      }
+    }
     const before = streakFor(view, today);
     if (entry) view.entries.set(day, entry);
     else view.entries.delete(day);

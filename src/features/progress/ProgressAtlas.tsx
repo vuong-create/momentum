@@ -1,15 +1,19 @@
 import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { pillarThemes } from "../../app/theme";
 import useExperience from "../../experience/useExperience";
 import { toDateKey } from "../activities/services/activityLifecycle";
+import { XP_PILLARS } from "../xp/XPService";
+import { HABIT_CHECK_IN_XP } from "../xp/habitXP";
 import HabitCheckIn from "./HabitCheckIn";
 import HabitIcon from "./HabitIcon";
 import HabitEditor from "./HabitEditor";
 import HabitHeatmap from "./HabitHeatmap";
 import ProgressAnalytics from "./ProgressAnalytics";
 import { habitTotals, rangeEnding } from "./habitAnalytics";
-import { canLogHabit, deleteAtlasHabit, milestones, readHabitViews, setHabitArchived, setHabitCheckIn, streakFor,
+import { canLogHabit, deleteAtlasHabit, milestones, pillarForHabitCategory, readHabitCategoryPillars, readHabitViews,
+  setHabitArchived, setHabitCategoryPillar, setHabitCheckIn, streakFor,
   type CheckIn, type HabitView } from "./habitAtlas";
 import { offset, sunday } from "./habitService";
 import "./habit-atlas.css";
@@ -22,6 +26,7 @@ const ungrouped = "Ungrouped";
 export default function ProgressAtlas() {
   const today = toDateKey(useExperience().now);
   const views = useLiveQuery(readHabitViews);
+  const categoryPillars = useLiveQuery(readHabitCategoryPillars);
   const [tab, setTab] = useState<"habits" | "analytics">("habits");
   const [weeks, setWeeks] = useState(12);
   const [category, setCategory] = useState("");
@@ -121,7 +126,25 @@ export default function ProgressAtlas() {
       {!groups.size && <p className="habit-surface habit-empty">{archived ? "No archived habits match." : "No habits match. Create a habit or change your filters."}</p>}
       {[...groups].sort(([a], [b]) => (a || ungrouped).localeCompare(b || ungrouped)).map(([group, items]) => <section className="atlas-group"
         key={group} style={{ "--habit-accent": tint(group) } as CSSProperties}>
-        <h2><span aria-hidden="true" />{group || ungrouped} <small>{items.length}</small></h2>
+        <header className="atlas-group-header">
+          <h2><span aria-hidden="true" />{group || ungrouped} <small>{items.length}</small></h2>
+          {group && !archived && <label className="atlas-category-pillar">
+            Pillar XP
+            <select aria-label={`Pillar XP for ${group}`} disabled={busy || !categoryPillars}
+              value={pillarForHabitCategory(categoryPillars, group) ?? ""} onChange={event => {
+                const pillar = XP_PILLARS.find(item => item === event.currentTarget.value) ?? null;
+                void run(async () => {
+                  await setHabitCategoryPillar(group, pillar);
+                  setStatus(pillar
+                    ? `${group} now earns ${HABIT_CHECK_IN_XP} ${pillarThemes[pillar].label} XP per new check-in.`
+                    : `${group} check-ins no longer earn XP.`);
+                });
+              }}>
+              <option value="">No XP</option>
+              {XP_PILLARS.map(pillar => <option key={pillar} value={pillar}>{pillarThemes[pillar].label}</option>)}
+            </select>
+          </label>}
+        </header>
         <div className="atlas-card-grid" data-wide={weeks > 12}>{items.map(({ view, streak, recent }) => {
           const { habit } = view;
           const earned = milestones.filter(mark => mark.earned(streak));

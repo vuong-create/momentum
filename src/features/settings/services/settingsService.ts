@@ -34,6 +34,7 @@ export async function updateAppSettings(
       | "actionSoundsEnabled"
       | "celebrationSoundsEnabled"
       | "soundscapeVolume"
+      | "habitCategoryPillars"
     >
   >
 ) {

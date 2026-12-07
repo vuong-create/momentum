@@ -54,7 +54,10 @@
 .atlas-legend { display: flex; gap: 10px 16px; flex-wrap: wrap; color: var(--habit-muted); font-size: 12px; }
 .atlas-legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .atlas-group { min-width: 0; }
-.atlas-group h2 { display: flex; align-items: center; gap: 8px; margin: 3px 0 8px; font-size: 15px; }
+.atlas-group-header { display: flex; justify-content: space-between; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.atlas-group h2 { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 15px; }
+.habit-atlas .atlas-category-pillar { display: flex; align-items: center; gap: 6px; }
+.habit-atlas .atlas-category-pillar select { padding: 4px 8px; font-size: 12px; }
 .atlas-group h2 span { width: 8px; height: 8px; background: var(--habit-accent); }
 .atlas-group h2 small { color: var(--habit-muted); font-weight: 400; }
 .atlas-card-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 352px), 1fr)); }

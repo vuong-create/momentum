@@ -819,6 +819,7 @@ export interface AppSettings {
   actionSoundsEnabled: boolean;
   celebrationSoundsEnabled: boolean;
   soundscapeVolume: number;
+  habitCategoryPillars?: { category: string; pillar: Pillar }[];
   updatedAt: string;
 }
 

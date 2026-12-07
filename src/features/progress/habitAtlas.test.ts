@@ -3,8 +3,11 @@ import { beforeEach, expect, it } from "vitest";
 import { db } from "../../database/db";
 import { getActivitiesForWeek } from "../planner/services/plannerService";
 import { createMomentumBackup, restoreMomentumBackup } from "../settings/services/backupService";
+import { getXPBreakdown } from "../xp/XPService";
+import { HABIT_CHECK_IN_XP } from "../xp/habitXP";
 import { habitTotals, summarizeHabits } from "./habitAnalytics";
-import { buildHabitViews, habitDay, readHabitViews, saveAtlasHabit, setHabitCheckIn, streakFor } from "./habitAtlas";
+import { buildHabitViews, habitDay, readHabitCategoryPillars, readHabitViews, saveAtlasHabit, setHabitCategoryPillar,
+  setHabitCheckIn, streakFor } from "./habitAtlas";
 import { habitDayTask, saveHabit, sunday } from "./habitService";
 
 beforeEach(async () => { await db.transaction("rw", db.tables, async () => { for (const table of db.tables) await table.clear(); }); });
@@ -36,6 +39,44 @@ it("saves one entry per date, announces a milestone once, and restores options f
   expect(read.habit.icon).toBe("journal");
   expect([...read.entries]).toEqual([[day, { option: "20 pages" }]]);
   expect(await db.xpEvents.count()).toBe(0);
+});
+
+it("routes new check-ins to category pillars without backfilling or duplicating XP", async () => {
+  const start = "2020-11-01";
+  const id = await saveAtlasHabit({ title: "Stretch", category: "Wellness", start,
+    weekdays: [0, 1, 2, 3, 4, 5, 6], options: ["5 minutes", "10 minutes"] });
+  const second = await saveAtlasHabit({ title: "Walk", category: "Wellness", start, weekdays: [1, 2, 3], options: [] });
+  const firstDay = "2020-11-02";
+  const awardDay = "2020-11-03";
+  const nextDay = "2020-11-04";
+  const totals = async () => getXPBreakdown(await db.xpEvents.toArray());
+  await setHabitCheckIn(id, firstDay, { option: "5 minutes" });
+  await setHabitCategoryPillar(" wellness ", "athletics");
+  await setHabitCheckIn(id, firstDay, { option: "10 minutes" });
+  expect((await totals()).totalXP).toBe(0);
+
+  await setHabitCheckIn(id, awardDay, { option: "5 minutes" });
+  await setHabitCheckIn(id, awardDay, { option: "10 minutes" });
+  await setHabitCheckIn(second, awardDay, {});
+  expect((await totals()).contributions).toContainEqual(expect.objectContaining({ pillar: "athletics", xp: 2 * HABIT_CHECK_IN_XP }));
+
+  await setHabitCategoryPillar("Wellness", "finance");
+  await setHabitCheckIn(id, awardDay, null);
+  expect((await totals()).totalXP).toBe(HABIT_CHECK_IN_XP);
+  await setHabitCheckIn(id, awardDay, { option: "5 minutes" });
+  await setHabitCheckIn(id, nextDay, { option: "10 minutes" });
+  expect(await db.xpEvents.count()).toBe(3);
+  const backup = await createMomentumBackup();
+  await db.appSettings.clear();
+  await restoreMomentumBackup(backup);
+  expect(await readHabitCategoryPillars()).toEqual(new Map([["wellness", "finance"]]));
+  expect((await totals()).contributions).toEqual(expect.arrayContaining([
+    expect.objectContaining({ pillar: "athletics", xp: 2 * HABIT_CHECK_IN_XP }),
+    expect.objectContaining({ pillar: "finance", xp: HABIT_CHECK_IN_XP }),
+  ]));
+  await setHabitCategoryPillar("Wellness", null);
+  await setHabitCheckIn(id, "2020-11-05", { option: "5 minutes" });
+  expect((await totals()).totalXP).toBe(3 * HABIT_CHECK_IN_XP);
 });
 
 it("doesn't break a streak on off days or before today is over", () => {

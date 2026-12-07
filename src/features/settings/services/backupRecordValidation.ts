@@ -80,6 +80,12 @@ export function validateBackupRecords(data: Record<string, unknown[]>) {
         if (record.announcedMilestones !== undefined && (!Array.isArray(record.announcedMilestones) || !record.announcedMilestones.every(id => typeof id === "string"))) throw new Error("Invalid habit milestones.");
         if (record.archivedOn !== undefined && (typeof record.archivedOn !== "string" || !isValidDateKey(record.archivedOn))) throw new Error("Invalid habit archive date.");
       }
+      if (table === "appSettings" && record.habitCategoryPillars !== undefined) {
+        const assignments = record.habitCategoryPillars;
+        if (!Array.isArray(assignments) || !assignments.every(entry => isRecord(entry) &&
+          typeof entry.category === "string" && !!entry.category.trim() && typeof entry.pillar === "string" &&
+          enums.plannedActivities.pillar.includes(entry.pillar))) throw new Error("Invalid habit category XP assignments.");
+      }
       if (table === "financeRecurringTransactions" && record.frequency === "custom" && (!Number.isSafeInteger(record.customInterval) || Number(record.customInterval) < 1 || !record.customUnit)) throw new Error(`${table} #${id}: custom frequency is invalid.`);
     }
   }
