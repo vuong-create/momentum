@@ -28,6 +28,11 @@ function getPillarLabel(pillar: Pillar) {
 }
 
 function formatEventDate(value: string) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const day = new Date(`${value}T00:00:00Z`);
+    if (Number.isNaN(day.getTime())) return value;
+    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(day);
+  }
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) return value;

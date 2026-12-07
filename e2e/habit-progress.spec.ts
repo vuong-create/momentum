@@ -14,6 +14,10 @@ test("habit options, yesterday corrections and charts stay in sync without Plann
   await expect(page.getByRole("button", { name: "Choose icon" })).toBeVisible();
   await page.getByRole("button", { name: "Save habit" }).click();
   await expect(page.getByRole("heading", { name: "Read", exact: true })).toBeVisible();
+  const pillar = page.getByRole("combobox", { name: "Pillar XP for Learning" });
+  await expect(pillar).toHaveValue("");
+  await pillar.selectOption({ label: "Athletics" });
+  await expect(page.getByText("Learning now earns 1 Athletics XP per new check-in.", { exact: true })).toBeVisible();
   await navigation.getByRole("link", { name: "Home", exact: true }).click();
   const daily = page.getByRole("region", { name: "What have you been up to?" });
   const read = daily.getByRole("button", { name: "Read", exact: true });
@@ -47,6 +51,7 @@ test("habit options, yesterday corrections and charts stay in sync without Plann
   await expect(page.getByText("Read", { exact: true })).toHaveCount(0);
 
   await navigation.getByRole("link", { name: "Progress" }).click();
+  await expect(pillar).toHaveValue("athletics");
   await expect(page.getByRole("button", { name: "2026-11-04 · Done · 20 pages" })).toBeVisible();
   const heatmapSquare = page.getByRole("button", { name: "2026-11-04 · Done · 20 pages" });
   expect(await heatmapSquare.evaluate(cell => getComputedStyle(cell, "::before").inset)).toBe("2px");
