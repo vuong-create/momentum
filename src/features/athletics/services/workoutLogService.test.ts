@@ -4,7 +4,8 @@ import { db, type AthleticsBlockTemplateActivity } from "../../../database/db";
 import { completePlannedActivity, correctCompletionDate } from "../../activities/services/activityService";
 import { createMomentumBackup, restoreMomentumBackup } from "../../settings/services/backupService";
 import { ensureAthleticsBlockTemplates, scheduleAthleticsTrainingBlock } from "./trainingBlockService";
-import { blankSet, blockForDate, exerciseHistory, getBlockRoutines, saveLogBlock, saveWorkoutLog, workoutCalendarEntries, type LogBlockInput } from "./workoutLogService";
+import { blankSet, blockForDate, exerciseHistory, getBlockRoutines, removeLogBlock, renameLogBlock, restoreLogBlock,
+  saveLogBlock, saveWorkoutLog, workoutCalendarEntries, type LogBlockInput } from "./workoutLogService";
 
 beforeEach(async () => { await db.transaction("rw", db.tables, async () => { for (const table of db.tables) await table.clear(); }); });
 
@@ -51,6 +52,19 @@ it("honors block dates and refuses partial sets without saving the workout", asy
     press: { sets: [{ ...blankSet(), weight: "75" }], notes: "" },
   } })).rejects.toThrow("Enter reps");
   expect(await db.athleticsWorkouts.count()).toBe(0);
+});
+
+it("can rename, remove, and restore a block without rewriting logged workouts", async () => {
+  const blockId = await saveLogBlock(input);
+  const logId = await saveWorkoutLog({ blockId, routineId: routine.id, date: "2020-11-04", notes: "", exercises: {} });
+  const workout = await db.athleticsWorkouts.get(logId);
+  await renameLogBlock(blockId, " Renamed ");
+  expect((await db.athleticsTrainingBlocks.get(blockId))?.name).toBe("Renamed");
+  await removeLogBlock(blockId);
+  expect(blockForDate(await db.athleticsTrainingBlocks.toArray(), "2020-11-04")).toBeUndefined();
+  expect(await db.athleticsWorkouts.get(logId)).toEqual(workout);
+  await restoreLogBlock(blockId);
+  expect(blockForDate(await db.athleticsTrainingBlocks.toArray(), "2020-11-04")?.name).toBe("Renamed");
 });
 
 it("can copy legacy forms without changing their Planner entries or dropping completed sessions", async () => {

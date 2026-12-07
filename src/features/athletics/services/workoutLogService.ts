@@ -27,6 +27,30 @@ export function modeForExercise(exercise: AthleticsPlannedExercise): AthleticsLo
 
 export type LogBlockInput = { name: string; startDate: string; endDate: string; routines: AthleticsBlockTemplateActivity[] };
 
+export async function renameLogBlock(id: number, value: string) {
+  const name = value.trim();
+  if (!name) throw new Error("Enter a block name.");
+  await db.transaction("rw", db.athleticsTrainingBlocks, db.athleticsBlockTemplates, async () => {
+    const block = await db.athleticsTrainingBlocks.get(id);
+    if (!block || block.deletedAt) throw new Error("This block is no longer available.");
+    // A name change should not change which of two overlapping blocks is selected.
+    await db.athleticsTrainingBlocks.update(id, { name });
+    if (block.logOnly && block.templateId !== undefined) await db.athleticsBlockTemplates.update(block.templateId, { name });
+  });
+}
+
+export async function removeLogBlock(id: number) {
+  await db.transaction("rw", db.athleticsTrainingBlocks, async () => {
+    const block = await db.athleticsTrainingBlocks.get(id);
+    if (!block || block.deletedAt) throw new Error("This block is no longer available.");
+    await db.athleticsTrainingBlocks.update(id, { deletedAt: new Date().toISOString() });
+  });
+}
+
+export async function restoreLogBlock(id: number) {
+  await db.athleticsTrainingBlocks.update(id, { deletedAt: undefined });
+}
+
 export async function saveLogBlock(input: LogBlockInput, editingId?: number) {
   const name = input.name.trim();
   if (!name) throw new Error("Enter a block name.");
