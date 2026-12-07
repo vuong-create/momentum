@@ -89,10 +89,12 @@ test("Budget matches the period header and keeps compact category editing usable
   await page.getByRole("button", { name: "Show amounts" }).click();
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const narrowFirst = (await rent.boundingBox())!;
-  const narrowSecond = (await household.boundingBox())!;
-  expect(narrowSecond.y).toBeGreaterThan(narrowFirst.y);
-  expect(narrowSecond.x).toBe(narrowFirst.x);
+  await expect.poll(() => home.evaluate((group) => {
+    const rows = Array.from(group.querySelectorAll("article"));
+    const first = rows.find(row => row.querySelector("strong")?.textContent === "Rent")!.getBoundingClientRect();
+    const second = rows.find(row => row.querySelector("strong")?.textContent === "Household")!.getBoundingClientRect();
+    return Math.abs(second.x - first.x) < 1 && second.y > first.y;
+  })).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await slider.press("ArrowRight");
   await expect(amount).toHaveValue("150");
