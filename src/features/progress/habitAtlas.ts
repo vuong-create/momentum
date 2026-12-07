@@ -74,7 +74,7 @@ export const milestones = [
 ];
 
 export async function saveAtlasHabit(input: {
-  title: string; category: string; icon?: string; options: string[]; weekdays: number[]; start: string; keepSchedule?: boolean;
+  title: string; category: string; icon?: string | null; options: string[]; weekdays: number[]; start: string; keepSchedule?: boolean;
 }, id?: number) {
   const title = input.title.trim();
   const category = input.category.trim();
@@ -94,7 +94,7 @@ export async function saveAtlasHabit(input: {
     const periods = habit && (unchanged || input.keepSchedule) ? habit.periods : [
       ...(habit?.periods.filter(p => p.from < start) ?? []), { from: start, weekdays: days },
     ];
-    const fields = { title, category, options, periods, ...(input.icon !== undefined && { icon: input.icon }) };
+    const fields = { title, category, options, periods, ...(input.icon !== undefined && { icon: input.icon ?? undefined }) };
     if (id !== undefined) {
       await db.habits.update(id, fields);
       return id;

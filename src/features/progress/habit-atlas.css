@@ -131,16 +131,19 @@
 .today-habit-category-chevron::before { content: ""; width: 7px; height: 7px; border: 1px solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(45deg); }
 .today-habit-group[open] .today-habit-category-chevron::before { transform: translateY(2px) rotate(225deg); }
 .today-habit-grid { display: flex; flex-wrap: wrap; align-items: start; gap: 8px; padding-block-start: 5px; }
-.today-habit-item { min-width: 0; width: 104px; max-width: 100%; }
+.today-habit-item { min-width: 0; width: 86px; max-width: 100%; }
 .today-habits .today-habit-row {
-  display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; padding: 4px 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 3px 2px;
   text-align: center; border: 0; border-radius: 10px; background: transparent; overflow-wrap: anywhere;
 }
 .today-habit-circle {
-  width: 50px; height: 50px; border: 1px solid #686868; border-radius: 50%; background: #191919;
+  display: inline-grid; place-items: center; flex: none; width: 42px; height: 42px;
+  border: 1px solid #686868; border-radius: 50%; background: #191919; color: #efefef;
 }
 .today-habit-row:is(:hover, [aria-expanded="true"]) .today-habit-circle { border-color: #eee; background: #303030; }
-.today-habit-row[data-done="true"] .today-habit-circle { border-color: #efefef; background: #efefef; }
+.today-habit-row[data-done="true"] .today-habit-circle { border-color: #efefef; background: #efefef; color: #141414; }
+.habit-atlas .habit-icon-editor-button { display: flex; align-items: center; gap: 8px; text-align: start; }
+.atlas-editor .habit-icon-editor-button small { margin-top: 2px; }
 .today-habits .today-habit-row[aria-disabled="true"] { cursor: wait; }
 .today-habit-row strong { font-size: 13px; font-weight: 500; }
 .today-habit-state { color: var(--habit-muted); font-size: 11px; overflow-wrap: anywhere; }

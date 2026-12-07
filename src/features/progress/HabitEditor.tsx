@@ -1,5 +1,10 @@
-import { useId, useState } from "react";
+import { lazy, Suspense, useId, useRef, useState } from "react";
 import { allWeekdays, saveAtlasHabit, weekdayNames, type HabitView } from "./habitAtlas";
+import { findHabitIcon } from "./habitIconCatalog";
+import { rememberHabitIcon } from "./habitIconRecents";
+import HabitIcon from "./HabitIcon";
+
+const HabitIconPicker = lazy(() => import("./HabitIconPicker"));
 
 export default function HabitEditor({ view, today, categories, onClose }: {
   view?: HabitView; today: string; categories: string[]; onClose: () => void;
@@ -10,6 +15,8 @@ export default function HabitEditor({ view, today, categories, onClose }: {
   const legacyNeedsSchedule = !!habit && !period?.weekdays && (!legacyRule || legacyRule.frequency === "monthly" || legacyRule.interval > 1);
   const [title, setTitle] = useState(habit?.title ?? "");
   const [category, setCategory] = useState(habit?.category ?? "");
+  const [icon, setIcon] = useState<string | null>(habit?.icon ?? null);
+  const [choosingIcon, setChoosingIcon] = useState(false);
   const [options, setOptions] = useState(habit?.options?.join("\n") ?? "");
   const [weekdays, setWeekdays] = useState(period?.weekdays ?? (legacyRule?.frequency === "weekly" ? legacyRule.weekdays ?? [] : allWeekdays));
   const [start, setStart] = useState(today);
@@ -17,10 +24,16 @@ export default function HabitEditor({ view, today, categories, onClose }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const groupId = useId();
+  const iconOpener = useRef<HTMLButtonElement>(null);
+  function closePicker() {
+    setChoosingIcon(false);
+    requestAnimationFrame(() => iconOpener.current?.focus());
+  }
   return <form className="habit-surface atlas-editor" onSubmit={async event => {
     event.preventDefault(); setBusy(true); setError("");
     try {
-      await saveAtlasHabit({ title, category, options: options.split("\n"), weekdays, start, keepSchedule }, habit?.id);
+      await saveAtlasHabit({ title, category, icon, options: options.split("\n"), weekdays, start, keepSchedule }, habit?.id);
+      if (findHabitIcon(icon) && icon) rememberHabitIcon(icon);
       onClose();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save habit."); }
     finally { setBusy(false); }
@@ -36,6 +49,16 @@ export default function HabitEditor({ view, today, categories, onClose }: {
         <textarea rows={3} value={options} onChange={e => setOptions(e.target.value)} placeholder={"10 pages\n20 pages\n30 pages"} />
       </label>
     </div>
+    <fieldset><legend>Habit icon</legend>
+      <button ref={iconOpener} type="button" className="habit-icon-editor-button" aria-haspopup="dialog" onClick={() => setChoosingIcon(true)}>
+        <span className="today-habit-circle" aria-hidden="true"><HabitIcon id={icon} size={19} /></span>
+        <span><strong>{icon ? "Change icon" : "Choose icon"}</strong><small>{findHabitIcon(icon)?.label ?? "Optional"}</small></span>
+      </button>
+      {choosingIcon && <Suspense fallback={<small role="status">Loading icons…</small>}>
+        <HabitIconPicker value={icon} title={title} category={category} onClose={closePicker}
+          onChoose={selection => { setIcon(selection); closePicker(); }} />
+      </Suspense>}
+    </fieldset>
     <fieldset><legend>Scheduled days</legend>
       {legacyNeedsSchedule && <label className="habit-keep-schedule"><input type="checkbox" checked={keepSchedule} onChange={e => setKeepSchedule(e.target.checked)} /> Keep existing timing</label>}
       {!keepSchedule && <div className="habit-controls">

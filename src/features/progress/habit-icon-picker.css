@@ -1,0 +1,33 @@
+.habit-atlas .habit-icon-dialog {
+  width: min(700px, calc(100% - 24px));
+  max-height: min(730px, calc(100dvh - 32px));
+  padding: 0; border: 1px solid #484848; border-radius: 15px;
+  color: #efefef; background: #141414; overflow: hidden;
+  --habit-accent: #efefef;
+}
+.habit-icon-dialog::backdrop { background: rgb(0 0 0 / .72); }
+.habit-icon-dialog-layout { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; max-height: min(728px, calc(100dvh - 34px)); }
+.habit-icon-dialog header, .habit-icon-dialog footer {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 13px 16px;
+}
+.habit-icon-dialog header small, .habit-icon-preview small { display: block; color: var(--habit-muted); font-size: 11px; }
+.habit-icon-dialog header h2 { margin: 3px 0 0; }
+.habit-icon-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(106px, .45fr); gap: 8px; padding: 0 16px 12px; }
+.habit-icon-filters :is(input, select) { min-width: 0; width: 100%; }
+.habit-icon-results { padding: 8px 16px 14px; overflow-y: auto; overscroll-behavior: contain; border-block: 1px solid #353532; }
+.habit-icon-results section + section { margin-top: 16px; }
+.habit-icon-results h3 { margin: 0 0 8px; font-size: 13px; }
+.habit-icon-results h3 small { color: var(--habit-muted); margin-left: 4px; }
+.habit-icon-results p { font-size: 13px; color: var(--habit-muted); }
+.habit-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; }
+.habit-atlas .habit-icon-grid button {
+  min-height: 60px; padding: 6px 3px; display: grid; gap: 4px; place-items: center; align-content: center;
+  font-size: 10px; line-height: 1.15; text-align: center;
+}
+.habit-icon-grid button[aria-pressed="true"] { background: #363636; }
+.habit-icon-preview { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.habit-icon-preview-circle {
+  display: inline-grid; place-items: center; flex: none; width: 35px; height: 35px;
+  border: 1px solid #696969; border-radius: 50%; background: #191919; color: #f1f1f1;
+}
+.habit-icon-preview-circle.is-done { background: #efefef; border-color: #efefef; color: #141414; }
