@@ -17,7 +17,7 @@
 .finance-period-header .finance-report-month { margin-top: 8px; }
 .finance-period-controls button,
 .finance-period-header .finance-report-month button { min-height: 32px; }
-.finance-period-totals span,
+.finance-period-totals article > span,
 .finance-period-controls button,
 .finance-reports-view .finance-pace-legend,
 .finance-reports-view .finance-month-pace footer small {
@@ -61,6 +61,8 @@
 .finance-spending-mix > button:first-child::before { border-radius: 5px 0 0 5px; }
 .finance-spending-mix > button:last-child::before { border-radius: 0 5px 5px 0; }
 .finance-spending-mix > button:only-child::before { border-radius: 5px; }
+.finance-spending-mix > button::before { transform-origin: left center; transition: transform 180ms ease, filter 180ms ease; }
+.finance-spending-mix > button:is(:hover, :focus-visible, [aria-describedby])::before { transform: scaleY(1.35); filter: brightness(1.12); }
 .finance-reports-view .finance-spending-mix > button:focus-visible { outline-offset: -1px; z-index: 1; }
 .finance-mix-tooltip {
   position: absolute;
@@ -79,8 +81,24 @@
   background: #222;
   font-size: 12px;
   overflow-wrap: anywhere;
+  transition: left 180ms cubic-bezier(.2, .75, .2, 1), opacity 140ms ease, transform 140ms ease;
 }
 .finance-mix-tooltip > span { color: #c8ccc8; }
+@starting-style {
+  .finance-mix-tooltip { opacity: 0; transform: translateY(4px); }
+}
+.finance-reports-view .finance-mix-interaction { animation: finance-mix-enter 280ms ease-out both; }
+@keyframes finance-mix-enter {
+  from { opacity: .55; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.experience-motion-disabled .finance-reports-view .finance-mix-interaction { animation: none; }
+.experience-motion-disabled .finance-mix-tooltip,
+.experience-motion-disabled .finance-spending-mix > button::before { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .finance-reports-view .finance-mix-interaction { animation: none; }
+  .finance-mix-tooltip, .finance-spending-mix > button::before { transition: none; }
+}
 .finance-report-categories-grid { align-items: start; }
 .finance-report-category, .finance-spending-other { border-top: 1px solid var(--finance-line); }
 .finance-report-category { position: relative; min-width: 0; }

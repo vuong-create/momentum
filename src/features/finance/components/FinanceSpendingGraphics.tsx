@@ -2,6 +2,7 @@ import type { FinanceCategory, FinanceTransaction } from "../../../database/db";
 import type { BudgetRow } from "../services/financeBudgetService";
 import { formatMoney } from "../services/financeCalculations";
 import { getExpenseCategoryChanges, getExpenseRhythm } from "../services/financeReportService";
+import FinanceMeter from "./FinanceMeter";
 
 type Props = {
   period: string;
@@ -29,7 +30,7 @@ export default function FinanceSpendingGraphics({ period, previousLabel, current
       {rhythm.some((entry) => entry.amount > 0) ? <ul>
         {rhythm.map(({ label, amount }) => <li key={label}>
           <span>{monthly ? `Days ${label}` : label}</span>
-          <span className="finance-pixel-track finance-balance-value" aria-hidden="true"><i className="finance-pixel-fill" style={{ width: `${Math.max(0, amount) / rhythmMax * 100}%` }} /></span>
+          <FinanceMeter className="finance-balance-value" percentage={amount / rhythmMax * 100} />
           <strong className="finance-balance-value">{formatMoney(amount)}</strong>
         </li>)}
       </ul> : <p className="finance-empty-copy">No expenses recorded for this period.</p>}
@@ -42,7 +43,7 @@ export default function FinanceSpendingGraphics({ period, previousLabel, current
       {changes.length ? <ul>
         {changes.map(({ categoryId, category, change }) => <li key={categoryId}>
           <span>{category}</span>
-          <span className="finance-pixel-track finance-balance-value" aria-hidden="true"><i className="finance-pixel-fill" style={{ width: `${Math.abs(change) / changeMax * 100}%`, backgroundColor: categoryColors.get(categoryId) }} /></span>
+          <FinanceMeter className="finance-balance-value" percentage={Math.abs(change) / changeMax * 100} color={categoryColors.get(categoryId)} />
           <strong className="finance-balance-value">{change > 0 ? "+" : ""}{formatMoney(change)}</strong>
         </li>)}
       </ul> : <p className="finance-empty-copy">{hasPrevious ? "No category changes in recorded expenses." : `No categorized expense history for ${previousLabel}.`}</p>}

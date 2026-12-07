@@ -8,6 +8,8 @@ import { getComfortableSpendingRoom, getTopExpenseMerchants } from "../services/
 import FinanceMonthPace from "./FinanceMonthPace";
 import FinanceSpendingGraphics from "./FinanceSpendingGraphics";
 import FinanceSpendingMix from "./FinanceSpendingMix";
+import FinanceAnimatedAmount from "./FinanceAnimatedAmount";
+import FinanceMeter from "./FinanceMeter";
 import type { FinanceReportLedgerFilter } from "./FinanceTransactions";
 import "./finance-reports.css";
 
@@ -55,7 +57,7 @@ export default function FinanceReports({ now, categories: categoryRecords, month
       </div>
     </header>
     <section className="finance-month-strip finance-period-totals" aria-label="Period totals">
-      {([["Income", totals.income], ["Spent", totals.expenses], ["Invested & saved", totals.invested + totals.saved], ["Expense budget left", expenseBudgetLeft]] as const).map(([label, amount]) => <article key={label}><span>{label}</span><strong className="finance-balance-value">{formatMoney(amount)}</strong></article>)}
+      {([["Income", totals.income], ["Spent", totals.expenses], ["Invested & saved", totals.invested + totals.saved], ["Expense budget left", expenseBudgetLeft]] as const).map(([label, amount]) => <article key={label}><span>{label}</span><FinanceAnimatedAmount amount={amount} hidden={balancesHidden} /></article>)}
     </section>
 
     {room && <div className="finance-overview-insights finance-report-support">
@@ -93,7 +95,7 @@ export default function FinanceReports({ now, categories: categoryRecords, month
         <summary>
           <span className="finance-spending-name">{row.category.name}</span>
           <span className="finance-spending-amount"><b className="finance-balance-value">{formatMoney(row.actual)}</b><small className="finance-balance-value">{row.available <= 0 ? "No budget" : `${formatMoney(Math.abs(row.remaining))} ${row.remaining < 0 ? "over" : "left"}`}</small></span>
-          <span className="finance-spending-track finance-pixel-track" aria-hidden="true"><i className="finance-pixel-fill" style={{ width: `${row.available > 0 ? Math.min(100, Math.max(0, row.percentage)) : 0}%` }} /></span>
+          <FinanceMeter className="finance-spending-track" percentage={row.available > 0 ? row.percentage : 0} />
         </summary>
         <dl>{([["Base budget", row.baseAmount], ["Rolled in", row.rolloverAmount], ["Adjustment", row.manualAdjustmentAmount ?? 0], ["Available", row.available], [scope === "year" ? "Monthly average" : "Prior 3-month average", row.averageActual]] as const).map(([label, value]) => <div key={label}><dt>{label}</dt><dd className="finance-balance-value">{formatMoney(value)}</dd></div>)}</dl>
       </details>
