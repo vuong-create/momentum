@@ -1,20 +1,23 @@
 import { useState, type FormEvent } from "react";
 import type { AthleticsBlockTemplateActivity, AthleticsLogMode, AthleticsPlannedExercise, AthleticsTrainingBlock } from "../../../database/db";
-import { saveLogBlock, modeForExercise, type LogBlockInput } from "../services/workoutLogService";
+import { saveLogBlock, modeForExercise, renameLogBlock, removeLogBlock, type LogBlockInput } from "../services/workoutLogService";
 import { offsetDate } from "../workoutLogDisplay";
 
 function newExercise(): AthleticsPlannedExercise {
   return { id: crypto.randomUUID(), name: "", tracking: "load-reps", category: "hypertrophy", targetLabel: "", prescribedSets: 1 };
 }
 
-export function WorkoutBlockEditor({ block, routines, today, onSave }: {
+export function WorkoutBlockEditor({ block, routines, today, onSave, onRename, onRemove }: {
   block?: AthleticsTrainingBlock; routines: AthleticsBlockTemplateActivity[]; today: string; onSave: (id: number) => void;
+  onRename: (name: string) => void; onRemove: (id: number, name: string) => void;
 }) {
   const [draft, setDraft] = useState<LogBlockInput>(() => ({
     name: block?.name ?? "", startDate: block?.startDate ?? today, endDate: block?.endDate ?? offsetDate(today, 27), routines,
   }));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [manageMode, setManageMode] = useState<"rename" | "delete">();
+  const [renameValue, setRenameValue] = useState("");
 
   function updateRoutine(index: number, update: (routine: AthleticsBlockTemplateActivity) => AthleticsBlockTemplateActivity) {
     setDraft(current => ({ ...current, routines: current.routines.map((routine, i) => i === index ? update(routine) : routine) }));
@@ -34,8 +37,47 @@ export function WorkoutBlockEditor({ block, routines, today, onSave }: {
       setError(cause instanceof Error ? cause.message : "Could not save the block.");
     } finally { setBusy(false); }
   }
+  async function manageBlock() {
+    if (block?.id === undefined || !manageMode || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      if (manageMode === "rename") {
+        await renameLogBlock(block.id, renameValue);
+        const name = renameValue.trim();
+        setDraft(current => ({ ...current, name }));
+        onRename(name);
+      } else {
+        await removeLogBlock(block.id);
+        onRemove(block.id, block.name);
+      }
+      setManageMode(undefined);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not update the block.");
+    } finally { setBusy(false); }
+  }
 
-  return <form className="workout-stack" aria-label="Workout block editor" onSubmit={event => void submit(event)}>
+  return <>
+    {block && <section className="workout-panel workout-block-manager workout-stack" aria-label="Manage selected block">
+      {!manageMode && <div className="workout-row-actions">
+        <button type="button" disabled={busy} onClick={() => { setRenameValue(block.name); setManageMode("rename"); setError(""); }}>Rename block</button>
+        <button type="button" disabled={busy} onClick={() => { setManageMode("delete"); setError(""); }}>Delete block</button>
+      </div>}
+      {manageMode === "rename" && <form className="workout-block-controls" onSubmit={event => { event.preventDefault(); void manageBlock(); }}>
+        <label className="workout-block-switcher">New block name<input required value={renameValue} onChange={event => setRenameValue(event.target.value)} /></label>
+        <button type="submit" disabled={busy}>Save name</button>
+        <button type="button" disabled={busy} onClick={() => { setManageMode(undefined); setError(""); }}>Cancel</button>
+      </form>}
+      {manageMode === "delete" && <>
+        <p>Delete “{block.name}” from your blocks? Logged workouts and any existing Planner entries will stay.</p>
+        <div className="workout-row-actions">
+          <button type="button" className="workout-error" disabled={busy} onClick={() => void manageBlock()}>Confirm delete block</button>
+          <button type="button" disabled={busy} onClick={() => { setManageMode(undefined); setError(""); }}>Cancel</button>
+        </div>
+      </>}
+      {manageMode && error && <p role="alert" className="workout-error">{error}</p>}
+    </section>}
+    <form className="workout-stack" aria-label="Workout block editor" onSubmit={event => void submit(event)}>
     <section className="workout-panel workout-stack">
       <div><h2>{block?.logOnly ? "Edit workout block" : block ? "Copy an existing block" : "Build a workout block"}</h2>
         <p>{block && !block.logOnly ? "Use these routines as a starting point. The original block and Planner entries stay untouched."
@@ -80,11 +122,11 @@ export function WorkoutBlockEditor({ block, routines, today, onSave }: {
       </div>)}
       <button type="button" className="workout-add" onClick={() => updateRoutine(index, item => ({ ...item, exercises: [...item.exercises, newExercise()] }))}>+ Add exercise</button>
     </section>)}
-    {error && <p role="alert" className="workout-error">{error}</p>}
+    {!manageMode && error && <p role="alert" className="workout-error">{error}</p>}
     <div className="workout-footer">
       <button type="button" onClick={() => setDraft(current => ({ ...current, routines: [...current.routines,
         { id: crypto.randomUUID(), name: "", kind: "gym", focus: "", exercises: [] }] }))}>+ Add workout</button>
       <button className="workout-primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save block"}</button>
     </div>
-  </form>;
+  </form></>;
 }

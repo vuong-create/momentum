@@ -21,6 +21,7 @@ export default function WorkoutLogForm({ routine, date, blockId, workouts, onSav
     routine.exercises.map(move => [move.id, { sets: [blankSet()], notes: "" }]),
   ));
   const [notes, setNotes] = useState("");
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const pending = useRef(false);
@@ -45,22 +46,48 @@ export default function WorkoutLogForm({ routine, date, blockId, workouts, onSav
     } finally { pending.current = false; setSaving(false); }
   }
 
-  return <form className="workout-stack" aria-label={`Log ${routine.name}`} onSubmit={event => void submit(event)}>
-    {routine.exercises.map((move, index) => {
+  return <form className="workout-stack workout-log-form" aria-label={`Log ${routine.name}`} noValidate onSubmit={event => void submit(event)}>
+    <div className="workout-exercise-list">{routine.exercises.map((move) => {
       const recent = exerciseHistory(workouts, move, date);
       const last = recent[0];
       const rows = draft[move.id]?.sets ?? [];
       const mode = modeForExercise(move);
+      const isOpen = expanded.has(move.id);
+      const renderSet = (set: SetDraft, position: number) => <div className="workout-set-row" key={set.id}>
+          {mode === "load-reps" && <><label><span className="workout-field-label">Weight</span><input type="number" min="0" step="any" inputMode="decimal" placeholder="Weight"
+            aria-label={`${move.name} set ${position + 1} weight`} value={set.weight} onChange={event => patchSet(move, set.id, { weight: event.target.value })} /></label>
+            <label><span className="workout-field-label">Reps</span><input type="number" min="1" step="1" inputMode="numeric" placeholder="Reps" aria-label={`${move.name} set ${position + 1} reps`}
+              value={set.reps} onChange={event => patchSet(move, set.id, { reps: event.target.value })} /></label></>}
+          {mode === "timed" && <label><span className="workout-field-label">Seconds</span><input type="number" min="1" step="1" inputMode="numeric" placeholder="Sec"
+            aria-label={`${move.name} set ${position + 1} seconds`} value={set.seconds} onChange={event => patchSet(move, set.id, { seconds: event.target.value })} /></label>}
+          {move.perSide && mode !== "check-off" && (position !== 0 || isOpen) && <label><span className="workout-field-label">Side</span><select aria-label={`${move.name} set ${position + 1} side`} value={set.side}
+            onChange={event => patchSet(move, set.id, { side: event.target.value as SetDraft["side"] })}>
+            <option value="">Side</option><option value="left">Left</option><option value="right">Right</option>
+          </select></label>}
+          {mode === "check-off" && <label className="workout-check"><input type="checkbox" checked={set.done} aria-label={`Mark ${move.name} done`}
+            onChange={event => patchSet(move, set.id, { done: event.target.checked })} /> Done</label>}
+          {position > 0 && <button type="button" aria-label={`Remove ${move.name} set ${position + 1}`}
+            onClick={() => update(move, current => ({ ...current, sets: current.sets.filter(row => row.id !== set.id) }))}>Remove</button>}
+        </div>;
       return <section className="workout-exercise" key={move.id} aria-label={move.name}>
-        <div className="workout-exercise-title">
-          <span className="workout-index font-pixel" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-          <div><h3>{move.name}</h3>
-            {last ? <p><strong>Last · {dateLabel(last.log.date, { month: "short", day: "numeric" })}</strong>
-              {last.sets.length ? ` · ${last.sets.map(describeSet).join(" / ")}` : ""}
-              {last.exercise.notes && <span className="workout-note-copy">{last.exercise.notes}</span>}</p>
-              : <p>No previous sets logged</p>}
+        <div className="workout-exercise-main">
+          <div className="workout-exercise-title">
+            <h3>{move.name}</h3>
+            {last?.sets.length > 0 && <p>Last: {describeSet(last.sets[0])}{last.sets.length > 1 && ` +${last.sets.length - 1}`}</p>}
           </div>
+          {rows[0] && renderSet(rows[0], 0)}
+          <button className="workout-more" type="button" aria-label={`Details for ${move.name}`} aria-expanded={isOpen}
+            onClick={() => setExpanded(current => {
+              const next = new Set(current);
+              if (next.has(move.id)) next.delete(move.id); else next.add(move.id);
+              return next;
+            })}>
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
         </div>
+        <div className="workout-exercise-details" hidden={!isOpen}>
+        {rows.slice(1).map((set, i) => renderSet(set, i + 1))}
+        {last && <p><strong>Last · {dateLabel(last.log.date, { month: "short", day: "numeric" })}</strong>{last.exercise.notes && <span className="workout-note-copy">{last.exercise.notes}</span>}</p>}
         {last?.sets.length > 0 && mode !== "check-off" && <div className="workout-row-actions">
           {last.sets.map(set => <button type="button" key={set.id} aria-label={`Copy ${move.name} ${describeSet(set)}`}
             onClick={() => update(move, current => {
@@ -70,22 +97,6 @@ export default function WorkoutLogForm({ routine, date, blockId, workouts, onSav
               return { ...current, sets };
             })}>Use {describeSet(set)}</button>)}
         </div>}
-        {rows.map((set, position) => <div className="workout-set-row workout-fields" key={set.id}>
-          {mode === "load-reps" && <><label>Weight<input type="number" min="0" step="any" inputMode="decimal"
-            aria-label={`${move.name} set ${position + 1} weight`} value={set.weight} onChange={event => patchSet(move, set.id, { weight: event.target.value })} /></label>
-            <label>Reps<input type="number" min="1" step="1" inputMode="numeric" aria-label={`${move.name} set ${position + 1} reps`}
-              value={set.reps} onChange={event => patchSet(move, set.id, { reps: event.target.value })} /></label></>}
-          {mode === "timed" && <label>Seconds<input type="number" min="1" step="1" inputMode="numeric"
-            aria-label={`${move.name} set ${position + 1} seconds`} value={set.seconds} onChange={event => patchSet(move, set.id, { seconds: event.target.value })} /></label>}
-          {move.perSide && mode !== "check-off" && <label>Side<select aria-label={`${move.name} set ${position + 1} side`} value={set.side}
-            onChange={event => patchSet(move, set.id, { side: event.target.value as SetDraft["side"] })}>
-            <option value="">Both / N/A</option><option value="left">Left</option><option value="right">Right</option>
-          </select></label>}
-          {mode === "check-off" && <label className="workout-check"><input type="checkbox" checked={set.done} aria-label={`Mark ${move.name} done`}
-            onChange={event => patchSet(move, set.id, { done: event.target.checked })} /> Done</label>}
-          {rows.length > 1 && <button type="button" aria-label={`Remove ${move.name} set ${position + 1}`}
-            onClick={() => update(move, current => ({ ...current, sets: current.sets.filter(row => row.id !== set.id) }))}>Remove</button>}
-        </div>)}
         <div className="workout-exercise-actions">
           {mode !== "check-off" && <button type="button" onClick={() => update(move, current => ({ ...current, sets: [...current.sets, blankSet()] }))}>+ Add set</button>}
           <details><summary>Exercise note</summary><label>Note for {move.name}<textarea rows={2} value={draft[move.id]?.notes ?? ""}
@@ -95,9 +106,10 @@ export default function WorkoutLogForm({ routine, date, blockId, workouts, onSav
               <span>{item.sets.map(describeSet).join(" / ")}{item.exercise.notes && <small>{item.exercise.notes}</small>}</span></li>)}
           </ol></details>}
         </div>
+        </div>
       </section>;
-    })}
-    <label>Workout notes <textarea value={notes} rows={2} onChange={event => setNotes(event.target.value)} /></label>
+    })}</div>
+    <details><summary>Workout notes</summary><label>Notes for this workout<textarea value={notes} rows={2} onChange={event => setNotes(event.target.value)} /></label></details>
     {error && <p className="workout-error" role="alert">{error}</p>}
     <div className="workout-footer"><p>Blank sets are skipped. You can also save the session without set details.</p>
       <button type="submit" className="workout-primary" disabled={saving}>{saving ? "Saving…" : "Save workout"}</button></div>

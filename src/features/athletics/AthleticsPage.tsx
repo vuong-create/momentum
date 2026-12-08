@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { db } from "../../database/db";
 import useExperience from "../../experience/useExperience";
 import { toDateKey } from "../activities/services/activityLifecycle";
-import { blockForDate, getBlockRoutines, workoutCalendarEntries } from "./services/workoutLogService";
+import { blockForDate, getBlockRoutines, restoreLogBlock, workoutCalendarEntries } from "./services/workoutLogService";
 import WorkoutLogForm from "./components/WorkoutLogForm";
 import { WorkoutBlockEditor } from "./components/WorkoutBlockEditor";
 import { dateLabel, describeSet, offsetDate } from "./workoutLogDisplay";
@@ -26,6 +26,8 @@ export default function AthleticsPage() {
   const [editId, setEditId] = useState<number | "new">();
   const [revision, setRevision] = useState(0);
   const [notice, setNotice] = useState("");
+  const [removedBlock, setRemovedBlock] = useState<{ id: number; name: string }>();
+  const [restoreError, setRestoreError] = useState("");
   const data = useLiveQuery(async () => {
     const [blocks, templates, workouts, sessions, activities] = await Promise.all([
       db.athleticsTrainingBlocks.toArray(), db.athleticsBlockTemplates.toArray(), db.athleticsWorkouts.toArray(),
@@ -66,6 +68,21 @@ export default function AthleticsPage() {
     </nav>
     <div className="workout-stack">
       {notice && <p className="workout-notice" role="status">{notice}</p>}
+      {removedBlock && <div className="workout-row-actions">
+        <p role="status">“{removedBlock.name}” was removed. Its workout history is still available.</p>
+        <button type="button" onClick={async () => {
+          try {
+            await restoreLogBlock(removedBlock.id);
+            setEditId(removedBlock.id);
+            setNotice(`“${removedBlock.name}” restored.`);
+            setRemovedBlock(undefined);
+            setRestoreError("");
+          } catch {
+            setRestoreError("Could not restore the block. Try again.");
+          }
+        }}>Undo block deletion</button>
+        {restoreError && <p role="alert">{restoreError}</p>}
+      </div>}
       {!data && <p role="status">Loading Athletics…</p>}
       {data && <>
         {view === "build" && <>
@@ -78,6 +95,8 @@ export default function AthleticsPage() {
             </option>)}
           </select></label>
           <WorkoutBlockEditor key={editable?.id ?? "new"} block={editable} routines={getBlockRoutines(templateFor(editable?.templateId))} today={today}
+            onRename={name => setNotice(`Block renamed to “${name}”.`)}
+            onRemove={(id, name) => { setEditId("new"); setRemovedBlock({ id, name }); setNotice(""); setRestoreError(""); }}
             onSave={id => {
               setEditId(id);
               setWorkoutDate("");
@@ -93,7 +112,7 @@ export default function AthleticsPage() {
               <button type="button" onClick={() => setParams({})}>Close</button></div>
             {legacySession.exercises.length > 0 && <ul>{legacySession.exercises.map(exercise => <li key={exercise.id}>{exercise.name}</li>)}</ul>}
           </section>}
-          <section className="workout-panel workout-stack" aria-labelledby="log-workout-heading">
+          <section className="workout-panel workout-stack workout-log-panel" aria-labelledby="log-workout-heading">
             <div className="workout-section-header">
               <div>
                 <span className="text-label">{block ? block.name : "Training"}</span>
