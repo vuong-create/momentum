@@ -142,8 +142,8 @@ export default function RecipeModal({ recipe, open, onClose, onSave, onDelete, h
             await onDelete(); onClose();
           }}>{confirmingDelete ? "Confirm delete" : "Delete"}</button>}
           <span />
-          <button type="button" onClick={onClose}>Cancel</button>
-          <button type="submit" disabled={!name.trim() || saving}>{saving ? "Saving…" : recipe ? "Save changes" : "Save recipe"}</button>
+          <button type="button" className="glass-button" onClick={onClose}>Cancel</button>
+          <button type="submit" className="glass-button glass-button-primary" disabled={!name.trim() || saving}>{saving ? "Saving…" : recipe ? "Save changes" : "Save recipe"}</button>
         </footer>
       </form>
     </div>,

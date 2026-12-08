@@ -36,9 +36,6 @@
 }
 .habit-subtle:hover, .today-habit-header a:hover { color: var(--habit-ink); }
 .habit-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.atlas-tabs { border-bottom: 1px solid var(--habit-line); padding-bottom: 8px; }
-.atlas-tabs button { min-width: 100px; }
-.habit-atlas .atlas-tabs button[aria-pressed="true"] { background: var(--habit-accent-soft); }
 .habit-atlas .atlas-kicker { color: var(--habit-accent); }
 .atlas-toolbar { align-items: end; gap: 8px 12px; }
 .habit-atlas label { display: grid; gap: 4px; color: var(--habit-muted); font-size: 12px; min-width: 0; }

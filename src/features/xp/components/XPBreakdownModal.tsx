@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import GlassTabs from "../../../components/GlassTabs";
 
 import { pillarThemes } from "../../../app/theme";
 import type { Pillar, XPEvent } from "../../../database/db";
@@ -126,10 +127,8 @@ export default function XPBreakdownModal({
           </button>
         </header>
 
-        <nav className="xp-breakdown-tabs" aria-label="Momentum progression views">
-          <button type="button" className={view === "progress" ? "is-selected" : ""} onClick={() => setView("progress")}>Progress</button>
-          <button type="button" className={view === "journey" ? "is-selected" : ""} onClick={() => setView("journey")}>Journey</button>
-        </nav>
+        <GlassTabs className="xp-breakdown-tabs" label="Momentum progression views" value={view}
+          tabs={[{ id: "progress", label: "Progress" }, { id: "journey", label: "Journey" }]} onChange={setView} />
 
         {view === "progress" ? <><div className="xp-global-card">
           <div className="xp-global-level">

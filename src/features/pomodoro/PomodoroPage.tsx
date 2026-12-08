@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, type FocusPhase } from "../../database/db";
 import useExperience from "../../experience/useExperience";
+import GlassTabs from "../../components/GlassTabs";
 import PixelHourglass from "./PixelHourglass";
 import { changePomodoro, clockLabel, pomodoroPhases, remainingTime, startPomodoro } from "./pomodoroService";
 import "./pomodoro.css";
@@ -66,8 +67,8 @@ export default function PomodoroPage() {
   return <div className="pomodoro-page" data-quiet={quiet}>
     <header className="pomodoro-heading">
       <div><span className="text-label">Focus timer</span><h1 className="font-pixel app-page-title">Pomodoro</h1></div>
-      <div className="pomodoro-actions"><Link to="/">← Home</Link>
-        <button type="button" aria-pressed={quiet} onClick={() => setQuiet(value => !value)}>{quiet ? "Exit quiet view" : "Quiet view"}</button>
+      <div className="pomodoro-actions"><Link className="glass-button" to="/">← Home</Link>
+        <button className="glass-button" type="button" aria-pressed={quiet} onClick={() => setQuiet(value => !value)}>{quiet ? "Exit quiet view" : "Quiet view"}</button>
       </div>
     </header>
     <section className="pomodoro-stage" aria-label="Pomodoro timer">
@@ -76,15 +77,15 @@ export default function PomodoroPage() {
       <div className="pomodoro-countdown font-pixel" role="timer" aria-label="Time remaining">{clockLabel(remaining)}</div>
       <form onSubmit={start} className="pomodoro-controls">
         {!open && <div className="pomodoro-settings">
-          <div className="pomodoro-modes" role="group" aria-label="Timer mode">{phases.map(([key, option]) => <button key={key} type="button" aria-pressed={key === phase}
-            onClick={() => { setPhase(key); setMinutes(String(option.minutes)); setError(""); setSetupChanged(true); }}>{option.label}</button>)}</div>
+          <GlassTabs label="Timer mode" tabs={phases.map(([id, option]) => ({ id, label: option.label }))} value={phase}
+            onChange={key => { setPhase(key); setMinutes(String(pomodoroPhases[key].minutes)); setError(""); setSetupChanged(true); }} />
           <label>Minutes<input type="number" min="1" max="120" step="1" inputMode="numeric" required value={minutes}
             onChange={event => { setMinutes(event.target.value); setSetupChanged(true); }} /></label>
         </div>}
         <div className="pomodoro-actions pomodoro-actions-main">
-          {!open ? <button type="submit" className="pomodoro-primary" disabled={!sessions || working}>Start timer</button> : <>
-            <button type="button" className="pomodoro-primary" disabled={working} onClick={() => change(running ? "pause" : "resume")}>{running ? "Pause" : "Resume"}</button>
-            <button type="button" disabled={working} onClick={() => change("end")}>End timer</button>
+          {!open ? <button type="submit" className="glass-button glass-button-primary" disabled={!sessions || working}>Start timer</button> : <>
+            <button type="button" className="glass-button glass-button-primary" disabled={working} onClick={() => change(running ? "pause" : "resume")}>{running ? "Pause" : "Resume"}</button>
+            <button className="glass-button" type="button" disabled={working} onClick={() => change("end")}>End timer</button>
           </>}
         </div>
         {error && <p className="pomodoro-error" role="alert">{error}</p>}
@@ -102,7 +103,7 @@ export default function PomodoroPage() {
         <div><strong>{pomodoroPhases[session.phase].label}</strong><time dateTime={new Date(session.startedAt).toISOString()}>{dateLabel.format(session.startedAt)}</time></div>
         <span>{minutesLabel(session.durationMs - session.remainingMs)} · {session.status === "completed" ? "Completed" : "Ended early"}</span>
       </li>)}</ul> : <p>{sessions ? "No finished timers yet." : "Loading history…"}</p>}
-      {recent.length > 6 && <button type="button" onClick={() => setShowAll(value => !value)}>{showAll ? "Show less" : "Show all sessions"}</button>}
+      {recent.length > 6 && <button className="glass-button" type="button" onClick={() => setShowAll(value => !value)}>{showAll ? "Show less" : "Show all sessions"}</button>}
     </section>}
   </div>;
 }

@@ -64,11 +64,11 @@ test("ledger entry places Category after Notes and Add below the fields", async 
 
 test("ledger entry keeps decimal amounts and edits after reload", async ({ page }) => {
   await page.goto("/finance");
-  await page.getByRole("button", { name: "○ Accounts", exact: true }).click();
+  await page.getByRole("button", { name: "Accounts", exact: true }).click();
   await page.getByRole("button", { name: "＋ Add account", exact: true }).click();
   await page.getByRole("textbox", { name: "Account name" }).fill("Test checking");
   await page.getByRole("button", { name: "Save account", exact: true }).click();
-  await page.getByRole("button", { name: "≡ Transactions", exact: true }).click();
+  await page.getByRole("button", { name: "Transactions", exact: true }).click();
   const composer = page.locator(".finance-transaction-composer");
   await expect(composer.getByRole("heading", { name: "Quick entry" })).toBeVisible();
   await expect(composer.getByText("Record money in seconds.")).toHaveCount(0);
@@ -90,11 +90,11 @@ test("ledger entry keeps decimal amounts and edits after reload", async ({ page 
 
 test("ledger entry retains a locked date and returns focus to Merchant after each add", async ({ page }) => {
   await page.goto("/finance");
-  await page.getByRole("button", { name: "○ Accounts", exact: true }).click();
+  await page.getByRole("button", { name: "Accounts", exact: true }).click();
   await page.getByRole("button", { name: "＋ Add account", exact: true }).click();
   await page.getByRole("textbox", { name: "Account name" }).fill("Test checking");
   await page.getByRole("button", { name: "Save account", exact: true }).click();
-  await page.getByRole("button", { name: "≡ Transactions", exact: true }).click();
+  await page.getByRole("button", { name: "Transactions", exact: true }).click();
 
   const composer = page.locator(".finance-transaction-composer");
   const date = composer.getByLabel("Date", { exact: true });

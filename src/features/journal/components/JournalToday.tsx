@@ -100,7 +100,7 @@ export default function JournalToday({ now, savedQuotes, onSave, onToggleQuote }
         <footer>
           <span>{text.trim() ? `${text.trim().split(/\s+/).length} words` : "A quiet page is welcome too."}</span>
           {saved && <small>✓ Entry saved</small>}
-          <button type="submit" disabled={!text.trim() || saving}>{saving ? "Saving…" : "Save entry"}</button>
+          <button type="submit" className="glass-button glass-button-primary" disabled={!text.trim() || saving}>{saving ? "Saving…" : "Save entry"}</button>
         </footer>
       </form>
 

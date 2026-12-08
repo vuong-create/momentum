@@ -65,7 +65,7 @@ export default function WeekHeader({
       <div className="planner-week-controls">
         <div className="planner-week-navigation">
           <button
-            className="planner-arrow-button"
+            className="planner-arrow-button glass-button glass-button-compact"
             onClick={onPreviousWeek}
             aria-label="Previous week"
           >
@@ -73,7 +73,7 @@ export default function WeekHeader({
           </button>
           <span className="planner-viewed-week-label">{weekLabel}</span>
           <button
-            className="planner-arrow-button"
+            className="planner-arrow-button glass-button glass-button-compact"
             onClick={onNextWeek}
             aria-label="Next week"
           >
@@ -83,7 +83,7 @@ export default function WeekHeader({
 
         {weekLabel !== "This week" && (
           <button
-            className="planner-return-button"
+            className="planner-return-button glass-button glass-button-compact"
             type="button"
             onClick={onCurrentWeek}
           >

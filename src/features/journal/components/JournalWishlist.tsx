@@ -92,8 +92,8 @@ function WishlistModal({
             onClose();
           }}>{confirmingDelete ? "Confirm remove" : "Remove"}</button> : <span />}
           <span />
-          <button type="button" onClick={onClose}>Cancel</button>
-          <button type="submit" disabled={!name.trim() || saving}>{saving ? "Saving…" : "Save wish"}</button>
+          <button type="button" className="glass-button" onClick={onClose}>Cancel</button>
+          <button type="submit" className="glass-button glass-button-primary" disabled={!name.trim() || saving}>{saving ? "Saving…" : "Save wish"}</button>
         </footer>
       </form>
     </div>,
@@ -122,7 +122,7 @@ export default function JournalWishlist({ items, onSave, onDelete, onStatusChang
     <div className="journal-wishlist">
       <header className="journal-wishlist-header">
         <div><span className="text-label">Consider slowly</span><h2 className="font-pixel">Wish List</h2><p>A quiet place for things you may want—without turning every thought into a purchase.</p></div>
-        <button type="button" onClick={() => setSelectedItem(null)}>＋ Add item</button>
+        <button type="button" className="glass-button glass-button-primary" onClick={() => setSelectedItem(null)}>＋ Add item</button>
       </header>
 
       {considering.length > 0 ? (

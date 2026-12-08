@@ -1,5 +1,7 @@
 import { useCallback, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { BookOpen, Clapperboard, ListTodo, NotebookPen } from "lucide-react";
+import GlassTabs from "../../components/GlassTabs";
 
 import { db, type JournalEntry, type LibraryBook, type LibraryWatchItem, type LibraryWishlistItem, type PlannedActivity, type SavedQuote } from "../../database/db";
 import useExperience from "../../experience/useExperience";
@@ -274,18 +276,12 @@ export default function JournalPage() {
         <div className="journal-header-kept"><span>{entries.length}</span><small>{entries.length === 1 ? "memory kept" : "memories kept"}</small></div>
       </header>
 
-      <nav className="journal-tabs" aria-label="Library sections">
-        {journalTabs.map((tab) => (
-          <button key={tab.id} type="button" className={view === tab.id ? "is-selected" : ""} onClick={() => selectView(tab.id)}>
-            {tab.label}
-            {tab.id === "library" && books.length > 0 && <span>{books.length}</span>}
-            {tab.id === "todo-later" && laterActivities.length > 0 && <span>{laterActivities.length}</span>}
-            {tab.id === "watchlist" && watchItems.length > 0 && <span>{watchItems.length}</span>}
-            {tab.id === "wishlist" && wishlistItems.length > 0 && <span>{wishlistItems.length}</span>}
-            {tab.id === "quotes" && quotes.length > 0 && <span>{quotes.length}</span>}
-          </button>
-        ))}
-      </nav>
+      <GlassTabs className="journal-tabs" label="Library sections" value={view} onChange={selectView} tabs={journalTabs.map(tab => ({
+        ...tab,
+        mark: ({ today: <NotebookPen />, library: <BookOpen />, "todo-later": <ListTodo />, watchlist: <Clapperboard /> } as Partial<Record<JournalView, React.ReactNode>>)[tab.id],
+        count: ({ library: books.length, "todo-later": laterActivities.length, watchlist: watchItems.length,
+          wishlist: wishlistItems.length, quotes: quotes.length } as Partial<Record<JournalView, number>>)[tab.id],
+      }))} />
 
       <main className="journal-content">
         {view === "today" && <JournalToday now={experience.now} savedQuotes={allQuotes} onSave={saveNewEntry} onToggleQuote={async (quote) => { await toggleBuiltInQuote(quote); experience.playFeedback("library-saved"); }} />}

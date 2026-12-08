@@ -141,8 +141,8 @@ function BookModal({
             });
             onClose();
           }}>Save reflection to Journal</button>}
-          <button type="button" onClick={onClose}>Cancel</button>
-          <button type="submit" disabled={!title.trim() || saving}>{saving ? "Saving…" : "Save book"}</button>
+          <button type="button" className="glass-button" onClick={onClose}>Cancel</button>
+          <button type="submit" className="glass-button glass-button-primary" disabled={!title.trim() || saving}>{saving ? "Saving…" : "Save book"}</button>
         </footer>
       </form>
     </div>,
@@ -160,7 +160,7 @@ export default function JournalLibrary({ books, onSave, onDelete, onJournalize }
     <div className="journal-library">
       <header className="journal-library-header">
         <div><span className="text-label">Books that shape you</span><h2 className="font-pixel">My Library</h2><p>A quiet record of what you have read and what is waiting for you.</p></div>
-        <div className="journal-library-summary"><span><strong>{finished.length}</strong> read</span><span><strong>{reading.length}</strong> open</span><button type="button" onClick={() => setSelectedBook(null)}>＋ Add book</button></div>
+        <div className="journal-library-summary"><span><strong>{finished.length}</strong> read</span><span><strong>{reading.length}</strong> open</span><button type="button" className="glass-button glass-button-primary" onClick={() => setSelectedBook(null)}>＋ Add book</button></div>
       </header>
 
       <section className="journal-reading-section">

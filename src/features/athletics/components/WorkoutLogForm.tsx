@@ -112,6 +112,6 @@ export default function WorkoutLogForm({ routine, date, blockId, workouts, onSav
     <details><summary>Workout notes</summary><label>Notes for this workout<textarea value={notes} rows={2} onChange={event => setNotes(event.target.value)} /></label></details>
     {error && <p className="workout-error" role="alert">{error}</p>}
     <div className="workout-footer"><p>Blank sets are skipped. You can also save the session without set details.</p>
-      <button type="submit" className="workout-primary" disabled={saving}>{saving ? "Saving…" : "Save workout"}</button></div>
+      <button type="submit" className="workout-primary glass-button glass-button-primary" disabled={saving}>{saving ? "Saving…" : "Save workout"}</button></div>
   </form>;
 }

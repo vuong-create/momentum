@@ -68,7 +68,7 @@ export default function HabitEditor({ view, today, categories, onClose }: {
       </div>}
       {habit && <small>Schedule changes apply going forward. Past check-ins stay as they are.</small>}
     </fieldset>
-    <div className="habit-controls"><button type="submit" className="habit-primary" disabled={busy}>Save habit</button><button type="button" onClick={onClose}>Cancel</button></div>
+    <div className="habit-controls"><button type="submit" className="glass-button glass-button-primary" disabled={busy}>Save habit</button><button type="button" className="glass-button" onClick={onClose}>Cancel</button></div>
     {error && <p role="alert">{error}</p>}
   </form>;
 }

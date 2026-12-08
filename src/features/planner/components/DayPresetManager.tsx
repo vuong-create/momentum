@@ -222,7 +222,7 @@ export default function DayPresetManager({
                   <button type="button" className="is-danger" onClick={async () => { await deleteDayPreset(selected.id!); choosePreset(); }}>Delete</button>
                 </>
               )}
-              <button type="button" className="day-preset-save" disabled={saving} onClick={save}>{saving ? "Saving…" : "Save preset"}</button>
+              <button type="button" className="day-preset-save glass-button glass-button-primary" disabled={saving} onClick={save}>{saving ? "Saving…" : "Save preset"}</button>
             </footer>
           </div>
         </div>

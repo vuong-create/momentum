@@ -133,7 +133,7 @@ export default function TransactionComposer({ accounts, transactions, categories
     </div>
     <div className="finance-composer-supporting">
       {type === "investment" && <label><span>Holding</span><input value={holding} onChange={(event) => setHolding(event.target.value)} placeholder="VOO (optional)" /></label>}
-      <button className="finance-save-transaction" type="submit" aria-keyshortcuts="Enter" disabled={saving || accounts.length === 0} onClick={() => { submitMethodRef.current = "button"; }}>{saving ? "Saving…" : editing ? "Update" : "Add"}<span aria-hidden="true">↵</span></button>
+      <button className="glass-button glass-button-primary finance-save-transaction" type="submit" aria-keyshortcuts="Enter" disabled={saving || accounts.length === 0} onClick={() => { submitMethodRef.current = "button"; }}>{saving ? "Saving…" : editing ? "Update" : "Add"}<span aria-hidden="true">↵</span></button>
     </div>
     {accounts.length === 0 && <p className="finance-form-error">Add an account before recording a transaction.</p>}
     {type === "investment" && investmentAccounts.length === 0 && <p className="finance-form-error">Add an investment or retirement account before recording a contribution.</p>}

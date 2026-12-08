@@ -104,8 +104,8 @@ function JournalEntryEditor({
           }}>{confirmingDelete ? "Confirm delete" : "Delete entry"}</button>
           <button type="button" onClick={copyEntryText}>{copied ? "✓ Copied" : "Copy text"}</button>
           <span />
-          <button type="button" onClick={onClose}>Cancel</button>
-          <button type="submit" disabled={!text.trim() || saving}>{saving ? "Saving…" : "Save changes"}</button>
+          <button type="button" className="glass-button" onClick={onClose}>Cancel</button>
+          <button type="submit" className="glass-button glass-button-primary" disabled={!text.trim() || saving}>{saving ? "Saving…" : "Save changes"}</button>
         </footer>
       </form>
     </div>,

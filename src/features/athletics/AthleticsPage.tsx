@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useSearchParams } from "react-router-dom";
+import { ClipboardList, Dumbbell } from "lucide-react";
+import GlassTabs from "../../components/GlassTabs";
 import { db } from "../../database/db";
 import useExperience from "../../experience/useExperience";
 import { toDateKey } from "../activities/services/activityLifecycle";
@@ -60,12 +62,13 @@ export default function AthleticsPage() {
     <header className="athletics-page-header">
       <div><span className="text-label">Training log</span><h1 className="font-pixel app-page-title">Athletics</h1></div>
     </header>
-    <nav className="athletics-tabs" aria-label="Athletics sections">
-      <button type="button" className={view === "log" ? "is-selected" : ""} aria-pressed={view === "log"}
-        onClick={() => { setView("log"); setNotice(""); }}>Log Workout</button>
-      <button type="button" className={view === "build" ? "is-selected" : ""} aria-pressed={view === "build"}
-        onClick={openBuilder}>Build / Edit Block</button>
-    </nav>
+    <GlassTabs className="athletics-tabs" label="Athletics sections" value={view} tabs={[
+      { id: "log", label: "Log Workout", mark: <Dumbbell /> },
+      { id: "build", label: "Build / Edit Block", mark: <ClipboardList /> },
+    ]} onChange={next => {
+      if (next === "build") openBuilder();
+      else { setView("log"); setNotice(""); }
+    }} />
     <div className="workout-stack">
       {notice && <p className="workout-notice" role="status">{notice}</p>}
       {removedBlock && <div className="workout-row-actions">

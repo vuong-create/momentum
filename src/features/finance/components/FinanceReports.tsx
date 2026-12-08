@@ -53,7 +53,7 @@ export default function FinanceReports({ now, categories: categoryRecords, month
       </div>
       <div className="finance-period-controls">
         <div className="finance-report-scope">{(["month", "year"] as const).map((item) => <button type="button" key={item} aria-pressed={scope === item} className={scope === item ? "is-selected" : ""} onClick={() => setScope(item)}>{item === "month" ? "Month" : "Year"}</button>)}</div>
-        <button className="finance-privacy-button" type="button" aria-pressed={balancesHidden} onClick={onToggleBalances}>{balancesHidden ? "Show amounts" : "Blur amounts"}</button>
+        <button className="glass-button glass-button-compact finance-privacy-button" type="button" aria-pressed={balancesHidden} onClick={onToggleBalances}>{balancesHidden ? "Show amounts" : "Blur amounts"}</button>
       </div>
     </header>
     <section className="finance-month-strip finance-period-totals" aria-label="Period totals">

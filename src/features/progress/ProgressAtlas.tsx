@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { ChartColumn, Grid2X2 } from "lucide-react";
+import GlassTabs from "../../components/GlassTabs";
 import { pillarThemes } from "../../app/theme";
 import useExperience from "../../experience/useExperience";
 import { toDateKey } from "../activities/services/activityLifecycle";
@@ -86,14 +88,14 @@ export default function ProgressAtlas() {
     <header className="atlas-heading">
       <div><small className="atlas-kicker">Momentum / Check-in log</small><h1 className="font-pixel app-page-title">Progress</h1></div>
       <div className="habit-controls">
-        <Link className="habit-subtle" to="/progress/activity">Activity history ↗</Link>
-        <button type="button" className="habit-primary" onClick={() => { setTab("habits"); setArchived(false); setEditing("new"); }}>+ New habit</button>
+        <Link className="glass-button" to="/progress/activity">Activity history ↗</Link>
+        <button type="button" className="glass-button glass-button-primary" onClick={() => { setTab("habits"); setArchived(false); setEditing("new"); }}>+ New habit</button>
       </div>
     </header>
-    <nav className="atlas-tabs habit-controls" aria-label="Progress views">
-      <button type="button" aria-pressed={tab === "habits"} onClick={() => { setTab("habits"); setStatus(""); setReward(""); }}>Habits</button>
-      <button type="button" aria-pressed={tab === "analytics"} onClick={() => { setTab("analytics"); setEditing(undefined); setStatus(""); setReward(""); }}>Analytics</button>
-    </nav>
+    <GlassTabs className="atlas-tabs" label="Progress views" value={tab} tabs={[
+      { id: "habits", label: "Habits", mark: <Grid2X2 /> },
+      { id: "analytics", label: "Analytics", mark: <ChartColumn /> },
+    ]} onChange={next => { setTab(next); if (next === "analytics") setEditing(undefined); setStatus(""); setReward(""); }} />
     <div className="atlas-toolbar habit-controls">
       <label>Find a habit<input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search habits" /></label>
       <label>Category<select value={category} onChange={e => setCategory(e.target.value)}><option value="">All categories</option>
@@ -101,7 +103,7 @@ export default function ProgressAtlas() {
       <label>Range<select value={weeks} onChange={e => setWeeks(Number(e.target.value))}><option value={12}>12 weeks</option><option value={53}>Year</option></select></label>
       {tab === "habits" && <><label>Sort within groups<select value={sort} onChange={e => setSort(e.target.value)}>
         <option value="name">Name</option><option value="streak">Current streak</option><option value="rate">28-day consistency</option>
-      </select></label><button type="button" aria-pressed={archived} onClick={() => { setArchived(!archived); setSelected(undefined); setConfirmDelete(undefined); }}>Archived</button></>}
+      </select></label><button type="button" className="glass-button glass-button-compact" aria-pressed={archived} onClick={() => { setArchived(!archived); setSelected(undefined); setConfirmDelete(undefined); }}>Archived</button></>}
     </div>
     {editing !== undefined && <HabitEditor key={editing} view={editView} today={today} categories={categories} onClose={() => setEditing(undefined)} />}
     <div role="status">{reward ? <p className="habit-reward-toast">{reward}</p> : status && <p>{status}</p>}</div>
@@ -148,8 +150,8 @@ export default function ProgressAtlas() {
           return <article className="habit-surface atlas-card" key={habit.id}>
             <header><div className="habit-identity"><HabitIcon id={habit.icon} /><h3>{habit.title}</h3></div>
               <div className="habit-controls">
-                {!archived && <button type="button" className="habit-subtle" onClick={() => { setEditing(habit.id); top.current?.scrollIntoView({ block: "start" }); }}>Edit</button>}
-                <button type="button" className="habit-subtle" title="Edit a check-in by date" onClick={() => {
+                {!archived && <button type="button" className="glass-button glass-button-quiet glass-button-compact" onClick={() => { setEditing(habit.id); top.current?.scrollIntoView({ block: "start" }); }}>Edit</button>}
+                <button type="button" className="glass-button glass-button-quiet glass-button-compact" title="Edit a check-in by date" onClick={() => {
                   setSelected({ id: habit.id!, day: [...view.entries.keys()].filter(day => day <= today).sort().at(-1) ?? today });
                   top.current?.scrollIntoView({ block: "start" });
                 }}>Pick date</button>
@@ -166,17 +168,17 @@ export default function ProgressAtlas() {
               }} />
             <footer><div className="habit-badges">{earned.length ? earned.map(mark => <span key={mark.id}>{mark.title}</span>) : <small>No badges yet</small>}</div>
               <div className="habit-controls">
-                <button type="button" className="habit-subtle" disabled={busy} onClick={() => void run(async () => {
+                <button type="button" className="glass-button glass-button-quiet glass-button-compact" disabled={busy} onClick={() => void run(async () => {
                   await setHabitArchived(habit.id!, !archived); setSelected(undefined); setStatus(archived ? "Habit restored." : "Habit archived.");
                 })}>{archived ? "Restore" : "Archive"}</button>
-                <button type="button" className="habit-subtle" onClick={() => setConfirmDelete(habit.id)}>Delete</button>
+                <button type="button" className="glass-button glass-button-quiet glass-button-compact" onClick={() => setConfirmDelete(habit.id)}>Delete</button>
               </div>
             </footer>
             {confirmDelete === habit.id && <div className="atlas-delete">
               <p>Permanently delete {habit.title} and its check-ins? Archive keeps the history.</p>
               <div className="habit-controls"><button type="button" disabled={busy} onClick={() => void run(async () => {
                 await deleteAtlasHabit(habit.id!); setConfirmDelete(undefined); setSelected(undefined); setStatus("Habit deleted.");
-              })}>Delete permanently</button><button type="button" onClick={() => setConfirmDelete(undefined)}>Cancel</button></div>
+              })}>Delete permanently</button><button type="button" className="glass-button" onClick={() => setConfirmDelete(undefined)}>Cancel</button></div>
             </div>}
           </article>;
         })}</div>

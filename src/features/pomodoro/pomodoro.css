@@ -10,28 +10,13 @@
   gap: 16px;
 }
 .pomodoro-heading { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; }
-.pomodoro-actions, .pomodoro-modes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.pomodoro-page :is(button, a, input) {
+.pomodoro-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pomodoro-page input {
   min-height: 44px; border: 1px solid rgb(255 255 255 / .12); border-radius: 10px; padding: 7px 13px;
   background: var(--surface-glass); box-shadow: inset 0 1px rgb(255 255 255 / .05);
   color: var(--pomo-ink); font: 500 13px/1.2 var(--font-ui);
 }
-.pomodoro-page :is(a, button) { cursor: pointer; }
-.pomodoro-page a { display: inline-flex; align-items: center; text-decoration: none; }
-.pomodoro-page :is(button, a):hover { border-color: rgb(255 255 255 / .26); background: var(--surface-glass-strong); }
-.pomodoro-page :is(button, a, input):focus-visible { outline: 2px solid #eee; outline-offset: 2px; }
-.pomodoro-page button:disabled { cursor: default; opacity: .55; }
-.pomodoro-page button[aria-pressed="true"] {
-  background: rgb(255 255 255 / .10);
-  border-color: rgb(255 255 255 / .24);
-}
-.pomodoro-page button.pomodoro-primary {
-  border-color: rgb(127 174 145 / .36);
-  background: rgb(95 150 115 / .20);
-  box-shadow: inset 0 1px rgb(184 218 194 / .11);
-  color: #e1eee4;
-}
-.pomodoro-page button.pomodoro-primary:hover { background: rgb(95 150 115 / .29); border-color: rgb(127 174 145 / .55); }
+.pomodoro-page input:focus-visible { outline: 2px solid #eee; outline-offset: 2px; }
 .pomodoro-stage {
   min-width: 0;
   display: grid;
@@ -65,7 +50,7 @@
   font-size: clamp(43px, 9vw, 82px); line-height: 1; letter-spacing: -.055em; color: var(--pomo-ink);
 }
 .pomodoro-controls { display: grid; justify-items: center; gap: 10px; width: 100%; }
-.pomodoro-settings { display: flex; align-items: end; justify-content: center; gap: 8px 14px; flex-wrap: wrap; }
+.pomodoro-settings { display: flex; align-items: end; justify-content: center; gap: 8px 14px; flex-wrap: wrap; max-width: 100%; }
 .pomodoro-settings label { display: grid; gap: 4px; text-align: start; color: var(--pomo-muted); font-size: 12px; }
 .pomodoro-settings input { width: 80px; color-scheme: dark; font-size: 16px; }
 .pomodoro-actions-main { justify-content: center; }

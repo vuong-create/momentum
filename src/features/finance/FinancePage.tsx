@@ -3,6 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 
 import { db, type FinanceAccount, type FinanceGoal, type FinanceTransaction } from "../../database/db";
 import useExperience from "../../experience/useExperience";
+import GlassTabs from "../../components/GlassTabs";
 import ActivityUndoToast from "../activities/components/ActivityUndoToast";
 import useActivityUndo from "../activities/hooks/useActivityUndo";
 import FinanceAccountModal from "./components/FinanceAccountModal";
@@ -106,7 +107,7 @@ export default function FinancePage() {
 
   return <div className={`finance-page ${balancesHidden ? "is-balances-hidden" : ""} ${view === "transactions" ? "is-transactions-view" : ""} ${quickEntryHidden ? "is-quick-entry-hidden" : ""}`}>
     <header className="finance-page-header finance-page-header-compact"><div><span className="text-label">Clarity · Intention · Growth</span><h1 className="font-pixel app-page-title">Finance</h1></div></header>
-    <nav className="finance-tabs" aria-label="Finance sections">{tabs.map((tab) => <button key={tab.id} type="button" className={view === tab.id ? "is-selected" : ""} onClick={() => selectView(tab.id)}><span>{tab.mark}</span>{tab.label}</button>)}</nav>
+    <GlassTabs className="finance-tabs" label="Finance sections" tabs={tabs} value={view} onChange={selectView} />
     <main className="finance-content">
       {view === "transactions" && <FinanceTransactions reportFilter={reportLedgerFilter} accounts={accounts} categories={allCategories} transactions={transactions} recurringCount={recurring.length} recurringDueCount={dueFinanceRecurring(recurring, todayKey).length} onRecurring={() => setRecurringOpen(true)} onImport={() => setImportOpen(true)} onEdit={editTransaction} onDelete={removeTransaction} onSetVisibility={async (item, hidden) => { if (!item.id) return; await setFinanceTransactionLedgerVisibility(item.id, hidden); experience.playFeedback(hidden ? "task-dismissed" : "task-restored"); undo.show({ message: hidden ? "Transaction hidden from ledger" : "Transaction restored to ledger", undo: () => setFinanceTransactionLedgerVisibility(item.id!, !hidden) }); }} />}
       {view === "transactions" && (!quickEntryHidden ? <TransactionComposer key={editingTransaction?.id ?? "new"} accounts={accounts} transactions={transactions} categories={categories} editing={editingTransaction} todayKey={todayKey} onSave={saveTransaction} onCancelEdit={() => setEditingTransaction(null)} onHide={() => { setEditingTransaction(null); setQuickEntryHidden(true); }} /> : <button className="finance-quick-entry-restore" type="button" onClick={() => setQuickEntryHidden(false)}>＋ Show Quick Entry</button>)}
