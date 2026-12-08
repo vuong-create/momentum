@@ -180,7 +180,7 @@ export default function CookingPage() {
   return (
     <div className="cooking-page">
       <header className="cooking-page-header">
-        <div><span className="text-label">Plan · Shop · Cook</span><h1 className="font-pixel">Cooking</h1><p>A personal cookbook for the meals you actually make.</p></div>
+        <div><span className="text-label">Plan · Shop · Cook</span><h1 className="font-pixel app-page-title">Cooking</h1><p>A personal cookbook for the meals you actually make.</p></div>
         <div className="cooking-header-stats"><span><strong>{weekPlans.length}</strong><small>meals this week</small></span><span><strong>{groceries.filter((item) => !item.checked).length}</strong><small>groceries left</small></span><span className="cooking-level"><strong>Lv {cookingXP.progression.level}</strong><small>{cookingXP.xp} Cooking XP</small><i><span style={{ width: `${cookingXP.progression.percentage}%` }} /></i></span></div>
       </header>
 

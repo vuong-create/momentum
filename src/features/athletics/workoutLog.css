@@ -9,7 +9,7 @@
 .workout-page .athletics-tabs { margin-block: 8px 10px; }
 .workout-page .athletics-tabs button, .workout-page button, .workout-page input, .workout-page select, .workout-page summary { min-height: 44px; }
 .workout-page h2, .workout-page h3, .workout-page p { margin: 0; overflow-wrap: anywhere; }
-.workout-page h2 { font-size: clamp(22px, 3vw, 30px); font-weight: 550; }
+.workout-page h2:not(.app-section-title) { font-size: var(--app-section-title-size); font-weight: 500; }
 .workout-page h3 { font-size: 16px; font-weight: 650; }
 .workout-page p, .workout-page small { color: var(--workout-muted); }
 .workout-stack { display: grid; gap: 14px; min-width: 0; }

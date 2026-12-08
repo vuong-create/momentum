@@ -4,6 +4,9 @@
   --control-height: 36px;
   --control-text: #d1d7de;
   --control-muted: #9da8b3;
+  --app-page-title-size: clamp(32px, 3.6vw, 46px);
+  --app-section-title-size: clamp(22px, 2.3vw, 30px);
+  --app-title-gap: 6px;
   /* Fonts */
 
   --font-ui:

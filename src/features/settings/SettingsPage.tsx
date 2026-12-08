@@ -73,7 +73,7 @@ export default function SettingsPage() {
     <section className="page settings-page">
       <header className="settings-heading">
         <span className="text-label">Momentum</span>
-        <h1 className="font-pixel">Settings</h1>
+        <h1 className="font-pixel app-page-title">Settings</h1>
         <p>
           Shape how Momentum responds while keeping every interaction calm
           and optional.

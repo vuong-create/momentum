@@ -1,8 +1,7 @@
 .progress-page,.habit-entry { color:var(--color-text-primary); }
 .progress-page { max-width:1100px; margin:auto; padding:clamp(20px,4vw,60px); }
 .progress-page header {margin:32px 0}
-.progress-page h1,.progress-page h2 {font:400 clamp(26px,4vw,42px)/1.2 var(--font-pixel);margin:6px 0}
-.progress-page h2{font-size:25px}
+.progress-page h2 { margin: 6px 0; font: 500 var(--app-section-title-size)/1.15 var(--font-ui); }
 .progress-page small,.habit-row span,.pixel-legend {color:#aaa7b4}
 .habit-tools,.habit-row,.habit-form {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .habit-entry {margin:12px 0}

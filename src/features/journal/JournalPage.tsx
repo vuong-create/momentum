@@ -268,7 +268,7 @@ export default function JournalPage() {
       <header className="journal-header">
         <div>
           <span className="text-label">Your inner world</span>
-          <h1 className="font-pixel">Library</h1>
+          <h1 className="font-pixel app-page-title">Library</h1>
           <p>Write · Remember · Collect</p>
         </div>
         <div className="journal-header-kept"><span>{entries.length}</span><small>{entries.length === 1 ? "memory kept" : "memories kept"}</small></div>

@@ -84,7 +84,7 @@ export default function ProgressAtlas() {
 
   return <div className="habit-atlas" ref={top}>
     <header className="atlas-heading">
-      <div><small className="atlas-kicker">Momentum / Check-in log</small><h1 className="font-pixel">Progress</h1></div>
+      <div><small className="atlas-kicker">Momentum / Check-in log</small><h1 className="font-pixel app-page-title">Progress</h1></div>
       <div className="habit-controls">
         <Link className="habit-subtle" to="/progress/activity">Activity history ↗</Link>
         <button type="button" className="habit-primary" onClick={() => { setTab("habits"); setArchived(false); setEditing("new"); }}>+ New habit</button>

@@ -73,7 +73,7 @@ export default function FinanceBudget(props: Props) {
   async function copyPrevious() { setError(""); setNotice(""); try { const count = await props.onCopyPrevious(month); setNotice(`${count} ${count === 1 ? "plan" : "plans"} copied.`); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not copy the previous budget."); } }
   return <section className="finance-budget-view">
     <header className="finance-section-heading finance-reports-heading finance-period-header">
-      <div><h2>Budget</h2>
+      <div><h2 className="app-section-title">Budget</h2>
         <div className="finance-report-month">
           <button type="button" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}>←</button>
           <strong>{monthLabel(month)}</strong>

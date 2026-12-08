@@ -219,7 +219,7 @@ export default function ChinesePage() {
   return (
     <div className="chinese-page">
       <header className="chinese-header">
-        <div><span className="text-label">學習 · Traditional Chinese</span><h1 className="font-pixel">Chinese</h1><p>Practice · Collect · Stay close to the language</p></div>
+        <div><span className="text-label">學習 · Traditional Chinese</span><h1 className="font-pixel app-page-title">Chinese</h1><p>Practice · Collect · Stay close to the language</p></div>
         <div className="chinese-header-stats">
           <span><strong>{streaks.current}</strong><small>day streak</small></span>
           <span><strong>{entries.length}</strong><small>words & phrases</small></span>

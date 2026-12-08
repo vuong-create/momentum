@@ -9,7 +9,7 @@
 }
 .cooking-page button { color: inherit; }
 .cooking-page-header { display: flex; align-items: end; justify-content: space-between; gap: 40px; padding: 8px 2px 34px; border-bottom: 1px solid rgba(255,255,255,.075); }
-.cooking-page-header h1 { margin: 9px 0 10px; font-size: clamp(42px,5.2vw,76px); font-weight: 400; letter-spacing: -.035em; line-height: .92; }
+.cooking-page-header .app-page-title + p { margin-top: var(--app-title-gap); }
 .cooking-page-header p,.cooking-section-header p,.cooking-week-hero p { margin: 0; color: var(--color-text-muted); font-size: 13px; }
 .cooking-header-stats { display: flex; min-width: 520px; align-items: stretch; }
 .cooking-header-stats > span { min-width: 126px; padding: 6px 24px; border-left: 1px solid rgba(255,255,255,.08); }

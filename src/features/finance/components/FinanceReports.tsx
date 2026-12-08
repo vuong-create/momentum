@@ -44,7 +44,7 @@ export default function FinanceReports({ now, categories: categoryRecords, month
   const topMerchants = getTopExpenseMerchants(transactions, period, merchantLimit);
   return <section className="finance-reports-view">
     <header className="finance-section-heading finance-reports-heading finance-period-header">
-      <div><h2>Reports</h2>
+      <div><h2 className="app-section-title">Reports</h2>
         <div className="finance-report-month">
           <button type="button" aria-label={`Previous ${scope}`} onClick={() => setMonth(scope === "year" ? `${year - 1}-${month.slice(5)}` : shiftMonthKey(month, -1))}>←</button>
           <strong>{scope === "year" ? year : monthLabel(month)}</strong>
