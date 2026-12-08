@@ -17,6 +17,7 @@ const requiredFields: Record<string, Record<string, "string" | "number" | "boole
   cookingRecipes: { name: "string", ingredients: "array", instructions: "array", tags: "array" },
   chineseEntries: { traditional: "string", pinyin: "string", meaning: "string", tags: "array" },
   xpEvents: { amount: "number", source: "string", date: "string" },
+  pomodoroSessions: { phase: "string", status: "string", durationMs: "number", remainingMs: "number", startedAt: "number" },
 };
 
 const dateFields = new Set(["date", "entryDate", "scheduledDate", "originalScheduledDate", "startDate", "endDate", "nextDate", "deadline", "weekStart", "weekEnd", "planningWeekStart", "recurrenceDate"]);
@@ -25,6 +26,7 @@ const enums: Record<string, Record<string, string[]>> = {
   plannedActivities: { pillar: ["core", "chinese", "athletics", "cooking", "finance", "happiness"], difficulty: ["easy", "medium", "hard"], status: ["planned", "completed", "dismissed", "cancelled"] },
   financeTransactions: { type: ["expense", "income", "transfer", "investment", "adjustment"] },
   financeRecurringTransactions: { frequency: ["weekly", "monthly", "yearly", "custom"], customUnit: ["days", "weeks", "months", "years"] },
+  pomodoroSessions: { phase: ["focus", "short-break", "long-break"], status: ["running", "paused", "completed", "ended"] },
 };
 
 function isRecord(value: unknown): value is RecordData {
@@ -68,6 +70,17 @@ export function validateBackupRecords(data: Record<string, unknown[]>) {
         if (allowed && !allowed.includes(String(value))) throw new Error(`${table} #${id}: ${field} has an unsupported value.`);
       }
       if (typeof record.startDate === "string" && typeof record.endDate === "string" && record.startDate > record.endDate) throw new Error(`${table} #${id}: end date precedes start date.`);
+      if (table === "pomodoroSessions") {
+        const duration = Number(record.durationMs);
+        const remaining = Number(record.remainingMs);
+        const validTime = (value: unknown) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= 8.64e15;
+        if (typeof id !== "number" || !Number.isInteger(duration) || duration < 60_000 || duration > 7_200_000 ||
+          !Number.isInteger(remaining) || remaining < 0 || remaining > duration || !validTime(record.startedAt) ||
+          (record.status === "running" && !validTime(record.deadline)) ||
+          (["completed", "ended"].includes(String(record.status)) && !validTime(record.endedAt))) {
+          throw new Error(`Invalid Pomodoro session (#${id}).`);
+        }
+      }
       if (table === "habits") {
         const periods = record.periods as unknown[];
         if (!periods.length || !periods.every(p => isRecord(p) && typeof p.from === "string" && isValidDateKey(p.from) &&
@@ -88,6 +101,9 @@ export function validateBackupRecords(data: Record<string, unknown[]>) {
       }
       if (table === "financeRecurringTransactions" && record.frequency === "custom" && (!Number.isSafeInteger(record.customInterval) || Number(record.customInterval) < 1 || !record.customUnit)) throw new Error(`${table} #${id}: custom frequency is invalid.`);
     }
+  }
+  if ((data.pomodoroSessions ?? []).filter(candidate => isRecord(candidate) && ["running", "paused"].includes(String(candidate.status))).length > 1) {
+    throw new Error("The backup contains more than one open Pomodoro session.");
   }
   for (const relation of DATA_RELATIONS) {
     for (const candidate of data[relation.sourceTable] ?? []) {

@@ -1,0 +1,64 @@
+import { expect, test } from "@playwright/test";
+
+test("Home opens the timer, and the timer pauses, survives a reload, and finishes away from its page", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-07T12:00:00-05:00") });
+  await page.goto("/");
+  const reflection = page.getByRole("region", { name: "Daily reflection" });
+  const shortcut = reflection.getByRole("link", { name: "Pomodoro" });
+  await expect(shortcut).toBeVisible();
+  expect(await shortcut.evaluate(element => [element.previousElementSibling?.className, element.nextElementSibling?.className]))
+    .toEqual(["daily-quote", "daily-idiom"]);
+  await shortcut.click();
+  const timer = page.getByRole("timer");
+  await expect(timer).toHaveText("25:00");
+  await page.getByLabel("Minutes").fill("1");
+  await page.getByRole("button", { name: "Start timer" }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(page.locator(".pomodoro-stream")).toBeVisible();
+  await page.clock.fastForward(11_000);
+  await page.getByRole("button", { name: "Pause" }).click();
+  const frozen = await timer.textContent();
+  await page.clock.fastForward(20_000);
+  await expect(timer).toHaveText(frozen!);
+  await expect(page.locator(".pomodoro-stream")).toHaveCount(0);
+  await page.reload();
+  await expect(timer).toHaveText(frozen!);
+  await page.getByRole("button", { name: "Resume" }).click();
+  await page.getByRole("link", { name: "← Home", exact: true }).click();
+  const dockTimer = page.getByRole("link", { name: "Open Pomodoro timer, Focus, running" });
+  await expect(dockTimer).toBeVisible();
+  const dock = (await page.locator(".momentum-dock").boundingBox())!;
+  const rail = (await dockTimer.locator(".pomodoro-dock-track").boundingBox())!;
+  expect(rail.x + rail.width / 2).toBeCloseTo(dock.x + dock.width, 0);
+  expect(rail.width).toBe(2);
+  await dockTimer.hover();
+  await expect(dockTimer.locator(".pomodoro-dock-preview")).toBeVisible();
+  await dockTimer.focus();
+  await dockTimer.press("Enter");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await page.getByRole("link", { name: "← Home", exact: true }).click();
+  await page.clock.fastForward(60_000);
+  await expect(dockTimer).toHaveCount(0);
+  await shortcut.click();
+  await expect(page.locator(".pomodoro-status")).toHaveText("Focus complete");
+  await expect(timer).toHaveText("00:00");
+  await expect(page.getByRole("region", { name: "Session history" })).toContainText("Completed");
+});
+
+test("small phones fit the controls, early endings are logged, and reduced motion hides falling sand", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/pomodoro");
+  await page.getByRole("button", { name: "Short break" }).click();
+  await expect(page.getByRole("timer")).toHaveText("05:00");
+  await page.getByRole("button", { name: "Start timer" }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(page.locator(".pomodoro-dock-track")).toHaveCSS("height", "2px");
+  await expect(page.locator(".pomodoro-stream")).toBeHidden();
+  await page.getByRole("button", { name: "Quiet view", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Session history" })).toHaveCount(0);
+  await page.getByRole("button", { name: "End timer" }).click();
+  await page.getByRole("button", { name: "Exit quiet view" }).click();
+  await expect(page.getByRole("region", { name: "Session history" })).toContainText("Ended early");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
