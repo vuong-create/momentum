@@ -1,12 +1,15 @@
 .habit-atlas, .today-habits {
-  --habit-accent: #b5d894;
   --habit-ink: #efeee9;
   --habit-muted: #adada8;
   --habit-line: #353532;
   --habit-panel: #141414;
   color: var(--habit-ink);
 }
-.habit-atlas { display: grid; gap: 16px; padding-block: 8px 32px; }
+.habit-atlas {
+  --habit-accent: var(--color-momentum-violet);
+  --habit-accent-soft: color-mix(in srgb, var(--habit-accent) 12%, #1c1c1c);
+  display: grid; gap: 16px; padding-block: 8px 32px;
+}
 .habit-surface { background: var(--habit-panel); border: 1px solid var(--habit-line); border-radius: 10px; }
 .atlas-heading, .atlas-card > header, .atlas-card > footer, .today-habit-header, .atlas-detail {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -27,7 +30,7 @@
 }
 .habit-atlas button:disabled, .today-habits button:disabled { opacity: .65; cursor: default; }
 .habit-atlas button[aria-pressed="true"], .today-habits button[aria-pressed="true"] { border-color: var(--habit-accent); color: var(--habit-accent); }
-.habit-atlas .habit-primary { color: #191c16; background: var(--habit-accent); border-color: var(--habit-accent); font-weight: 650; }
+.habit-atlas .habit-primary { color: #1b1526; background: var(--habit-accent); border-color: var(--habit-accent); font-weight: 650; }
 .habit-atlas .habit-primary:hover { filter: brightness(1.12); }
 .habit-atlas .habit-subtle, .today-habits .habit-subtle {
   min-height: 27px; padding: 3px 6px; border-color: transparent; background: transparent; color: var(--habit-muted); font-size: 12px;
@@ -36,6 +39,8 @@
 .habit-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .atlas-tabs { border-bottom: 1px solid var(--habit-line); padding-bottom: 8px; }
 .atlas-tabs button { min-width: 100px; }
+.habit-atlas .atlas-tabs button[aria-pressed="true"] { background: var(--habit-accent-soft); }
+.habit-atlas .atlas-kicker { color: var(--habit-accent); }
 .atlas-toolbar { align-items: end; gap: 8px 12px; }
 .habit-atlas label { display: grid; gap: 4px; color: var(--habit-muted); font-size: 12px; min-width: 0; }
 .habit-atlas label small { color: var(--habit-muted); font-size: 11px; }

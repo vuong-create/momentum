@@ -8,22 +8,41 @@ for (const width of [1440, 1100, 768, 390, 320]) {
   test(`Home header fits at ${width}px, including September`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await expect(page.locator(".living-home-date-copy h1")).toContainText("September");
+    const heading = page.getByRole("heading", { name: "Momentum", exact: true, level: 1 });
+    await expect(heading).toBeVisible();
+    await expect(page.locator(".home-date-stamp")).toHaveText("Sep 30");
+    await expect(page.getByRole("region", { name: "Today's date" })).toContainText("Today / Wednesday");
     await page.evaluate(() => document.fonts.ready);
     const date = (await page.locator(".living-home-date-copy").boundingBox())!;
+    const wordmark = (await heading.boundingBox())!;
+    const identity = (await page.locator(".home-identity").boundingBox())!;
     const clock = (await page.locator(".living-home-time").boundingBox())!;
     const xp = (await page.locator(".instrument-xp").boundingBox())!;
     expect(date.x + date.width).toBeLessThanOrEqual(clock.x);
-    expect(xp.y).toBeGreaterThanOrEqual(Math.max(date.y + date.height, clock.y + clock.height));
+    expect(wordmark.x + wordmark.width).toBeLessThanOrEqual(identity.x + identity.width + 1);
+    if (width > 600) expect(identity.x).toBeGreaterThan(date.x + date.width);
+    expect(xp.y).toBeGreaterThanOrEqual(Math.max(date.y + date.height, clock.y + clock.height, identity.y + identity.height));
+    expect(xp.height).toBeLessThan(145);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await expect(page.locator(".pixel-terminal-clock")).toHaveAttribute("aria-label", "Current time 01:32 PM");
     if (width > 1000) {
       const reflection = (await page.getByRole("region", { name: "Daily reflection" }).boundingBox())!;
       expect(reflection.x).toBeGreaterThan(xp.x + xp.width);
     }
-    if (width === 1440) await page.screenshot({ path: "/tmp/momentum-main-xp-background.png", fullPage: true });
   });
 }
+
+test("the restored date treatment reads Today / Monday and Dec 7", async ({ page }) => {
+  await page.clock.setSystemTime(new Date("2026-12-07T13:32:00-05:00"));
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Today's date" })).toContainText("Today / Monday");
+  await expect(page.locator(".home-date-stamp")).toHaveText("Dec 7");
+  await expect(page.locator(".home-identity")).toHaveText("Momentum");
+  await expect(page.locator(".home-wordmark-rail")).toBeVisible();
+  await expect(page.locator(".instrument-xp-center .momentum-mark")).toHaveCount(1);
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator(".home-masthead").screenshot({ path: "/tmp/momentum-home-lockup.png" });
+});
 
 test("both reflections retain independent saves after reload", async ({ page }) => {
   await page.goto("/");
