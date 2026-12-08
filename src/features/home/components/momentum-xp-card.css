@@ -1,48 +1,33 @@
-.instrument-xp { display:block; width:100%; border:1px solid #50465e; border-radius:12px; background:#151515; padding:18px; color:#d9cdef; text-align:left; cursor:pointer; }
+.instrument-xp {
+  display:grid; grid-column:1/-1; grid-template-columns:98px minmax(0,1fr);
+  grid-template-rows:auto auto auto auto auto; gap:4px 15px; width:100%; min-width:0;
+  padding:10px 14px; border:1px solid #50465e; border-radius:12px; background:#151515;
+  color:#d9cdef; text-align:left; cursor:pointer; transition:background 160ms ease,border-color 160ms ease;
+}
 .instrument-xp:hover { background:#1b1b1b; border-color:#a394bf; }
 .instrument-xp-heading,.instrument-xp-values { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12px; }
-.instrument-xp-heading > span:last-child { border:1px solid #54495f; padding:4px 7px; border-radius:4px; font-size:10px; }
-.instrument-xp-dial { position:relative; display:block; width:min(100%,210px); aspect-ratio:1; margin:18px auto; color:#aa96c9; }
+.instrument-xp-heading > span:last-child { border:1px solid #54495f; padding:2px 6px; border-radius:4px; font-size:10px; }
+.instrument-xp-dial { position:relative; display:block; grid-column:1; grid-row:1/6; width:100%; aspect-ratio:1; align-self:center; color:#aa96c9; }
 .instrument-xp-dial > svg { width:100%; height:100%; }
-.instrument-xp-center { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:7px; }
-.instrument-xp-center > svg { width:28px; height:28px; }
-.instrument-xp-center strong { font:48px/1 var(--font-pixel); color:#eee7fa; }
-.instrument-xp-center small { font-size:9px; letter-spacing:.15em; }
+.instrument-xp-center { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:2px; }
+.instrument-xp-center > svg { width:18px; height:18px; }
+.instrument-xp-center strong { font:27px/1 var(--font-pixel); color:#eee7fa; }
+.instrument-xp-center small { font-size:8px; letter-spacing:.12em; }
 .instrument-xp-values small { font-size:10px; }
-.instrument-xp-segments { display:flex; gap:3px; margin:12px 0; }
+.instrument-xp-segments { display:flex; gap:3px; }
 .instrument-xp-segments i { height:5px; background:#3b3448; flex:1; }
 .instrument-xp-segments i.is-filled { background:#c2b0ef; }
-.instrument-xp-paths { display:flex; justify-content:space-between; gap:8px; border-top:1px solid #383838; margin-top:18px; padding-top:14px; }
-.instrument-xp-paths svg { width:22px; height:22px; }
-
-/* Fit the orbital display into the existing full-width Home header slot. */
-.instrument-xp {
-  grid-column:1/-1;
-  display:grid;
-  grid-template-columns:140px minmax(0,1fr);
-  grid-template-rows:auto auto auto auto auto;
-  gap:8px 22px;
-  min-width:0;
-  min-height:170px;
-  transition:background 160ms ease,border-color 160ms ease;
-}
+.instrument-xp-paths { display:flex; justify-content:space-between; gap:5px; border-top:1px solid #383838; padding-top:4px; }
+.instrument-xp-paths svg { display:block; width:16px; height:16px; }
 .instrument-xp-heading { grid-column:2; flex-wrap:wrap; }
-.instrument-xp-dial { grid-column:1; grid-row:1/6; width:140px; margin:0; align-self:center; }
-.instrument-xp-center strong { font-size:34px; }
-.instrument-xp-center > svg { width:22px; height:22px; }
 .instrument-xp-values,.instrument-xp-segments,.instrument-xp-paths { grid-column:2; min-width:0; }
 .instrument-xp-values { flex-wrap:wrap; }
-.instrument-xp-segments { margin:0; }
-.instrument-xp-paths { margin-top:0; padding-top:8px; }
 .instrument-xp:focus-visible { outline:2px solid #c2b0ef; outline-offset:3px; }
 @media(max-width:600px) {
-  .instrument-xp { grid-template-columns:94px minmax(0,1fr); gap:8px 12px; padding:12px; }
-  .instrument-xp-dial { width:94px; }
-  .instrument-xp-center { gap:3px; }
-  .instrument-xp-center strong { font-size:25px; }
+  .instrument-xp { grid-template-columns:76px minmax(0,1fr); gap:4px 8px; padding:8px 10px; }
+  .instrument-xp-center strong { font-size:22px; }
   .instrument-xp-center small { font-size:7px; }
-  .instrument-xp-center > svg { width:17px; height:17px; }
+  .instrument-xp-center > svg { width:14px; height:14px; }
   .instrument-xp-heading,.instrument-xp-values { font-size:11px; }
-  .instrument-xp-paths svg { width:16px; height:16px; }
 }
 @media(prefers-reduced-motion:reduce) { .instrument-xp { transition:none; } }

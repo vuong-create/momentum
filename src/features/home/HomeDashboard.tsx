@@ -421,10 +421,19 @@ export default function HomeDashboard() {
             <span className="living-home-label">
               Today <span aria-hidden="true">/</span> {new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(today)}
             </span>
-            <h1 className="font-pixel">
-              {new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric" }).format(today)}
-            </h1>
+            <time className="home-date-stamp" dateTime={todayKey}>
+              {new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(today)}
+            </time>
           </section>
+
+          <div className="home-identity">
+            <div className="home-identity-lockup">
+              <h1 className="home-wordmark font-pixel">Momentum</h1>
+              <svg className="home-wordmark-rail" viewBox="0 0 200 12" aria-hidden="true" focusable="false">
+                <path d="M12 1V9H188V1" fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" />
+              </svg>
+            </div>
+          </div>
 
           <section className="living-home-time" aria-label="Current time">
             <span className="living-home-label">Local time</span>

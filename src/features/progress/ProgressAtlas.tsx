@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type CSSProperties } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { pillarThemes } from "../../app/theme";
@@ -18,8 +18,6 @@ import { canLogHabit, deleteAtlasHabit, milestones, pillarForHabitCategory, read
 import { offset, sunday } from "./habitService";
 import "./habit-atlas.css";
 
-const palette = ["#b5d894", "#a3c7dc", "#d4b6e8", "#e6b295", "#8acdc0", "#dbc985"];
-const tint = (category: string) => palette[Array.from(category).reduce((sum, c) => sum + c.charCodeAt(0), 0) % palette.length];
 const displayDate = (day: string) => new Date(day + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 const ungrouped = "Ungrouped";
 
@@ -124,8 +122,7 @@ export default function ProgressAtlas() {
         <button type="button" className="habit-subtle" onClick={() => setSelected(undefined)}>Close detail</button>
       </section>}
       {!groups.size && <p className="habit-surface habit-empty">{archived ? "No archived habits match." : "No habits match. Create a habit or change your filters."}</p>}
-      {[...groups].sort(([a], [b]) => (a || ungrouped).localeCompare(b || ungrouped)).map(([group, items]) => <section className="atlas-group"
-        key={group} style={{ "--habit-accent": tint(group) } as CSSProperties}>
+      {[...groups].sort(([a], [b]) => (a || ungrouped).localeCompare(b || ungrouped)).map(([group, items]) => <section className="atlas-group" key={group}>
         <header className="atlas-group-header">
           <h2><span aria-hidden="true" />{group || ungrouped} <small>{items.length}</small></h2>
           {group && !archived && <label className="atlas-category-pillar">

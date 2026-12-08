@@ -55,6 +55,9 @@ test("habit options, yesterday corrections and charts stay in sync without Plann
   await expect(page.getByRole("button", { name: "2026-11-04 · Done · 20 pages" })).toBeVisible();
   const heatmapSquare = page.getByRole("button", { name: "2026-11-04 · Done · 20 pages" });
   expect(await heatmapSquare.evaluate(cell => getComputedStyle(cell, "::before").inset)).toBe("2px");
+  const accent = await page.locator(".atlas-legend i[data-state=done]").evaluate(cell => getComputedStyle(cell).backgroundColor);
+  expect(accent).toBe("rgb(181, 165, 228)");
+  expect(await heatmapSquare.evaluate(cell => getComputedStyle(cell, "::before").backgroundColor)).toBe(accent);
   expect((await heatmapSquare.boundingBox())?.width).toBe(16);
   await expect(page.getByRole("button", { name: "2026-11-03 · Done · 30 pages" })).toBeVisible();
   await page.getByRole("button", { name: "2026-11-02 · Scheduled, not logged" }).click();
@@ -66,6 +69,7 @@ test("habit options, yesterday corrections and charts stay in sync without Plann
   await page.getByRole("button", { name: "Analytics", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Weekday patterns" })).toBeVisible();
   const currentWeek = page.getByRole("button", { name: /3 of 3 scheduled; view check-ins/ });
+  await expect(currentWeek.locator(".habit-bar-column > i")).toHaveCSS("background-color", accent);
   await expect(currentWeek.locator(".habit-bar-column > i")).toHaveAttribute("style", "height: 100%;");
   await expect(page.locator(".habit-option-bar")).toHaveCount(3);
   await page.screenshot({ path: testInfo.outputPath("habit-analytics.png"), animations: "disabled" });
