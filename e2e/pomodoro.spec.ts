@@ -4,10 +4,10 @@ test("Home opens the timer, and the timer pauses, survives a reload, and finishe
   await page.clock.install({ time: new Date("2026-12-07T12:00:00-05:00") });
   await page.goto("/");
   const reflection = page.getByRole("region", { name: "Daily reflection" });
-  const shortcut = reflection.getByRole("link", { name: "Pomodoro" });
+  const shortcut = page.getByRole("region", { name: "To Do" }).getByRole("link", { name: "Pomodoro", exact: true });
   await expect(shortcut).toBeVisible();
-  expect(await shortcut.evaluate(element => [element.previousElementSibling?.className, element.nextElementSibling?.className]))
-    .toEqual(["daily-quote", "daily-idiom"]);
+  await expect(reflection.getByRole("link", { name: "Pomodoro" })).toHaveCount(0);
+  expect(await shortcut.evaluate(element => element.nextElementSibling?.textContent)).toContain("Brainstorm");
   await shortcut.click();
   const timer = page.getByRole("timer");
   await expect(timer).toHaveText("25:00");
@@ -48,7 +48,19 @@ test("Home opens the timer, and the timer pauses, survives a reload, and finishe
 test("small phones fit the controls, early endings are logged, and reduced motion hides falling sand", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/pomodoro");
+  await page.goto("/");
+  const todo = page.getByRole("region", { name: "To Do" });
+  const shortcut = todo.getByRole("link", { name: "Pomodoro", exact: true });
+  await expect(shortcut).toBeVisible();
+  const timerButton = (await shortcut.boundingBox())!;
+  const brainstorm = (await todo.getByRole("button", { name: /Brainstorm/ }).boundingBox())!;
+  const heading = (await todo.getByRole("heading", { name: "To Do" }).boundingBox())!;
+  expect(timerButton.width).toBeGreaterThanOrEqual(44);
+  expect(timerButton.x + timerButton.width).toBeLessThan(brainstorm.x);
+  expect(timerButton.y).toBeCloseTo(brainstorm.y, 0);
+  expect(timerButton.y).toBeLessThan(heading.y + heading.height);
+  expect(heading.y).toBeLessThan(timerButton.y + timerButton.height);
+  await shortcut.click();
   await page.getByRole("button", { name: "Short break" }).click();
   await expect(page.getByRole("timer")).toHaveText("05:00");
   await page.getByRole("button", { name: "Start timer" }).click();
