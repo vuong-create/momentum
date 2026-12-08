@@ -7,6 +7,7 @@ import {
 import { NavLink, useLocation } from "react-router-dom";
 
 import useExperience from "../experience/useExperience";
+import PomodoroDockIndicator from "../features/pomodoro/PomodoroDockIndicator";
 import { moveNavigationItem, navigationOrderKey, readNavigationOrder } from "./navigationOrder";
 import NavigationIcon, {
   MomentumMark,
@@ -241,6 +242,7 @@ export default function Navigation() {
             <span className="dock-presence-ring" aria-hidden="true" />
           </span>
         </div>
+        <PomodoroDockIndicator />
       </div>
     </aside>
   );

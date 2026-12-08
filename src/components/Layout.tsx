@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import Navigation from "./Navigation";
 import AppUpdateNotice from "../features/app-install/AppUpdateNotice";
+import PomodoroWatcher from "../features/pomodoro/PomodoroWatcher";
 import "../styles/app-shell.css";
 
 type LayoutProps = {
@@ -42,6 +43,7 @@ export default function Layout({ children }: LayoutProps) {
 
       <Navigation />
       <AppUpdateNotice />
+      <PomodoroWatcher />
 
       <main className="momentum-main">
         <div className="momentum-content">

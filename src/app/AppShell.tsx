@@ -18,6 +18,7 @@ const CookingPage = lazy(() => import("../features/cooking/CookingPage"));
 const FinancePage = lazy(() => import("../features/finance/FinancePage"));
 const SettingsPage = lazy(() => import("../features/settings/SettingsPage"));
 const FocusPage = lazy(() => import("../features/focus/FocusPage"));
+const PomodoroPage = lazy(() => import("../features/pomodoro/PomodoroPage"));
 
 function RouteLoadingState() {
   return (
@@ -35,6 +36,7 @@ export default function AppShell() {
         <Routes>
         <Route path="/progress" element={<ProgressPage />} />
         <Route path="/progress/activity" element={<ActivityHistory />} />
+        <Route path="/pomodoro" element={<PomodoroPage />} />
         <Route
           path="/"
           element={<HomeDashboard />}

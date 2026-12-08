@@ -835,6 +835,17 @@ export interface AppSettings {
 export type FocusPhase = "focus" | "short-break" | "long-break";
 export type FocusSessionStatus = "active" | "paused" | "completed" | "abandoned";
 
+export interface PomodoroSession {
+  id?: number;
+  phase: FocusPhase;
+  status: "running" | "paused" | "completed" | "ended";
+  durationMs: number;
+  remainingMs: number;
+  startedAt: number;
+  deadline?: number;
+  endedAt?: number;
+}
+
 export interface FocusSession {
   id?: number;
   activityId: number;
@@ -892,6 +903,7 @@ class MomentumDatabase extends Dexie {
   financeNetWorthSnapshots!: Table<FinanceNetWorthSnapshot>;
   financeImportBatches!: Table<FinanceImportBatch>;
   focusSessions!: Table<FocusSession>;
+  pomodoroSessions!: Table<PomodoroSession>;
   dayPresets!: Table<DayPreset>;
   weeklyProgressResults!: Table<WeeklyProgressResult>;
   milestoneSnapshots!: Table<MilestoneSnapshot>;
@@ -1340,6 +1352,7 @@ class MomentumDatabase extends Dexie {
         "++id, &key, updatedAt, deletedAt",
     });
     this.version(36).stores({ habits: "++id" });
+    this.version(37).stores({ pomodoroSessions: "++id, status, startedAt" });
   }
 }
 

@@ -1,0 +1,64 @@
+.pomodoro-dock-indicator {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 100%;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: min(116px, 35%);
+  min-height: 44px;
+  display: block;
+  color: #eee;
+}
+.pomodoro-dock-track {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 2px;
+  background: #595959;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.pomodoro-dock-track i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: #eee;
+  transform: scaleY(var(--pomo-remaining));
+  transform-origin: bottom;
+}
+.pomodoro-dock-indicator[data-paused="true"] .pomodoro-dock-track i { background: #b0b0b0; }
+.pomodoro-dock-indicator:is(:hover, :focus-visible) .pomodoro-dock-track { width: 3px; }
+.pomodoro-dock-indicator:focus-visible { outline: 1px solid #eee; outline-offset: 2px; border-radius: 6px; }
+.pomodoro-dock-preview {
+  display: grid;
+  gap: 2px;
+  position: absolute;
+  inset-inline-start: 10px;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  padding: 6px 9px;
+  border: 1px solid #575757;
+  border-radius: 8px;
+  background: #171717;
+  color: #ddd;
+  box-shadow: inset 0 1px #ffffff13, 0 4px 14px #0008;
+  font-size: 11px;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+.pomodoro-dock-preview strong { color: #f5f5f5; font-size: 16px; }
+.pomodoro-dock-indicator:is(:hover, :focus-visible) .pomodoro-dock-preview { visibility: visible; }
+@media (max-width: 760px) {
+  .pomodoro-dock-indicator {
+    inset: auto auto calc(100% - 1px) 50%;
+    transform: translateX(-50%);
+    width: 96px;
+    height: 44px;
+  }
+  .pomodoro-dock-track { inset: auto 0 0; width: auto; height: 2px; }
+  .pomodoro-dock-indicator:is(:hover, :focus-visible) .pomodoro-dock-track { width: auto; height: 3px; }
+  .pomodoro-dock-track i { transform: scaleX(var(--pomo-remaining)); transform-origin: left; }
+  .pomodoro-dock-preview { inset: auto auto 8px 50%; transform: translateX(-50%); }
+}

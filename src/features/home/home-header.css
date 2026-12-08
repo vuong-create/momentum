@@ -96,6 +96,25 @@
 .daily-quote-save:hover { color: #e5dafa; background: #b5a5e414; }
 .daily-quote-save:active { transform: scale(.95); }
 .daily-quote-save-active { color: #c4b2f0; }
+.home-pomodoro-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 10px;
+  justify-self: center;
+  align-self: center;
+  border: 1px solid #515151;
+  border-radius: 6px;
+  background: #191919;
+  color: #f2f2f2;
+  text-decoration: none;
+  font: 400 12px/1.15 var(--font-pixel);
+}
+.home-pomodoro-link:hover { border-color: #b7b7b7; background: #222; }
+.home-pomodoro-link svg { flex: none; }
 .daily-idiom { min-width: 0; padding-top: 10px; border-top: 1px solid #ffffff12; }
 .daily-idiom strong { color: #e3bec4; font-size: 18px; font-weight: 450; letter-spacing: .11em; overflow-wrap: anywhere; }
 .daily-idiom > span { display: block; margin-top: 2px; color: #b6959b; font-size: 11px; }
@@ -162,7 +181,7 @@
 @media (max-width: 1000px) {
   .home-masthead { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .living-home-atmosphere { padding: 14px 0 0; border-left: 0; border-top: 1px solid var(--header-line); }
-  .daily-words { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .daily-words { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 14px; }
   .daily-idiom { padding: 0 0 0 20px; border-top: 0; border-left: 1px solid var(--header-line); }
   .momentum-level-summary { display: grid; }
   .momentum-level-display { grid-template-columns: 38px minmax(65px, auto) minmax(80px, 1fr) auto 12px; }
