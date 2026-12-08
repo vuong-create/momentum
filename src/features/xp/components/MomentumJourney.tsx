@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { LockKeyhole, Sparkles, X } from "lucide-react";
 
 import { db, type MilestoneSnapshot } from "../../../database/db";
 import { MOMENTUM_MILESTONE_LEVELS } from "../progressionService";
@@ -18,21 +19,23 @@ export default function MomentumJourney() {
   return (
     <div className="momentum-journey">
       <section className="momentum-journey-summary">
-        <article><span>Weeks recorded</span><strong>{results.length}</strong></article>
-        <article><span>Perfect Weeks</span><strong>{perfectWeeks}</strong></article>
-        <article><span>Milestones</span><strong>{snapshots.length} / {MOMENTUM_MILESTONE_LEVELS.length}</strong></article>
+        <article><span className="xp-stat-label">Weeks recorded</span><strong>{results.length}</strong></article>
+        <article><span className="xp-stat-label">Perfect weeks</span><strong>{perfectWeeks}</strong></article>
+        <article><span className="xp-stat-label">Milestones</span><strong>{snapshots.length} / {MOMENTUM_MILESTONE_LEVELS.length}</strong></article>
       </section>
 
       <section className="momentum-milestones">
-        <header><div><span className="text-label">Milestone path</span><p>A permanent record of meaningful Momentum.</p></div></header>
+        <header><h3>Milestone path</h3><p>Unlocks as your Momentum level grows.</p></header>
         <div>
           {MOMENTUM_MILESTONE_LEVELS.map((level) => {
             const snapshot = snapshotByLevel.get(level);
             return (
-              <button type="button" key={level} disabled={!snapshot} className={snapshot ? "is-earned" : ""} onClick={() => snapshot && setSelected(snapshot)}>
-                <span>{snapshot ? "✦" : "◇"}</span>
+              <button type="button" key={level} id={`xp-milestone-${level}`} disabled={!snapshot} className="glass-button"
+                aria-pressed={snapshot ? selected?.level === level : undefined}
+                onClick={() => snapshot && setSelected(selected?.level === level ? null : snapshot)}>
+                {snapshot ? <Sparkles aria-hidden="true" /> : <LockKeyhole aria-hidden="true" />}
                 <strong>Level {level}</strong>
-                <small>{snapshot ? formatDate(snapshot.achievedAt) : "Ahead"}</small>
+                <small>{snapshot ? formatDate(snapshot.achievedAt) : "Locked"}</small>
               </button>
             );
           })}
@@ -41,7 +44,13 @@ export default function MomentumJourney() {
 
       {selected && (
         <section className="momentum-milestone-snapshot">
-          <header><div><span className="text-label">Journey snapshot</span><h3>Level {selected.level} · {selected.title}</h3></div><button type="button" onClick={() => setSelected(null)}>×</button></header>
+          <header>
+            <div><span className="text-label">Journey snapshot</span><h3>Level {selected.level} · {selected.title}</h3></div>
+            <button type="button" className="glass-button glass-button-compact xp-snapshot-close" aria-label="Close milestone snapshot"
+              onClick={() => { document.getElementById(`xp-milestone-${selected.level}`)?.focus(); setSelected(null); }}>
+              <X size={17} aria-hidden="true" />
+            </button>
+          </header>
           <p>Reached {formatDate(selected.achievedAt)} with {selected.lifetimeXP.toLocaleString()} lifetime XP.</p>
           <div>
             <article><span>Plans completed</span><strong>{selected.completedPlans}</strong></article>
@@ -56,14 +65,14 @@ export default function MomentumJourney() {
       )}
 
       <section className="momentum-week-history">
-        <header><div><span className="text-label">Weekly results</span><p>Sunday through Saturday, without penalties.</p></div></header>
+        <header><h3>Weekly results</h3><p>Sunday through Saturday, without penalties.</p></header>
         {results.length === 0 ? (
-          <div className="xp-history-empty"><strong>No completed weeks yet.</strong><span>Your first weekly result will appear after Saturday.</span></div>
+          <div className="momentum-week-rows xp-history-empty"><strong>No completed weeks yet.</strong><span>Your first weekly result will appear after Saturday.</span></div>
         ) : (
-          <div>
+          <div className="momentum-week-rows">
             {results.slice(0, 12).map((result) => (
               <article key={result.weekStart} className={result.perfectWeek ? "is-perfect" : ""}>
-                <span>{result.perfectWeek ? "✦" : `${result.percentage}%`}</span>
+                <span>{result.perfectWeek ? <Sparkles size={16} aria-label="Perfect week" /> : `${result.percentage}%`}</span>
                 <div><strong>{formatDate(`${result.weekStart}T00:00:00`)}</strong><small>{result.completedCount} of {result.eligibleCount} completed</small></div>
                 <b>{result.bonusXP > 0 ? `+${result.bonusXP} XP` : "No bonus"}</b>
               </article>

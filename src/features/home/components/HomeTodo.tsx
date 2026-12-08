@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import type { Pillar, PlannedActivity } from "../../../database/db";
 import { pillarThemes } from "../../../app/theme";
@@ -22,6 +22,7 @@ import {
 } from "../../activities/services/activityService";
 import { resolveActivityScheduledDate } from "../../activities/services/activityLifecycle";
 import { toDateKey } from "../../planner/services/plannerService";
+import { HourglassIcon } from "../../pomodoro/PixelHourglass";
 import PillarQuickSelect from "../../activities/components/PillarQuickSelect";
 import CookingIdentityPicker from "../../cooking/components/CookingIdentityPicker";
 import {
@@ -273,20 +274,25 @@ export default function HomeTodo({
   }
 
   return (
-    <section className="home-todo">
+    <section className="home-todo" aria-labelledby="home-todo-title">
       <div className="home-todo-heading">
         <div>
           <span className="home-todo-eyebrow">
             Today
           </span>
 
-          <h2 className="font-pixel">To Do</h2>
+          <h2 id="home-todo-title" className="font-pixel">To Do</h2>
         </div>
 
         <div className="home-todo-heading-actions">
-          <button type="button" className="glass-button glass-button-compact" onClick={() => setBrainstormOpen(true)}>
-            ✦ Brainstorm
-          </button>
+          <div className="home-todo-shortcuts">
+            <Link to="/pomodoro" className="glass-button glass-button-compact" aria-label="Pomodoro" title="Pomodoro">
+              <HourglassIcon />
+            </Link>
+            <button type="button" className="glass-button glass-button-compact" onClick={() => setBrainstormOpen(true)}>
+              ✦ Brainstorm
+            </button>
+          </div>
           <span className="home-todo-count">
             {incompleteToday.length} remaining
           </span>

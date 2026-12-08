@@ -51,7 +51,6 @@ import { completeTrainingSession, getTrainingSessionIdFromActivity, reopenTraini
 
 import HomeTodo from "./components/HomeTodo";
 import TodayHabits from "../progress/TodayHabits";
-import { HourglassIcon } from "../pomodoro/PixelHourglass";
 
 import "./home-dashboard.css";
 import "./components/home-todo.css";
@@ -465,9 +464,6 @@ export default function HomeDashboard() {
                 </button>
               </div>
             </article>
-            <Link to="/pomodoro" className="home-pomodoro-link">
-              <HourglassIcon /><span>Pomodoro</span>
-            </Link>
             <article className="daily-idiom">
               <div className="daily-idiom-heading">
                 <strong lang="zh-Hant">{idiom.text}</strong>

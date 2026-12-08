@@ -38,27 +38,19 @@
   gap: 12px;
 }
 
-.home-todo-heading-actions > button {
-  min-height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-pill);
-  color: var(--color-text-muted);
-  background: rgba(255, 255, 255, 0.025);
-  font-size: 8px;
-  letter-spacing: 0.025em;
-  transition:
-    color 180ms ease,
-    border-color 180ms ease,
-    background 180ms ease,
-    transform 180ms var(--ease-standard);
+.home-todo-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.home-todo-heading-actions > button:hover {
-  transform: translateY(-1px);
-  color: var(--color-text-primary);
-  border-color: var(--color-border-default);
-  background: rgba(255, 255, 255, 0.055);
+.home-todo-shortcuts > a {
+  min-width: var(--glass-height, 30px);
+}
+
+.home-todo-shortcuts svg {
+  width: 18px;
+  height: 18px;
 }
 
 /* Persistent input strip */
