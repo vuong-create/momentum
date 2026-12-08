@@ -58,7 +58,7 @@ export default function AthleticsPage() {
 
   return <div className="athletics-page workout-page">
     <header className="athletics-page-header">
-      <div><span className="text-label">Training log</span><h1 className="font-pixel">Athletics</h1></div>
+      <div><span className="text-label">Training log</span><h1 className="font-pixel app-page-title">Athletics</h1></div>
     </header>
     <nav className="athletics-tabs" aria-label="Athletics sections">
       <button type="button" className={view === "log" ? "is-selected" : ""} aria-pressed={view === "log"}
@@ -116,7 +116,7 @@ export default function AthleticsPage() {
             <div className="workout-section-header">
               <div>
                 <span className="text-label">{block ? block.name : "Training"}</span>
-                <h2 id="log-workout-heading">Log Workout</h2>
+                <h2 className="app-section-title" id="log-workout-heading">Log Workout</h2>
                 {block && <p>{dateLabel(block.startDate, { month: "short", day: "numeric" })} – {dateLabel(block.endDate)}</p>}
               </div>
               <label>Workout date<input type="date" value={activeDate} max={today} onChange={event => {
@@ -143,7 +143,7 @@ export default function AthleticsPage() {
             </>}
           </section>
           <section id="athletics-workout-calendar" className="workout-panel workout-stack" aria-labelledby="workout-calendar-heading">
-            <div className="workout-section-header"><div><span className="text-label">Completed sessions</span><h2 id="workout-calendar-heading">Workout Calendar</h2>
+            <div className="workout-section-header"><div><span className="text-label">Completed sessions</span><h2 className="app-section-title" id="workout-calendar-heading">Workout Calendar</h2>
               <p>{dateLabel(visibleWeek, { month: "short", day: "numeric" })} – {dateLabel(dates[6])}</p></div>
               <div className="workout-row-actions">
                 <button type="button" aria-label="Previous workout week" onClick={() => { setWeek(offsetDate(visibleWeek, -7)); setEntryId(""); }}>←</button>

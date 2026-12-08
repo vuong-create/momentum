@@ -42,7 +42,7 @@ export default function ActivityHistory() {
   const start = offset(sunday(today), -7 * (weeks - 1));
   useEffect(() => { if (track.current) track.current.scrollLeft = track.current.scrollWidth; }, [weeks]);
   return <div className="progress-page" style={{ "--pixel-ink": colors[pillar === "all" ? "core" : pillar as Pillar] } as CSSProperties}>
-    <Link to="/progress">← Progress</Link><header><small>MOMENTUM / HISTORY</small><h1>Activity history</h1></header>
+    <Link to="/progress">← Progress</Link><header><small>MOMENTUM / HISTORY</small><h1 className="font-pixel app-page-title">Activity history</h1></header>
     <section className="progress-calendar" aria-label="Activity calendar">
       <div className="habit-tools">
         <label>Pillar<select value={pillar} onChange={e => setPillar(e.target.value)}><option value="all">All pillars</option>

@@ -15,9 +15,8 @@
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
 .atlas-heading { margin-bottom: 4px; }
-.atlas-heading h1 { font-size: clamp(34px, 7vw, 70px); line-height: 1; margin: 8px 0 0; }
 .atlas-kicker, .habit-analytic > small, .habit-metrics small {
-  font: 500 11px var(--font-mono, monospace); letter-spacing: .1em; text-transform: uppercase; color: var(--habit-muted);
+  font: 500 11px/1.3 var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--habit-muted);
 }
 .habit-atlas button, .today-habits button, .habit-atlas input, .habit-atlas select, .habit-atlas textarea {
   min-height: 34px; padding: 6px 10px; border: 1px solid var(--habit-line); border-radius: 5px;
@@ -46,7 +45,8 @@
 .habit-atlas label small { color: var(--habit-muted); font-size: 11px; }
 .habit-atlas input[type="search"] { max-width: 100%; }
 .atlas-editor { padding: 16px; display: grid; gap: 14px; }
-.atlas-editor h2, .habit-analytic h2 { margin: 0; font-size: 21px; }
+.atlas-editor h2, .habit-analytic h2 { margin: 0; }
+.atlas-editor h2 { font-size: 21px; }
 .atlas-editor-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
 .atlas-editor fieldset { margin: 0; padding: 8px 0 0; border: 0; min-width: 0; }
 .atlas-editor fieldset small { display: block; margin-top: 6px; color: var(--habit-muted); }
@@ -92,7 +92,7 @@
 .habit-atlas .atlas-calendar-week button[data-today="true"]::before { border-color: var(--habit-ink); }
 .habit-atlas .atlas-calendar-week button:is(:hover, [aria-pressed="true"]) { outline: 1px solid var(--habit-ink); outline-offset: 1px; }
 .habit-badges { display: flex; flex-wrap: wrap; gap: 4px; }
-.habit-badges span { padding: 3px 6px; border: 1px solid color-mix(in srgb, var(--habit-accent) 45%, #272727); color: var(--habit-accent); font: 10px monospace; }
+.habit-badges span { padding: 3px 6px; border: 1px solid color-mix(in srgb, var(--habit-accent) 45%, #272727); color: var(--habit-accent); font: 500 11px/1.3 var(--font-ui); }
 .habit-badges small { color: var(--habit-muted); font-size: 11px; }
 .atlas-delete { border-top: 1px solid var(--habit-line); padding-top: 8px; }
 .atlas-delete p { margin: 0 0 7px; font-size: 13px; color: #f1b3a7; }
@@ -157,7 +157,7 @@
 .today-habit-state { color: var(--habit-muted); font-size: 11px; overflow-wrap: anywhere; }
 .today-habit-choices { padding: 4px 0 2px; }
 .today-habit-choices .habit-check-options { justify-content: center; }
-.today-habit-meter { display: flex; align-items: center; gap: 8px; font: 11px monospace; margin: 5px 0 8px; color: var(--habit-muted); }
+.today-habit-meter { display: flex; align-items: center; gap: 8px; font: 500 11px/1.3 var(--font-ui); font-variant-numeric: tabular-nums; margin: 5px 0 8px; color: var(--habit-muted); }
 .today-habit-meter div { display: flex; flex: 0 1 85px; gap: 2px; }
 .today-habit-meter i { height: 5px; flex: 1; min-width: 0; background: var(--habit-line); }
 .today-habit-meter i[data-filled="true"] { background: var(--habit-accent); }

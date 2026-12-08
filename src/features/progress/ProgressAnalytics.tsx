@@ -21,7 +21,7 @@ export default function ProgressAnalytics({ views, today, weeks, onInspect }: {
     </div>
     <div className="habit-analytics-grid">
       <section className="habit-surface habit-analytic">
-        <small>01 / CONSISTENCY</small><h2>Week by week</h2>
+        <small>01 / CONSISTENCY</small><h2 className="app-section-title">Week by week</h2>
         <p>{comparison === null ? "Each bar shows scheduled check-ins completed. Unfinished habits today aren’t counted as missed."
           : comparison === 0 ? "Consistency is unchanged from the previous period."
           : `Consistency is ${Math.abs(comparison)} percentage points ${comparison > 0 ? "higher" : "lower"} than the previous period.`}</p>
@@ -38,7 +38,7 @@ export default function ProgressAnalytics({ views, today, weeks, onInspect }: {
         </div>
       </section>
       <section className="habit-surface habit-analytic">
-        <small>02 / RHYTHM</small><h2>Weekday patterns</h2>
+        <small>02 / RHYTHM</small><h2 className="app-section-title">Weekday patterns</h2>
         <p>{best && eligible.length > 1 && best.rate !== eligible.at(-1)?.rate ? `${weekdayNames[best.day]} leads: ${best.onSchedule} of ${best.due} scheduled check-ins completed.` : "Compare completed check-ins against scheduled ones for each weekday."}</p>
         <div className="habit-weekday-chart">{weekdays.map(({ due, rate, onSchedule }, i) =>
           <div key={i} style={{ background: `color-mix(in srgb, var(--habit-accent) ${Math.round((rate ?? 0) * .5)}%, #171717)` }}>
@@ -46,7 +46,7 @@ export default function ProgressAnalytics({ views, today, weeks, onInspect }: {
           </div>)}</div>
       </section>
       <section className="habit-surface habit-analytic">
-        <small>03 / AMOUNT</small><h2>Check-in options</h2>
+        <small>03 / AMOUNT</small><h2 className="app-section-title">Check-in options</h2>
         <p>Which options you log most often. Plain checkmarks aren’t included.</p>
         {options.length ? <div className="habit-option-chart">{options.map(({ habit, options: counts }) => <div key={habit.id}>
           <strong>{habit.title}</strong>{counts.map(([option, count]) => <div className="habit-option-bar" key={option}>
@@ -54,7 +54,7 @@ export default function ProgressAnalytics({ views, today, weeks, onInspect }: {
           </div>)}</div>)}</div> : <p className="habit-empty">Log a habit with options to see its breakdown here.</p>}
       </section>
       <section className="habit-surface habit-analytic">
-        <small>04 / PAIRINGS</small><h2>Habits logged together</h2>
+        <small>04 / PAIRINGS</small><h2 className="app-section-title">Habits logged together</h2>
         <p>Same-day check-ins show overlap, not cause and effect.</p>
         {pairs.length ? <ul className="habit-pairs">{pairs.map(({ first, second, together, sample }, index) => <li key={index}>
           <strong>{first} + {second}</strong><span>Logged together on {together} of {sample} {first} days</span>

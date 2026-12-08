@@ -58,7 +58,7 @@ export default function WeekHeader({
     <header className="planner-week-header">
       <div className="planner-week-title">
         <span className="text-label">Plan with intention</span>
-        <h1 className="font-pixel">Weekly Plan</h1>
+        <h1 className="font-pixel app-page-title">Weekly Plan</h1>
         <p>{getWeekLabel(weekStartKey)}</p>
       </div>
 
