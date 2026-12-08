@@ -284,7 +284,7 @@ export default function HomeTodo({
         </div>
 
         <div className="home-todo-heading-actions">
-          <button type="button" onClick={() => setBrainstormOpen(true)}>
+          <button type="button" className="glass-button glass-button-compact" onClick={() => setBrainstormOpen(true)}>
             ✦ Brainstorm
           </button>
           <span className="home-todo-count">

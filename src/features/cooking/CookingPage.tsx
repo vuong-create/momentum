@@ -3,6 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 
 import { db, type CookingMealLog, type CookingRecipe, type GroceryCategory, type GroceryItem, type PlannedActivity } from "../../database/db";
 import useExperience from "../../experience/useExperience";
+import GlassTabs from "../../components/GlassTabs";
 import ActivityUndoToast from "../activities/components/ActivityUndoToast";
 import ActivityDetailsPanel from "../activities/components/ActivityDetailsPanel";
 import useActivityUndo from "../activities/hooks/useActivityUndo";
@@ -184,7 +185,7 @@ export default function CookingPage() {
         <div className="cooking-header-stats"><span><strong>{weekPlans.length}</strong><small>meals this week</small></span><span><strong>{groceries.filter((item) => !item.checked).length}</strong><small>groceries left</small></span><span className="cooking-level"><strong>Lv {cookingXP.progression.level}</strong><small>{cookingXP.xp} Cooking XP</small><i><span style={{ width: `${cookingXP.progression.percentage}%` }} /></i></span></div>
       </header>
 
-      <nav className="cooking-tabs" aria-label="Cooking sections">{tabs.map((tab) => <button key={tab.id} type="button" className={view === tab.id ? "is-selected" : ""} onClick={() => { setRequestedRecipeId(null); selectView(tab.id); }}><span>{tab.mark}</span>{tab.label}{tab.id === "groceries" && groceries.filter((item) => !item.checked).length > 0 && <i>{groceries.filter((item) => !item.checked).length}</i>}</button>)}</nav>
+    <GlassTabs className="cooking-tabs" label="Cooking sections" tabs={tabs.map(tab => ({ ...tab, count: tab.id === "groceries" ? groceries.filter(item => !item.checked).length : undefined }))} value={view} onChange={next => { setRequestedRecipeId(null); selectView(next); }} />
 
       <main className="cooking-content">
         {view === "week" && <CookingWeek now={experience.now} recipes={recipes} plans={weekPlans} recentMeals={recentMeals} unclassifiedCount={unclassifiedCookingCount} onPlanRecipe={(id, date) => { const recipe = recipes.find((item) => item.id === id)!; return handlePlanRecipe(recipe, date); }} onPlanQuick={async (type: QuickMealType, label, date) => { const id = await scheduleQuickMeal(type, label, date); experience.playFeedback("meal-planned"); undo.show({ message: `${label} added to Planner`, undo: () => softDeletePlannedActivity(id) }); }} onComplete={handleCompletePlan} onRemove={handleRemovePlan} onOpen={(activity) => setSelectedActivityId(activity.id ?? null)} onOpenRecipes={() => selectView("recipes")} />}

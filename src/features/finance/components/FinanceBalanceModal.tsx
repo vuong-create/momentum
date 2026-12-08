@@ -40,7 +40,7 @@ export default function FinanceBalanceModal({ account, currentBalance, todayKey,
         <label><span>Note</span><input value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Optional reason" /></label>
         {error && <p className="finance-form-error">{error}</p>}
       </div>
-      <footer><button type="button" onClick={onClose}>Cancel</button><button type="submit" disabled={saving || !Number.isFinite(parsed) || Math.abs(delta) < 0.01}>{saving ? "Saving…" : "Adjust balance"}</button></footer>
+      <footer><button type="button" className="glass-button" onClick={onClose}>Cancel</button><button type="submit" className="glass-button glass-button-primary" disabled={saving || !Number.isFinite(parsed) || Math.abs(delta) < 0.01}>{saving ? "Saving…" : "Adjust balance"}</button></footer>
     </form>
   </div>;
 }

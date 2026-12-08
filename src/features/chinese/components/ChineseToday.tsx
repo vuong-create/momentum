@@ -110,7 +110,7 @@ export default function ChineseToday({
           <header><span className="text-label">Collect</span><h2>Keep a useful phrase</h2><p>Traditional Chinese and meaning are all you need.</p></header>
           <label><span>Traditional Chinese</span><input value={traditional} onChange={(event) => setTraditional(event.target.value)} placeholder="隨便" /></label>
           <label><span>Meaning</span><input value={meaning} onChange={(event) => setMeaning(event.target.value)} placeholder="whatever / as you like" /></label>
-          <button type="submit" disabled={!traditional.trim() || !meaning.trim() || savingEntry}>{savingEntry ? "Saving…" : "Save to Database"}</button>
+          <button type="submit" className="glass-button glass-button-primary" disabled={!traditional.trim() || !meaning.trim() || savingEntry}>{savingEntry ? "Saving…" : "Save to Database"}</button>
         </form>
       </section>
 

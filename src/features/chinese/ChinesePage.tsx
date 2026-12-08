@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import GlassTabs from "../../components/GlassTabs";
 
 import {
   db,
@@ -227,11 +228,7 @@ export default function ChinesePage() {
         </div>
       </header>
 
-      <nav className="chinese-tabs" aria-label="Chinese sections">
-        {tabs.map((tab) => (
-          <button key={tab.id} type="button" className={view === tab.id ? "is-selected" : ""} onClick={() => selectView(tab.id)}><span>{tab.mark}</span>{tab.label}</button>
-        ))}
-      </nav>
+      <GlassTabs className="chinese-tabs" label="Chinese sections" tabs={tabs} value={view} onChange={selectView} />
 
       <main className="chinese-content">
         {view === "today" && <ChineseToday entries={entries} mediaResources={mediaResources} todayActivities={todayActivities} plannedTypes={plannedTypes} currentStreak={streaks.current} loggingType={loggingType} justLoggedType={justLoggedType} onLog={handleLog} onQuickAdd={handleCreateEntry} onAddMedia={handleAddMedia} onRemoveMedia={handleRemoveMedia} onOpenEntry={openEntry} />}

@@ -162,8 +162,8 @@ export default function ChineseEntryModal({
             }}>{confirmingDelete ? "Confirm remove" : "Remove"}</button>
           ) : <span />}
           <i />
-          <button type="button" onClick={onClose}>Cancel</button>
-          <button type="submit" disabled={!traditional.trim() || !meaning.trim() || saving}>{saving ? "Saving…" : entry ? "Save changes" : "Add entry"}</button>
+          <button type="button" className="glass-button" onClick={onClose}>Cancel</button>
+          <button type="submit" className="glass-button glass-button-primary" disabled={!traditional.trim() || !meaning.trim() || saving}>{saving ? "Saving…" : entry ? "Save changes" : "Add entry"}</button>
         </footer>
       </form>
     </div>,

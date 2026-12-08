@@ -35,7 +35,7 @@ export default function JournalQuotes({ quotes, onAdd, onFavorite, onDelete }: J
         <h2 className="font-pixel">Add a Quote</h2>
         <textarea value={text} onChange={(event) => setText(event.target.value)} rows={5} placeholder="A line worth returning to…" aria-label="Quote text" />
         <div><input value={author} onChange={(event) => setAuthor(event.target.value)} placeholder="Author" aria-label="Quote author" /><input value={source} onChange={(event) => setSource(event.target.value)} placeholder="Source, optional" aria-label="Quote source" /></div>
-        <button type="submit" disabled={!text.trim() || adding}>{adding ? "Saving…" : "Save quote"}</button>
+        <button type="submit" className="glass-button glass-button-primary" disabled={!text.trim() || adding}>{adding ? "Saving…" : "Save quote"}</button>
       </form>
 
       <section className="journal-quotes-collection">

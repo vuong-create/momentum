@@ -4,7 +4,7 @@ test("combined Finance reports show monthly spending, pace, and spending room", 
   await page.clock.install({ time: new Date("2026-12-03T12:00:00-05:00") });
   await page.goto("/finance");
   const sections = page.getByRole("navigation", { name: "Finance sections" });
-  await expect(sections.getByRole("button", { name: /Transactions/ })).toHaveClass("is-selected");
+  await expect(sections.getByRole("button", { name: "Transactions", pressed: true })).toBeVisible();
   await expect(sections.getByRole("button", { name: /Overview/ })).toHaveCount(0);
 
   await page.evaluate(async () => {

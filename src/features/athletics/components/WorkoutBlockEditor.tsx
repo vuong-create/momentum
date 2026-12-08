@@ -60,18 +60,18 @@ export function WorkoutBlockEditor({ block, routines, today, onSave, onRename, o
   return <>
     {block && <section className="workout-panel workout-block-manager workout-stack" aria-label="Manage selected block">
       {!manageMode && <div className="workout-row-actions">
-        <button type="button" disabled={busy} onClick={() => { setRenameValue(block.name); setManageMode("rename"); setError(""); }}>Rename block</button>
-        <button type="button" disabled={busy} onClick={() => { setManageMode("delete"); setError(""); }}>Delete block</button>
+        <button type="button" className="glass-button" disabled={busy} onClick={() => { setRenameValue(block.name); setManageMode("rename"); setError(""); }}>Rename block</button>
+        <button type="button" className="glass-button" disabled={busy} onClick={() => { setManageMode("delete"); setError(""); }}>Delete block</button>
       </div>}
       {manageMode === "rename" && <form className="workout-block-controls" onSubmit={event => { event.preventDefault(); void manageBlock(); }}>
         <label className="workout-block-switcher">New block name<input required value={renameValue} onChange={event => setRenameValue(event.target.value)} /></label>
-        <button type="submit" disabled={busy}>Save name</button>
+        <button type="submit" className="glass-button glass-button-primary" disabled={busy}>Save name</button>
         <button type="button" disabled={busy} onClick={() => { setManageMode(undefined); setError(""); }}>Cancel</button>
       </form>}
       {manageMode === "delete" && <>
         <p>Delete “{block.name}” from your blocks? Logged workouts and any existing Planner entries will stay.</p>
         <div className="workout-row-actions">
-          <button type="button" className="workout-error" disabled={busy} onClick={() => void manageBlock()}>Confirm delete block</button>
+          <button type="button" className="glass-button glass-button-danger" disabled={busy} onClick={() => void manageBlock()}>Confirm delete block</button>
           <button type="button" disabled={busy} onClick={() => { setManageMode(undefined); setError(""); }}>Cancel</button>
         </div>
       </>}
@@ -120,13 +120,13 @@ export function WorkoutBlockEditor({ block, routines, today, onSave, onRename, o
             onClick={() => updateRoutine(index, item => ({ ...item, exercises: item.exercises.filter(move => move.id !== exercise.id) }))}>Remove</button>
         </div>
       </div>)}
-      <button type="button" className="workout-add" onClick={() => updateRoutine(index, item => ({ ...item, exercises: [...item.exercises, newExercise()] }))}>+ Add exercise</button>
+      <button type="button" className="workout-add glass-button" onClick={() => updateRoutine(index, item => ({ ...item, exercises: [...item.exercises, newExercise()] }))}>+ Add exercise</button>
     </section>)}
     {!manageMode && error && <p role="alert" className="workout-error">{error}</p>}
     <div className="workout-footer">
       <button type="button" onClick={() => setDraft(current => ({ ...current, routines: [...current.routines,
         { id: crypto.randomUUID(), name: "", kind: "gym", focus: "", exercises: [] }] }))}>+ Add workout</button>
-      <button className="workout-primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save block"}</button>
+      <button className="workout-primary glass-button glass-button-primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save block"}</button>
     </div>
   </form></>;
 }

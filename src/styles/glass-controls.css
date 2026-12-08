@@ -1,0 +1,116 @@
+/* Finance-inspired button treatments. Purpose-built controls (heatmaps, sliders,
+   habit toggles, calendar cells, and dock buttons) keep their own styles. */
+.glass-tabs, .glass-button {
+  --glass-radius: 10px;
+  --glass-border: rgb(255 255 255 / .10);
+  --glass-ink: #e7e6e9;
+  --glass-muted: #aaa9b0;
+  --glass-accent-color: var(--color-momentum-violet);
+  --glass-active-fill: color-mix(in srgb, var(--glass-accent-color) 10%, transparent);
+  --glass-active-border: color-mix(in srgb, var(--glass-accent-color) 28%, transparent);
+  --glass-active-ink: color-mix(in srgb, var(--glass-accent-color) 27%, #fff);
+}
+
+.finance-page :is(.glass-tabs, .glass-button),
+.pomodoro-page :is(.glass-tabs, .glass-button) { --glass-accent-color: #94b7a0; }
+.athletics-page :is(.glass-tabs, .glass-button) { --glass-accent-color: #9abaf0; }
+.cooking-page :is(.glass-tabs, .glass-button) { --glass-accent-color: var(--pillar-cooking); }
+.journal-page :is(.glass-tabs, .glass-button) { --glass-accent-color: var(--pillar-journal); }
+.chinese-page :is(.glass-tabs, .glass-button) { --glass-accent-color: #df8c93; }
+
+.glass-tabs.glass-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid var(--glass-border);
+  border-radius: 15px;
+  background: rgb(255 255 255 / .022);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  color-scheme: dark;
+}
+
+.glass-tabs.glass-tabs > button.glass-tab,
+:is(button, a).glass-button.glass-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--glass-height, 38px);
+  padding: 5px 12px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  background: rgb(255 255 255 / .038);
+  color: var(--glass-ink);
+  font: 500 var(--glass-font-size, 13px)/1.2 var(--font-ui);
+  letter-spacing: 0;
+  text-decoration: none;
+  text-transform: none;
+  cursor: pointer;
+  transform: none;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.glass-tabs.glass-tabs > button.glass-tab {
+  flex: 0 0 auto;
+  height: auto;
+  min-width: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--glass-muted);
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.glass-tabs.glass-tabs > button.glass-tab:hover,
+:is(button, a).glass-button.glass-button:hover {
+  border-color: rgb(255 255 255 / .14);
+  background: rgb(255 255 255 / .075);
+  color: #f7f6f8;
+  transform: none;
+}
+
+.glass-tabs.glass-tabs > button.glass-tab[aria-pressed="true"],
+:is(button, a).glass-button.glass-button:is([aria-pressed="true"], .glass-button-primary) {
+  border-color: var(--glass-active-border);
+  background: var(--glass-active-fill);
+  color: var(--glass-active-ink);
+  box-shadow: inset 0 1px rgb(255 255 255 / .045);
+}
+
+:is(button, a).glass-button.glass-button-danger { color: #ffc3be; }
+:is(button, a).glass-button.glass-button-compact { --glass-height: 30px; --glass-font-size: 12px; padding: 4px 8px; }
+:is(button, a).glass-button.glass-button-quiet:not(:hover, :focus-visible) { background: transparent; border-color: transparent; color: var(--glass-muted); }
+.glass-tabs.glass-tabs > button.glass-tab:disabled, button.glass-button.glass-button:disabled { opacity: .5; cursor: default; }
+.glass-tabs.glass-tabs > button.glass-tab:focus-visible { outline: 2px solid #e0d8f0; outline-offset: -3px; }
+:is(button, a).glass-button.glass-button:focus-visible { outline: 2px solid #e0d8f0; outline-offset: 2px; }
+
+.glass-tabs.glass-tabs > .glass-tab > .glass-tab-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 21px;
+  width: 21px;
+  height: 21px;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  background: transparent;
+  font: 500 10px/1 var(--font-ui);
+  opacity: .78;
+}
+.glass-tab-icon svg { width: 12px; height: 12px; }
+.glass-tab-count { font: 500 10px/1.1 var(--font-ui); color: inherit; opacity: .85; }
+
+@media (max-width: 600px), (pointer: coarse) {
+  .glass-tabs, .glass-button { --glass-height: 44px; }
+  :is(button, a).glass-button.glass-button-compact { --glass-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-tabs.glass-tabs > .glass-tab, :is(button,a).glass-button.glass-button { transition: none; }
+}
+.experience-motion-disabled :is(.glass-tabs > .glass-tab, button.glass-button, a.glass-button) { transition: none; }

@@ -37,7 +37,7 @@ export default function FinanceAccountModal({ account, onClose, onSave, onDelete
         <label className="finance-field-wide"><span>Opening balance</span><div className="finance-money-input"><i>$</i><input inputMode="decimal" value={type === "credit" ? "" : openingBalance} disabled={type === "credit"} onChange={(event) => setOpeningBalance(event.target.value)} /></div><small>{type === "credit" ? "Paid-in-full cards are spending sources; balances and payments stay outside Momentum." : "The balance before your first Momentum transaction."}</small></label>
         {error && <p className="finance-form-error">{error}</p>}
       </div>
-      <footer>{account && onDelete ? <button className="is-danger" type="button" onClick={async () => { try { await onDelete(); onClose(); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not remove account."); } }}>Remove</button> : <span />}<button type="button" onClick={onClose}>Cancel</button><button type="submit" disabled={saving}>{saving ? "Saving…" : "Save account"}</button></footer>
+      <footer>{account && onDelete ? <button className="is-danger" type="button" onClick={async () => { try { await onDelete(); onClose(); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not remove account."); } }}>Remove</button> : <span />}<button type="button" className="glass-button" onClick={onClose}>Cancel</button><button type="submit" className="glass-button glass-button-primary" disabled={saving}>{saving ? "Saving…" : "Save account"}</button></footer>
     </form>
   </div>;
 }

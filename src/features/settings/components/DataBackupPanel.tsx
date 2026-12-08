@@ -219,7 +219,7 @@ export default function DataBackupPanel() {
         </div>
         <button
           type="button"
-          className="settings-data-button"
+          className="settings-data-button glass-button"
           disabled={state.kind === "working"}
           onClick={checkDataHealth}
         >
@@ -269,7 +269,7 @@ export default function DataBackupPanel() {
         </div>
         <button
           type="button"
-          className="settings-data-button is-primary"
+          className="settings-data-button glass-button glass-button-primary"
           disabled={state.kind === "working"}
           onClick={exportBackup}
         >
@@ -285,7 +285,7 @@ export default function DataBackupPanel() {
         </div>
         <button
           type="button"
-          className="settings-data-button"
+          className="settings-data-button glass-button"
           disabled={state.kind === "working" || restoreComplete}
           onClick={() => fileInputRef.current?.click()}
         >
@@ -334,7 +334,7 @@ export default function DataBackupPanel() {
           </label>
 
           <div className="settings-restore-buttons">
-            <button type="button" onClick={cancelRestore}>Cancel</button>
+            <button type="button" className="glass-button" onClick={cancelRestore}>Cancel</button>
             <button
               type="button"
               className="is-destructive"
@@ -356,7 +356,7 @@ export default function DataBackupPanel() {
       {restoreComplete && (
         <button
           type="button"
-          className="settings-reload-button"
+          className="settings-reload-button glass-button"
           onClick={() => window.location.reload()}
         >
           Reload Momentum

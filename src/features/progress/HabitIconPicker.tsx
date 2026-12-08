@@ -36,7 +36,7 @@ export default function HabitIconPicker({ value, title, category, onChoose, onCl
   return <dialog className="habit-icon-dialog" ref={dialog} aria-labelledby={titleId} onCancel={event => { event.preventDefault(); onClose(); }}>
     <div className="habit-icon-dialog-layout">
       <header><div><small>PROGRESS / HABITS</small><h2 id={titleId}>Choose a habit icon</h2></div>
-        <button type="button" onClick={onClose}>Cancel</button>
+        <button type="button" className="glass-button" onClick={onClose}>Cancel</button>
       </header>
       <div className="habit-icon-filters">
         <label>Search icons<input ref={search} type="search" placeholder="Try gym, reading, water…" value={query}

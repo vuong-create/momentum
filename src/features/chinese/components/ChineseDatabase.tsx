@@ -66,7 +66,7 @@ export default function ChineseDatabase({ entries, onAdd, onOpen, onToggleFavori
     <section className="chinese-database">
       <header className="chinese-section-header">
         <div><span className="text-label">Personal language</span><h2>Words & phrases</h2><p>Traditional Chinese that is useful, personal, and worth finding again.</p></div>
-        <button type="button" onClick={onAdd}>＋ Add entry</button>
+        <button type="button" className="glass-button glass-button-primary" onClick={onAdd}>＋ Add entry</button>
       </header>
 
       <ChinesePronunciationStudio entries={entries} selectedEntryId={pronunciationEntry?.id ?? null} onSelectEntry={setPronunciationEntryId} />

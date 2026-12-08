@@ -72,7 +72,7 @@ export default function CookingRecipes({ recipes, todayKey, onCreate, onUpdate, 
     <div className="cooking-recipes-view">
       <header className="cooking-section-header">
         <div><span className="text-label">Meals worth repeating</span><h2 className="font-pixel">Cookbook</h2><p>A small collection that grows naturally.</p></div>
-        <div><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search meals or ingredients…" aria-label="Search recipes" /><button type="button" className={favoritesOnly ? "is-selected" : ""} onClick={() => setFavoritesOnly((current) => !current)}>★ Favorites</button><button type="button" className={groupBySection ? "is-selected" : ""} onClick={() => setGroupBySection((current) => !current)} disabled={!menuSections.length}>Group sections</button><button type="button" className="cooking-primary-button" onClick={() => setSelected(null)}>＋ New recipe</button></div>
+        <div><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search meals or ingredients…" aria-label="Search recipes" /><button type="button" className={favoritesOnly ? "is-selected" : ""} onClick={() => setFavoritesOnly((current) => !current)}>★ Favorites</button><button type="button" className={groupBySection ? "is-selected" : ""} onClick={() => setGroupBySection((current) => !current)} disabled={!menuSections.length}>Group sections</button><button type="button" className="cooking-primary-button glass-button glass-button-primary" onClick={() => setSelected(null)}>＋ New recipe</button></div>
       </header>
 
       <div className="cooking-cookbook-paper">

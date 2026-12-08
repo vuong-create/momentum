@@ -199,7 +199,7 @@ export default function FocusPage() {
       <main className="focus-page focus-empty">
         <span className="text-label">Focus</span>
         <h1 className="font-pixel">Activity unavailable</h1>
-        <button type="button" onClick={() => navigate(-1)}>Return</button>
+        <button className="glass-button" type="button" onClick={() => navigate(-1)}>Return</button>
       </main>
     );
   }
@@ -207,7 +207,7 @@ export default function FocusPage() {
   return (
     <main className={`focus-page ${theme.className}`}>
       <header className="focus-header">
-        <button type="button" onClick={() => navigate(-1)}>← Return</button>
+        <button className="glass-button" type="button" onClick={() => navigate(-1)}>← Return</button>
         <span className="text-label">Focus mode</span>
         <span>{session ? `${session.completedCycles} cycles` : "Ready"}</span>
       </header>
@@ -236,7 +236,7 @@ export default function FocusPage() {
                 </button>
               ))}
             </div>
-            <button type="button" className="focus-begin" disabled={working} onClick={begin}>
+            <button type="button" className="focus-begin glass-button glass-button-primary" disabled={working} onClick={begin}>
               Begin focus
             </button>
           </div>
@@ -254,13 +254,13 @@ export default function FocusPage() {
             </div>
 
             <div className="focus-timer-actions">
-              <button type="button" className="focus-toggle" disabled={working} onClick={toggleTimer}>
+              <button type="button" className="focus-toggle glass-button glass-button-primary" disabled={working} onClick={toggleTimer}>
                 {session.status === "active" ? "Pause" : "Continue"}
               </button>
-              <button type="button" disabled={working} onClick={() => session.id && advanceFocusPhase(session.id)}>
+              <button className="glass-button" type="button" disabled={working} onClick={() => session.id && advanceFocusPhase(session.id)}>
                 Skip phase
               </button>
-              <button type="button" disabled={working} onClick={finishSession}>End session</button>
+              <button className="glass-button" type="button" disabled={working} onClick={finishSession}>End session</button>
             </div>
             <p className="focus-shortcut">Space to pause or continue</p>
           </div>
@@ -294,7 +294,7 @@ export default function FocusPage() {
             <ul>{history.map((item) => <li key={item.id}><span>{new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(item.startedAt))}</span><strong>{item.focusedSeconds < 60 ? "<1 min" : `${Math.round(item.focusedSeconds / 60)} min`}</strong></li>)}</ul>
           )}
           {!session && (
-            <button type="button" disabled={activity.completed || working} onClick={completeActivity}>
+            <button className="glass-button glass-button-primary" type="button" disabled={activity.completed || working} onClick={completeActivity}>
               {activity.completed ? "Activity complete" : "Complete activity"}
             </button>
           )}

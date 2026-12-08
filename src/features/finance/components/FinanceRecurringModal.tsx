@@ -136,6 +136,6 @@ export default function FinanceRecurringModal({ accounts, categories, items, tod
       <label><span>Next date</span><input type="date" value={input.nextDate} onChange={(event) => patch("nextDate", event.target.value)} /></label>
       <label><span>Optional end date</span><input type="date" min={input.nextDate} value={input.endDate ?? ""} onChange={(event) => patch("endDate", event.target.value || undefined)} /></label>
       <label className="finance-field-wide"><span>Notes</span><input value={input.notes ?? ""} onChange={(event) => patch("notes", event.target.value)} placeholder="Optional context" /></label>
-    </div><footer>{editingId ? <button type="button" className="is-danger" onClick={() => act(async () => { await onDelete(editingId); setEditorOpen(false); })}>Remove</button> : <span />}<button type="button" onClick={() => setEditorOpen(false)}>Cancel</button><button type="submit" disabled={busy}>{busy ? "Saving…" : "Save schedule"}</button></footer></form>}
+    </div><footer>{editingId ? <button type="button" className="is-danger" onClick={() => act(async () => { await onDelete(editingId); setEditorOpen(false); })}>Remove</button> : <span />}<button type="button" onClick={() => setEditorOpen(false)}>Cancel</button><button type="submit" className="glass-button glass-button-primary" disabled={busy}>{busy ? "Saving…" : "Save schedule"}</button></footer></form>}
   </div></section></div>;
 }
