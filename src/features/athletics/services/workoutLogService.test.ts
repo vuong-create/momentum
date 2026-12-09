@@ -1,10 +1,12 @@
 import "fake-indexeddb/auto";
 import { beforeEach, expect, it } from "vitest";
 import { db, type AthleticsBlockTemplateActivity } from "../../../database/db";
-import { completePlannedActivity, correctCompletionDate } from "../../activities/services/activityService";
+import { completePlannedActivity, correctCompletionDate, createPlannedActivity } from "../../activities/services/activityService";
+import { getActivitiesForMonth, getActivitiesForWeek } from "../../planner/services/plannerService";
 import { createMomentumBackup, restoreMomentumBackup } from "../../settings/services/backupService";
+import { restoreAthleticsWorkout, softDeleteAthleticsWorkout } from "./athleticsService";
 import { ensureAthleticsBlockTemplates, scheduleAthleticsTrainingBlock } from "./trainingBlockService";
-import { blankSet, blockForDate, exerciseHistory, getBlockRoutines, removeLogBlock, renameLogBlock, restoreLogBlock,
+import { blankSet, blockForDate, exerciseHistory, getBlockRoutines, moveWorkoutCalendarEntry, removeLogBlock, renameLogBlock, restoreLogBlock,
   saveLogBlock, saveWorkoutLog, workoutCalendarEntries, type LogBlockInput } from "./workoutLogService";
 
 beforeEach(async () => { await db.transaction("rw", db.tables, async () => { for (const table of db.tables) await table.clear(); }); });
@@ -16,9 +18,9 @@ const routine: AthleticsBlockTemplateActivity = { id: "upper", kind: "gym", name
 ] };
 const input: LogBlockInput = { name: "November", startDate: "2020-11-02", endDate: "2020-11-30", routines: [routine] };
 
-it("saves local workout snapshots and backs them up without creating Planner tasks or XP", async () => {
+it("saves the workout and one Athletics XP award together without creating Planner tasks", async () => {
   const blockId = await saveLogBlock(input);
-  const id = await saveWorkoutLog({ blockId, routineId: routine.id, date: "2020-11-04", notes: "Unplanned gym day", exercises: {
+  const { id, xpAwarded } = await saveWorkoutLog({ blockId, routineId: routine.id, date: "2020-11-04", notes: "Unplanned gym day", exercises: {
     press: { sets: [{ ...blankSet(), weight: "75", reps: "6" }, { ...blankSet(), weight: "65", reps: "8" }, blankSet()], notes: "Go up next time" },
     hold: { sets: [{ ...blankSet(), seconds: "45", side: "right" }, { ...blankSet(), seconds: "25", side: "left" }], notes: "" },
     pogo: { sets: [{ ...blankSet(), done: true }], notes: "" },
@@ -33,7 +35,9 @@ it("saves local workout snapshots and backs them up without creating Planner tas
   expect(exerciseHistory([log], { id: "press", name: "Incline Press" }, "2020-11-05")).toHaveLength(1);
   expect(exerciseHistory([log], routine.exercises[0], "2020-11-03")).toHaveLength(0);
   expect(await db.plannedActivities.count()).toBe(0);
-  expect(await db.xpEvents.count()).toBe(0);
+  expect(xpAwarded).toBe(20);
+  expect(await db.xpEvents.toArray()).toMatchObject([{ id: log.xpEventId, amount: 20, pillar: "athletics",
+    scope: "pillar", sourceId: String(id), date: "2020-11-04", description: "Upper A" }]);
   expect(await db.athleticsPlannedSessions.count()).toBe(0);
   const backup = await createMomentumBackup();
   await db.athleticsWorkouts.clear();
@@ -52,11 +56,12 @@ it("honors block dates and refuses partial sets without saving the workout", asy
     press: { sets: [{ ...blankSet(), weight: "75" }], notes: "" },
   } })).rejects.toThrow("Enter reps");
   expect(await db.athleticsWorkouts.count()).toBe(0);
+  expect(await db.xpEvents.count()).toBe(0);
 });
 
 it("can rename, remove, and restore a block without rewriting logged workouts", async () => {
   const blockId = await saveLogBlock(input);
-  const logId = await saveWorkoutLog({ blockId, routineId: routine.id, date: "2020-11-04", notes: "", exercises: {} });
+  const { id: logId } = await saveWorkoutLog({ blockId, routineId: routine.id, date: "2020-11-04", notes: "", exercises: {} });
   const workout = await db.athleticsWorkouts.get(logId);
   await renameLogBlock(blockId, " Renamed ");
   expect((await db.athleticsTrainingBlocks.get(blockId))?.name).toBe("Renamed");
@@ -81,4 +86,51 @@ it("can copy legacy forms without changing their Planner entries or dropping com
   expect(await db.plannedActivities.toArray()).toEqual(tasks);
   expect(await db.xpEvents.toArray()).toEqual(xp);
   expect(workoutCalendarEntries([], sessions, tasks)).toMatchObject([{ name: "Upper A", date: "2020-11-04" }]);
+});
+
+it("keeps legacy block tasks off the agenda without changing history or ordinary Athletics tasks", async () => {
+  const templateId = await ensureAthleticsBlockTemplates();
+  await scheduleAthleticsTrainingBlock(templateId, { name: "Legacy", startDate: "2020-11-01", weekCount: 1 });
+  const sessions = await db.athleticsPlannedSessions.toArray();
+  const upper = sessions.find(item => item.name === "Upper A")!;
+  await completePlannedActivity(upper.plannedActivityId!, upper.date);
+  await createPlannedActivity({ title: "Manual gym task", pillar: "athletics", scheduledDate: "2020-11-04" });
+  const tasks = await db.plannedActivities.toArray();
+  const xp = await db.xpEvents.toArray();
+
+  expect((await getActivitiesForWeek("2020-11-01")).map(task => task.title)).toEqual(["Manual gym task"]);
+  expect((await getActivitiesForMonth("2020-11")).map(task => task.title)).toEqual(["Manual gym task"]);
+  await moveWorkoutCalendarEntry({ legacyId: upper.id }, "2020-11-06");
+  expect(workoutCalendarEntries([], await db.athleticsPlannedSessions.toArray(), tasks)).toMatchObject([{ name: "Upper A", date: "2020-11-06" }]);
+  expect(await db.plannedActivities.toArray()).toEqual(tasks);
+  expect(await db.xpEvents.toArray()).toEqual(xp);
+});
+
+it("moves a saved workout within its block without changing sets, notes, or its recorded timestamp", async () => {
+  const blockId = await saveLogBlock(input);
+  const { id } = await saveWorkoutLog({ blockId, routineId: routine.id, date: "2020-11-04", notes: "Workout notes", exercises: {
+    press: { sets: [{ ...blankSet(), weight: "75", reps: "6" }], notes: "Progressed" },
+  } });
+  const workout = (await db.athleticsWorkouts.get(id))!;
+  await expect(moveWorkoutCalendarEntry({ workout }, "2020-12-01")).rejects.toThrow("within its block");
+  await expect(moveWorkoutCalendarEntry({ workout }, "2999-01-01")).rejects.toThrow("today or an earlier");
+  await moveWorkoutCalendarEntry({ workout }, "2020-11-09");
+  expect(await db.athleticsWorkouts.get(id)).toEqual({ ...workout, date: "2020-11-09", updatedAt: expect.any(String) });
+  expect(await db.athleticsWorkouts.count()).toBe(1);
+  expect(await db.plannedActivities.count()).toBe(0);
+  expect(await db.xpEvents.toArray()).toMatchObject([{ id: workout.xpEventId, amount: 20, date: "2020-11-09" }]);
+  await softDeleteAthleticsWorkout(id);
+  expect((await db.xpEvents.get(workout.xpEventId!))?.voidedAt).toBeTruthy();
+  await restoreAthleticsWorkout(id);
+  const restoredXP = await db.xpEvents.toArray();
+  expect(restoredXP).toMatchObject([{ id: workout.xpEventId, amount: 20, date: "2020-11-09" }]);
+  expect(restoredXP[0]?.voidedAt).toBeUndefined();
+});
+
+it("uses the existing tournament reward even when no sets are needed", async () => {
+  const tournament: AthleticsBlockTemplateActivity = { ...routine, kind: "volleyball", volleyballType: "tournament", exercises: [] };
+  const blockId = await saveLogBlock({ ...input, routines: [tournament] });
+  const { xpAwarded } = await saveWorkoutLog({ blockId, routineId: routine.id, date: "2020-11-04", notes: "", exercises: {} });
+  expect(xpAwarded).toBe(50);
+  expect(await db.xpEvents.toArray()).toMatchObject([{ amount: 50, actionType: "volleyball-tournament" }]);
 });

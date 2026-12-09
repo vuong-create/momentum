@@ -15,7 +15,7 @@ test("build a routine, log a workout on its actual date, and reuse a prior set a
   await editor.getByLabel("Exercise name").fill("Incline Chest Machine");
   await editor.getByRole("button", { name: "Save block" }).click();
 
-  await page.getByLabel("Workout date").fill("2026-11-17");
+  await page.getByLabel("Workout date", { exact: true }).fill("2026-11-17");
   const lift = page.getByRole("region", { name: "Incline Chest Machine" });
   await expect(lift.getByLabel(/set 1 weight/)).toHaveValue("");
   await lift.getByLabel(/set 1 weight/).fill("75");
@@ -27,6 +27,7 @@ test("build a routine, log a workout on its actual date, and reuse a prior set a
   await lift.getByText("Exercise note", { exact: true }).click();
   await lift.getByLabel("Note for Incline Chest Machine").fill("Go up next time");
   await page.getByRole("button", { name: "Save workout" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "+20 Athletics XP" })).toBeAttached();
   const lifetime = page.locator(".athletics-page-header").getByRole("status");
   await expect(lifetime).toHaveText("1 workout completed");
   const entry = page.getByRole("button", { name: "Upper A on 2026-11-17" });
@@ -45,7 +46,7 @@ test("build a routine, log a workout on its actual date, and reuse a prior set a
     const { db } = await import(/* @vite-ignore */ file);
     return [await db.plannedActivities.count(), await db.xpEvents.count(), await db.athleticsWorkouts.count()];
   });
-  expect(counts).toEqual([0, 0, 1]);
+  expect(counts).toEqual([0, 1, 1]);
 
   await page.getByRole("navigation", { name: "Athletics sections" }).getByRole("button", { name: "Build / Edit Block" }).click();
   await page.getByRole("button", { name: "Rename block", exact: true }).click();
@@ -98,4 +99,61 @@ test("seven days stay visible on a small phone in portrait and landscape", async
     expect(saturday!.x + saturday!.width).toBeLessThanOrEqual(viewport.width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
   }
+});
+
+test("choose an overlapping block, drag a workout, and correct it across weeks by date", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-11-18T12:00:00-05:00") });
+  await page.goto("/athletics");
+  await page.evaluate(async () => {
+    const path = "/src/features/athletics/services/workoutLogService.ts";
+    const { saveLogBlock } = await import(/* @vite-ignore */ path);
+    for (const [block, routine] of [["Strength block", "Upper A"], ["Speed block", "Quick feet"]]) {
+      await saveLogBlock({ name: block, startDate: "2026-11-01", endDate: "2026-11-30",
+        routines: [{ id: routine, kind: "gym", name: routine, focus: "", exercises: [] }] });
+    }
+  });
+  const picker = page.getByRole("combobox", { name: "Training block" });
+  await picker.selectOption({ label: "Strength block · 2026-11-01" });
+  await expect(page.getByRole("form", { name: "Log Upper A" })).toBeVisible();
+  await page.getByLabel("Workout date", { exact: true }).fill("2026-11-17");
+  await page.getByRole("button", { name: "Save workout" }).click();
+  const original = page.getByRole("button", { name: "Upper A on 2026-11-17" });
+  await expect(original).toBeVisible();
+  await original.dragTo(page.getByRole("group", { name: /Monday, November 16/ }));
+  await expect(page.getByRole("button", { name: "Upper A on 2026-11-16" })).toBeVisible();
+  await expect(original).toHaveCount(0);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  const details = page.getByRole("region", { name: "Workout details" });
+  await details.getByRole("button", { name: "Change date" }).click();
+  await details.getByLabel("Actual workout date").fill("2026-11-11");
+  await details.getByRole("button", { name: "Save date" }).click();
+  const moved = page.getByRole("button", { name: "Upper A on 2026-11-11" });
+  await expect(moved).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Previous workout week" }).click();
+  await expect(moved).toBeVisible();
+  const xp = await page.evaluate(async () => {
+    const path = "/src/database/db.ts";
+    const { db } = await import(/* @vite-ignore */ path);
+    return db.xpEvents.toArray();
+  });
+  expect(xp).toMatchObject([{ amount: 20, date: "2026-11-11", pillar: "athletics" }]);
+});
+
+test("old block-generated tasks stay off Home and Planner while manual Athletics tasks remain", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-11-18T12:00:00-05:00") });
+  await page.goto("/");
+  await page.evaluate(async () => {
+    const path = "/src/features/activities/services/activityService.ts";
+    const { createPlannedActivity } = await import(/* @vite-ignore */ path);
+    await createPlannedActivity({ title: "Old block today", scheduledDate: "2026-11-18", pillar: "athletics", activityKind: "athletics-plan-session:1234" });
+    await createPlannedActivity({ title: "Old block overdue", scheduledDate: "2026-11-17", pillar: "athletics", activityKind: "athletics-plan-session:1235" });
+    await createPlannedActivity({ title: "Manual gym task", scheduledDate: "2026-11-18", pillar: "athletics" });
+  });
+  await expect(page.getByRole("button", { name: "Complete Manual gym task", exact: true })).toBeVisible();
+  await expect(page.getByText(/^Old block/)).toHaveCount(0);
+  await page.goto("/planner");
+  await expect(page.getByText("Manual gym task", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/^Old block/)).toHaveCount(0);
 });

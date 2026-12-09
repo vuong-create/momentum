@@ -414,6 +414,8 @@ export interface AthleticsPlannedSession {
   blockId: number;
   plannedActivityId?: number;
   date: string;
+  /** Corrected date in the workout calendar, without modifying legacy task or XP records. */
+  workoutDateOverride?: string;
   weekNumber: number;
   phaseName: string;
   phaseGuidance: string;

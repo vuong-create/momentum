@@ -13,7 +13,7 @@ import {
 import {
   createActivityPlan,
 } from "../../activities/services/recurrenceService";
-import { isActivityVisible } from "../../activities/services/activityLifecycle";
+import { isActivityOnAgenda } from "../../activities/services/activityLifecycle";
 
 import type {
   CreateActivityInput,
@@ -211,7 +211,7 @@ export async function getActivitiesForWeek(
     await db.plannedActivities.toArray();
 
   return activities.filter((activity) => {
-    if (activity.habitId) return false;
+    if (!isActivityOnAgenda(activity)) return false;
     const scheduledDate = resolveScheduledDate(
       activity,
       weekStart
@@ -219,12 +219,11 @@ export async function getActivitiesForWeek(
 
     if (!scheduledDate) {
       return (
-        isActivityVisible(activity) &&
         activity.planningWeekStart === startKey
       );
     }
 
-    return isActivityVisible(activity) && (
+    return (
       scheduledDate >= startKey &&
       scheduledDate <= endKey
     );
@@ -242,13 +241,12 @@ export async function getActivitiesForMonth(monthKey: string) {
 
   return activities
     .filter((activity) => {
-      if (activity.habitId) return false;
+      if (!isActivityOnAgenda(activity)) return false;
       const scheduledDate = resolveScheduledDate(activity, currentWeekStart);
       return Boolean(
         scheduledDate &&
         scheduledDate >= startKey &&
-        scheduledDate <= endKey &&
-        isActivityVisible(activity)
+        scheduledDate <= endKey
       );
     })
     .sort((first, second) =>
@@ -299,10 +297,9 @@ export async function moveUnscheduledActivitiesToDate(
   const activities = await db.plannedActivities.toArray();
   const ids = activities.flatMap((activity) =>
     activity.id &&
-    !activity.habitId &&
     !activity.scheduledDate &&
     Boolean(activity.planningWeekStart) &&
-    isActivityVisible(activity)
+    isActivityOnAgenda(activity)
       ? [activity.id]
       : []
   );

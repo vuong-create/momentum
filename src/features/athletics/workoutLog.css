@@ -14,6 +14,7 @@
 .workout-page p, .workout-page small { color: var(--workout-muted); }
 .workout-stack { display: grid; gap: 14px; min-width: 0; }
 .workout-log-panel { gap: 8px; }
+.workout-log-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; width: min(100%, 340px); }
 .workout-panel { padding: clamp(12px, 2.4vw, 26px); border: 1px solid var(--workout-border); border-radius: 16px; background: var(--workout-ground); }
 .workout-section-header { display: flex; gap: 12px; align-items: end; justify-content: space-between; flex-wrap: wrap; }
 .workout-section-header .text-label { color: var(--athletics-accent-bright); }
@@ -75,6 +76,11 @@
 .workout-day-label[aria-current="date"] strong { color: var(--athletics-accent-bright); }
 .workout-day-empty { text-align: center; color: var(--workout-muted); opacity: .7; }
 .workout-page .workout-day button { min-width: 0; padding-inline: 3px; font-size: clamp(10px, 1.2vw, 14px); line-height: 1.25; }
+.workout-page .workout-day button[draggable="true"] { cursor: grab; }
+.workout-page .workout-day button[draggable="true"]:active { cursor: grabbing; }
+.workout-day[data-drop-target="true"] { border-color: var(--athletics-accent-bright); background: var(--athletics-soft); }
+.workout-calendar-hint { font-size: .75rem; }
+.workout-history-details form { align-items: end; }
 .workout-history-details { border-top: 1px solid var(--workout-border); padding-top: 12px; }
 .workout-page .workout-error { color: #ffa6a9; }
 .workout-page .workout-notice { color: var(--athletics-accent-bright); }
@@ -84,6 +90,11 @@
 .workout-block-controls .workout-block-switcher { flex: 1 1 210px; }
 .workout-block-manager { padding: 10px 12px; }
 @media (max-width: 500px) {
+  .workout-log-header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 6px; }
+  .workout-log-title :is(.text-label, p) { display: none; }
+  .workout-log-controls { width: 100%; gap: 4px; grid-template-columns: minmax(0, 1fr) minmax(0, 106px); }
+  .workout-log-controls label { font-size: 11px; }
+  .workout-log-controls label > :is(select, input) { padding-inline: 4px; font-size: 12px; }
   .workout-page .athletics-tabs { display: flex; max-width: 100%; width: 100%; }
   .workout-page .athletics-tabs button { justify-content: center; flex: 1; white-space: normal; padding-inline: 6px; font-size: 12px; }
   .workout-week { gap: 2px; }
