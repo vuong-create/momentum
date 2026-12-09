@@ -193,11 +193,11 @@ export default function AthleticsPage() {
                   onClick={() => { setRoutineId(item.id); setNotice(""); }}>{item.name}</button>)}
               </div>
               <WorkoutLogForm key={`${block.id}:${routine.id}:${revision}`} routine={routine} blockId={block.id} date={activeDate} workouts={workouts}
-                onSaved={(id, name, day, xpAwarded) => {
+                onSaved={(id, name, day, xpAwarded, liftCheckedIn) => {
                   setRevision(current => current + 1);
                   setWeek(startOfWeek(day));
                   chooseEntry(`workout-${id}`);
-                  setNotice(`${name} saved for ${dateLabel(day)}.${xpAwarded ? ` +${xpAwarded} Athletics XP` : ""}`);
+                  setNotice(`${name} saved for ${dateLabel(day)}.${liftCheckedIn ? " Lift checked off." : ""}${xpAwarded ? ` +${xpAwarded} Athletics XP` : ""}`);
                   experience.playFeedback("workout-completed");
                   requestAnimationFrame(() => document.getElementById("athletics-workout-calendar")?.scrollIntoView({ block: "start" }));
                 }} />

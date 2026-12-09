@@ -1,9 +1,14 @@
 import { test, expect } from "@playwright/test";
 
-test("build a routine, log a workout on its actual date, and reuse a prior set after reload", async ({ page }) => {
+test("log a workout, check off Lift on its actual date, and prefill the previous set", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.clock.install({ time: new Date("2026-11-18T12:00:00-05:00") });
   await page.goto("/athletics");
+  await page.evaluate(async () => {
+    const path = "/src/features/progress/habitAtlas.ts";
+    const { saveAtlasHabit } = await import(/* @vite-ignore */ path);
+    await saveAtlasHabit({ title: "Lift", category: "Wellness", options: [], weekdays: [2, 3], start: "2026-11-01" });
+  });
   await page.getByRole("navigation", { name: "Athletics sections" }).getByRole("button", { name: "Build / Edit Block" }).click();
   const editor = page.getByRole("form", { name: "Workout block editor" });
   await editor.getByLabel("Block name").fill("November strength");
@@ -27,6 +32,7 @@ test("build a routine, log a workout on its actual date, and reuse a prior set a
   await lift.getByText("Exercise note", { exact: true }).click();
   await lift.getByLabel("Note for Incline Chest Machine").fill("Go up next time");
   await page.getByRole("button", { name: "Save workout" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Lift checked off" })).toBeAttached();
   await expect(page.getByRole("status").filter({ hasText: "+20 Athletics XP" })).toBeAttached();
   const lifetime = page.locator(".athletics-page-header").getByRole("status");
   await expect(lifetime).toHaveText("1 workout completed");
@@ -35,6 +41,12 @@ test("build a routine, log a workout on its actual date, and reuse a prior set a
   await expect(page.getByRole("region", { name: "Workout details" })).toContainText("75 × 6 / 65 × 8");
   await page.reload();
   await expect(lift.getByText("Last: 75 × 6 +1")).toBeVisible();
+  await expect(lift.getByLabel(/set 1 weight/)).toHaveValue("75");
+  await expect(lift.getByLabel(/set 1 reps/)).toHaveValue("6");
+  await page.getByLabel("Workout date", { exact: true }).fill("2026-11-16");
+  await expect(lift.getByLabel(/set 1 weight/)).toHaveValue("");
+  await page.getByLabel("Workout date", { exact: true }).fill("2026-11-18");
+  await expect(lift.getByLabel(/set 1 weight/)).toHaveValue("75");
   await lift.getByRole("button", { name: "Details for Incline Chest Machine" }).click();
   await expect(lift.getByText("Go up next time", { exact: true }).filter({ visible: true })).toBeVisible();
   await lift.getByRole("button", { name: "Copy Incline Chest Machine 65 × 8" }).click();
@@ -44,9 +56,10 @@ test("build a routine, log a workout on its actual date, and reuse a prior set a
   const counts = await page.evaluate(async () => {
     const file = "/src/database/db.ts";
     const { db } = await import(/* @vite-ignore */ file);
-    return [await db.plannedActivities.count(), await db.xpEvents.count(), await db.athleticsWorkouts.count()];
+    const [habit] = await db.habits.toArray();
+    return [await db.plannedActivities.count(), await db.xpEvents.count(), await db.athleticsWorkouts.count(), habit.checkIns];
   });
-  expect(counts).toEqual([0, 1, 1]);
+  expect(counts).toEqual([0, 1, 1, { "2026-11-17": {} }]);
 
   await page.getByRole("navigation", { name: "Athletics sections" }).getByRole("button", { name: "Build / Edit Block" }).click();
   await page.getByRole("button", { name: "Rename block", exact: true }).click();

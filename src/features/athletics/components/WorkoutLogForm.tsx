@@ -3,10 +3,10 @@ import type { AthleticsBlockTemplateActivity, AthleticsPlannedExercise, Athletic
 import { blankSet, exerciseHistory, modeForExercise, saveWorkoutLog, type ExerciseDraft, type SetDraft } from "../services/workoutLogService";
 import { dateLabel, describeSet } from "../workoutLogDisplay";
 
-function reuseSet(previous: AthleticsSet, move: AthleticsPlannedExercise): SetDraft {
+function reuseSet(previous: AthleticsSet, move: AthleticsPlannedExercise, base = blankSet()): SetDraft {
   const mode = modeForExercise(move);
-  return { ...blankSet(), side: move.perSide ? previous.side ?? "" : "",
-    weight: mode === "load-reps" && previous.weight ? String(previous.weight) : "",
+  return { ...base, side: move.perSide ? previous.side ?? "" : "",
+    weight: mode === "load-reps" && previous.reps > 0 ? String(previous.weight) : "",
     reps: mode === "load-reps" && previous.reps ? String(previous.reps) : "",
     seconds: mode === "timed" && previous.durationSeconds ? String(previous.durationSeconds) : "",
     done: mode === "check-off",
@@ -15,19 +15,27 @@ function reuseSet(previous: AthleticsSet, move: AthleticsPlannedExercise): SetDr
 
 export default function WorkoutLogForm({ routine, date, blockId, workouts, onSaved }: {
   routine: AthleticsBlockTemplateActivity; date: string; blockId: number; workouts: AthleticsWorkout[];
-  onSaved: (id: number, name: string, date: string, xpAwarded: number) => void;
+  onSaved: (id: number, name: string, date: string, xpAwarded: number, liftCheckedIn: boolean) => void;
 }) {
-  const [draft, setDraft] = useState<Record<string, ExerciseDraft>>(() => Object.fromEntries(
-    routine.exercises.map(move => [move.id, { sets: [blankSet()], notes: "" }]),
-  ));
+  const [draftId] = useState(() => crypto.randomUUID());
+  const [draft, setDraft] = useState<Record<string, ExerciseDraft>>({});
   const [notes, setNotes] = useState("");
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const pending = useRef(false);
+  const moves = routine.exercises.map(move => {
+    const recent = exerciseHistory(workouts, move, date);
+    // Note-only and completion-only logs shouldn't erase a usable strength baseline.
+    const previous = modeForExercise(move) === "load-reps" ? recent.flatMap(item => item.sets)
+      .find(set => Number.isSafeInteger(set.reps) && set.reps > 0 && Number.isFinite(set.weight) && set.weight >= 0) : undefined;
+    const base = blankSet(`${draftId}:${move.id}`);
+    return { move, recent, initial: { sets: [previous ? reuseSet(previous, move, base) : base], notes: "" } };
+  });
+  const initialDraft = Object.fromEntries(moves.map(({ move, initial }) => [move.id, initial]));
 
   function update(move: AthleticsPlannedExercise, change: (current: ExerciseDraft) => ExerciseDraft) {
-    setDraft(current => ({ ...current, [move.id]: change(current[move.id] ?? { sets: [blankSet()], notes: "" }) }));
+    setDraft(current => ({ ...current, [move.id]: change(current[move.id] ?? initialDraft[move.id]) }));
   }
   function patchSet(move: AthleticsPlannedExercise, id: string, patch: Partial<SetDraft>) {
     update(move, current => ({ ...current, sets: current.sets.map(set => set.id === id ? { ...set, ...patch } : set) }));
@@ -39,18 +47,17 @@ export default function WorkoutLogForm({ routine, date, blockId, workouts, onSav
     setSaving(true);
     setError("");
     try {
-      const { id, xpAwarded } = await saveWorkoutLog({ blockId, routineId: routine.id, date, exercises: draft, notes });
-      onSaved(id, routine.name, date, xpAwarded);
+      const { id, xpAwarded, liftCheckedIn } = await saveWorkoutLog({ blockId, routineId: routine.id, date, exercises: { ...initialDraft, ...draft }, notes });
+      onSaved(id, routine.name, date, xpAwarded, liftCheckedIn);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not save the workout.");
     } finally { pending.current = false; setSaving(false); }
   }
 
   return <form className="workout-stack workout-log-form" aria-label={`Log ${routine.name}`} noValidate onSubmit={event => void submit(event)}>
-    <div className="workout-exercise-list">{routine.exercises.map((move) => {
-      const recent = exerciseHistory(workouts, move, date);
+    <div className="workout-exercise-list">{moves.map(({ move, recent, initial }) => {
       const last = recent[0];
-      const rows = draft[move.id]?.sets ?? [];
+      const rows = (draft[move.id] ?? initial).sets;
       const mode = modeForExercise(move);
       const isOpen = expanded.has(move.id);
       const renderSet = (set: SetDraft, position: number) => <div className="workout-set-row" key={set.id}>
@@ -92,7 +99,7 @@ export default function WorkoutLogForm({ routine, date, blockId, workouts, onSav
           {last.sets.map(set => <button type="button" key={set.id} aria-label={`Copy ${move.name} ${describeSet(set)}`}
             onClick={() => update(move, current => {
               const sets = [...current.sets];
-              const empty = sets.findIndex(row => !row.weight && !row.reps && !row.seconds && !row.done);
+              const empty = draft[move.id] ? sets.findIndex(row => !row.weight && !row.reps && !row.seconds && !row.done) : 0;
               if (empty < 0) sets.push(reuseSet(set, move)); else sets[empty] = reuseSet(set, move);
               return { ...current, sets };
             })}>Use {describeSet(set)}</button>)}
@@ -111,7 +118,7 @@ export default function WorkoutLogForm({ routine, date, blockId, workouts, onSav
     })}</div>
     <details><summary>Workout notes</summary><label>Notes for this workout<textarea value={notes} rows={2} onChange={event => setNotes(event.target.value)} /></label></details>
     {error && <p className="workout-error" role="alert">{error}</p>}
-    <div className="workout-footer"><p>Blank sets are skipped. You can also save the session without set details.</p>
+    <div className="workout-footer"><p>Set 1 starts with your last logged weight and reps. Clear both fields to skip it.</p>
       <button type="submit" className="workout-primary glass-button glass-button-primary" disabled={saving}>{saving ? "Saving…" : "Save workout"}</button></div>
   </form>;
 }
