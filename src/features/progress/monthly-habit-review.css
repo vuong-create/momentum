@@ -45,7 +45,7 @@
 .habit-month-grid thead small { display: block; font-size: 9px; }
 .habit-month-grid thead .habit-month-week { background: var(--habit-accent-soft); color: var(--habit-ink); white-space: nowrap; }
 .habit-month-week + .habit-month-week, .habit-month-week-start { border-left: 1px solid var(--color-border-default); }
-.habit-month-grid tbody td[data-today]:not(.habit-month-week-start) { border-inline-start: 1px solid var(--color-border-subtle); }
+.habit-month-grid tbody .habit-month-day { border: 0; background: transparent; }
 .habit-month-grid .habit-month-name {
   position: sticky;
   inset-inline-start: 0;
@@ -57,7 +57,7 @@
 }
 .habit-month-name .habit-identity svg { flex: none; }
 .habit-month-name .habit-identity span { min-width: 0; overflow-wrap: anywhere; }
-.habit-month-grid [data-today="true"] { background: var(--habit-accent-soft); }
+.habit-month-grid thead [data-today="true"] { background: var(--habit-accent-soft); }
 .habit-month-grid td.habit-month-total { border-inline-start: 1px solid var(--habit-line); padding-inline: 5px; }
 .habit-month-total > small { color: var(--habit-muted); font-size: 10px; }
 .habit-month-total > small:nth-of-type(2) { display: block; }
