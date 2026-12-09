@@ -27,6 +27,8 @@ test("build a routine, log a workout on its actual date, and reuse a prior set a
   await lift.getByText("Exercise note", { exact: true }).click();
   await lift.getByLabel("Note for Incline Chest Machine").fill("Go up next time");
   await page.getByRole("button", { name: "Save workout" }).click();
+  const lifetime = page.locator(".athletics-page-header").getByRole("status");
+  await expect(lifetime).toHaveText("1 workout completed");
   const entry = page.getByRole("button", { name: "Upper A on 2026-11-17" });
   await expect(entry).toBeVisible();
   await expect(page.getByRole("region", { name: "Workout details" })).toContainText("75 × 6 / 65 × 8");
@@ -57,6 +59,7 @@ test("build a routine, log a workout on its actual date, and reuse a prior set a
   await expect(page.getByText(/No workout forms are available/)).toBeVisible();
   await expect(entry).toBeVisible();
   await page.getByRole("button", { name: "Undo block deletion" }).click();
+  await expect(lifetime).toHaveText("1 workout completed");
   await expect(lift.getByLabel(/set 1 weight/)).toBeVisible();
 });
 

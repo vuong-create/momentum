@@ -70,7 +70,7 @@ export function auditFinanceTransactions(transactions: FinanceTransaction[], acc
     const prefix = `${item.id ?? index}-${item.date}`;
     if (!isValidDate(item.date)) issues.push({ id: `${prefix}-date`, kind: "invalid", severity: "error", title: "Invalid date", detail: `${transactionLabel(item)} has a date that cannot be read.`, transactionIds });
     if (!Number.isFinite(item.amount) || item.amount <= 0) issues.push({ id: `${prefix}-amount`, kind: "invalid", severity: "error", title: "Invalid amount", detail: `${transactionLabel(item)} needs an amount greater than zero.`, transactionIds });
-    if (!cleanText(item.merchant)) issues.push({ id: `${prefix}-merchant`, kind: "missing", severity: "review", title: "Merchant is missing", detail: `${item.date || "Undated transaction"} does not have a merchant or description.`, transactionIds });
+    if (!cleanText(item.merchant)) issues.push({ id: `${prefix}-merchant`, kind: "merchant", severity: "review", title: "Merchant is missing", detail: `${item.date || "Undated transaction"} does not have a merchant or description.`, transactionIds });
 
     const routed = item.type === "transfer" || item.type === "investment";
     const accountIds = routed ? [item.fromAccountId, item.toAccountId] : [item.accountId];

@@ -48,6 +48,7 @@
   text-transform: uppercase;
 }
 .home-wordmark-rail { display: block; width: min(73%, 256px); height: 12px; color: var(--header-violet); opacity: .78; }
+.home-identity-lockup > .heading-total { margin-top: -5px; text-align: center; }
 .home-date-stamp {
   display: block;
   color: #eeedf2;

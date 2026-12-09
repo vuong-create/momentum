@@ -38,3 +38,17 @@ test("everyday headings and inputs use Geist without replacing Home's signature 
   await expect(page.getByRole("heading", { name: "Momentum", exact: true })).toHaveCSS("font-family", /^"Geist Pixel"/);
   await expect(page.locator(".daily-quote blockquote")).toHaveCSS("font-family", /^"Cormorant Garamond"/);
 });
+
+test("cumulative heading counts use Geist Pixel and fit at phone widths", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const route of ["/", "/finance", "/athletics"]) {
+    await page.goto(route);
+    const count = page.locator(".heading-total");
+    await expect(count).toHaveText(/^0 (tasks completed|transactions logged|workouts completed)$/);
+    await expect(count).toHaveCSS("font-family", /^"Geist Pixel"/);
+    await page.evaluate(() => document.fonts.ready);
+    const bounds = (await count.boundingBox())!;
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(375);
+  }
+});

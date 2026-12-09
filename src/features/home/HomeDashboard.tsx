@@ -18,6 +18,7 @@ import {
   togglePlannedActivity as toggleActivityLifecycle,
 } from "../activities/services/activityService";
 import {
+  isActivityCompleted,
   isActivityVisible,
   resolveActivityScheduledDate,
 } from "../activities/services/activityLifecycle";
@@ -30,6 +31,7 @@ import {
 
 import useExperience from "../../experience/useExperience";
 import SegmentedProgress from "../../components/SegmentedProgress";
+import HeadingTotal from "../../components/HeadingTotal";
 
 import { getXPBreakdown } from "../xp/XPService";
 import XPBreakdownModal from "../xp/components/XPBreakdownModal";
@@ -133,6 +135,7 @@ export default function HomeDashboard() {
     () => liveTasks ?? [],
     [liveTasks]
   );
+  const taskTotal = useMemo(() => liveTasks?.filter(task => !task.deletedAt && isActivityCompleted(task)).length, [liveTasks]);
 
   const liveXPEvents = useLiveQuery(
     () => db.xpEvents.toArray(),
@@ -432,6 +435,7 @@ export default function HomeDashboard() {
               <svg className="home-wordmark-rail" viewBox="0 0 200 12" aria-hidden="true" focusable="false">
                 <path d="M12 1V9H188V1" fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" />
               </svg>
+              <HeadingTotal count={taskTotal} singular="task completed" plural="tasks completed" />
             </div>
           </div>
 

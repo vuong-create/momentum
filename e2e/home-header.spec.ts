@@ -37,7 +37,7 @@ test("the restored date treatment reads Today / Monday and Dec 7", async ({ page
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Today's date" })).toContainText("Today / Monday");
   await expect(page.locator(".home-date-stamp")).toHaveText("Dec 7");
-  await expect(page.locator(".home-identity")).toHaveText("Momentum");
+  await expect(page.locator(".home-identity")).toContainText("Momentum");
   await expect(page.locator(".home-wordmark-rail")).toBeVisible();
   await expect(page.locator(".instrument-xp-center .momentum-mark")).toHaveCount(1);
   await page.evaluate(() => document.fonts.ready);
