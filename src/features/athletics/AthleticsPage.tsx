@@ -3,6 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useSearchParams } from "react-router-dom";
 import { ClipboardList, Dumbbell } from "lucide-react";
 import GlassTabs from "../../components/GlassTabs";
+import HeadingTotal from "../../components/HeadingTotal";
 import { db } from "../../database/db";
 import useExperience from "../../experience/useExperience";
 import { toDateKey } from "../activities/services/activityLifecycle";
@@ -60,7 +61,11 @@ export default function AthleticsPage() {
 
   return <div className="athletics-page workout-page">
     <header className="athletics-page-header">
-      <div><span className="text-label">Training log</span><h1 className="font-pixel app-page-title">Athletics</h1></div>
+      <div><span className="text-label">Training log</span>
+        <div className="heading-with-total"><h1 className="font-pixel app-page-title">Athletics</h1>
+          <HeadingTotal count={data ? entries.length : undefined} singular="workout completed" plural="workouts completed" />
+        </div>
+      </div>
     </header>
     <GlassTabs className="athletics-tabs" label="Athletics sections" value={view} tabs={[
       { id: "log", label: "Log Workout", mark: <Dumbbell /> },

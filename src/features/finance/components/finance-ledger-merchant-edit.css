@@ -1,0 +1,32 @@
+dialog.finance-ledger-audit { position: fixed; inset: 0; margin: auto; padding: 0; color: var(--color-text-primary); }
+dialog.finance-ledger-audit:not([open]) { display: none; }
+dialog.finance-ledger-audit::backdrop { background: #000b; backdrop-filter: blur(8px); }
+.finance-ledger-audit-status { margin: 0; color: var(--color-text-secondary); font-size: .8125rem; }
+.finance-ledger-audit-status:not(:empty) { padding: 8px 16px; }
+.finance-ledger-merchant-edit {
+  grid-column: 2 / -1;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 8px;
+  background: var(--color-surface-1);
+}
+.finance-ledger-merchant-edit label { display: grid; min-width: 0; gap: 4px; font-size: .8125rem; }
+.finance-ledger-audit-list .finance-ledger-merchant-edit p { margin: 0; color: var(--color-text-secondary); font-size: .75rem; }
+.finance-ledger-audit-list .finance-ledger-merchant-edit [role="alert"] { color: #ffc3be; }
+.finance-ledger-merchant-edit :is(input, select) {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  color: var(--color-text-primary);
+  background: var(--color-background-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  font: inherit;
+  color-scheme: dark;
+}
+.finance-ledger-merchant-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 600px), (pointer: coarse) {
+  .finance-ledger-merchant-edit :is(input, select) { min-height: 44px; }
+}

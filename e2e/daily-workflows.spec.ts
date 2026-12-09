@@ -28,7 +28,14 @@ test("Home tasks survive a reload and backup export contains them", async ({ pag
   expect((await safetyDownload).suggestedFilename()).toContain("momentum-safety-");
   await expect(page.getByText(/records restored\./)).toBeVisible();
   await page.getByRole("link", { name: "Home", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Complete Browser backup check", exact: true })).toBeVisible();
+  const complete = page.getByRole("button", { name: "Complete Browser backup check", exact: true });
+  await expect(complete).toBeVisible();
+  const lifetime = page.locator(".home-identity").getByRole("status");
+  await expect(lifetime).toHaveText("0 tasks completed");
+  await complete.click();
+  await expect(lifetime).toHaveText("1 task completed");
+  await page.reload();
+  await expect(lifetime).toHaveText("1 task completed");
 });
 
 test("ledger entry places Category after Notes and Add below the fields", async ({ page }) => {

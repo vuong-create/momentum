@@ -4,6 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db, type FinanceAccount, type FinanceGoal, type FinanceTransaction } from "../../database/db";
 import useExperience from "../../experience/useExperience";
 import GlassTabs from "../../components/GlassTabs";
+import HeadingTotal from "../../components/HeadingTotal";
 import ActivityUndoToast from "../activities/components/ActivityUndoToast";
 import useActivityUndo from "../activities/hooks/useActivityUndo";
 import FinanceAccountModal from "./components/FinanceAccountModal";
@@ -61,7 +62,7 @@ export default function FinancePage() {
   const [editingTransaction, setEditingTransaction] = useState<FinanceTransaction | null>(null);
   const [quickEntryHidden, setQuickEntryHidden] = useState(false);
   const allAccounts = useLiveQuery(() => db.financeAccounts.toArray(), []) ?? [];
-  const allTransactions = useLiveQuery(() => db.financeTransactions.toArray(), []) ?? [];
+  const liveTransactions = useLiveQuery(() => db.financeTransactions.toArray(), []);
   const allRecurring = useLiveQuery(() => db.financeRecurringTransactions.toArray(), []) ?? [];
   const allCategories = useLiveQuery(() => db.financeCategories.toArray(), []) ?? [];
   const budgetMonths = useLiveQuery(() => db.financeBudgetMonths.toArray(), []) ?? [];
@@ -69,7 +70,8 @@ export default function FinancePage() {
   const allGoals = useLiveQuery(() => db.financeGoals.toArray(), []) ?? [];
   const allReviews = useLiveQuery(() => db.financeMonthlyReviews.toArray(), []) ?? [];
   const accounts = visibleFinanceAccounts(allAccounts);
-  const transactions = visibleFinanceTransactions(allTransactions);
+  const transactions = visibleFinanceTransactions(liveTransactions ?? []);
+  const transactionTotal = liveTransactions && transactions.filter(item => item.type !== "adjustment").length;
   const recurring = visibleFinanceRecurring(allRecurring);
   const categories = visibleFinanceCategories(allCategories);
   const goals = visibleFinanceGoals(allGoals); const reviews = visibleFinanceReviews(allReviews);
@@ -106,7 +108,12 @@ export default function FinancePage() {
   async function removeTransaction(item: FinanceTransaction) { if (!item.id) return; await reopenForChange([item.date.slice(0, 7)]); await softDeleteFinanceTransaction(item.id); experience.playFeedback("task-dismissed"); undo.show({ message: "Transaction removed", undo: () => restoreFinanceTransaction(item.id!) }); }
 
   return <div className={`finance-page ${balancesHidden ? "is-balances-hidden" : ""} ${view === "transactions" ? "is-transactions-view" : ""} ${quickEntryHidden ? "is-quick-entry-hidden" : ""}`}>
-    <header className="finance-page-header finance-page-header-compact"><div><span className="text-label">Clarity · Intention · Growth</span><h1 className="font-pixel app-page-title">Finance</h1></div></header>
+    <header className="finance-page-header finance-page-header-compact"><div>
+      <span className="text-label">Clarity · Intention · Growth</span>
+      <div className="heading-with-total"><h1 className="font-pixel app-page-title">Finance</h1>
+        <HeadingTotal count={transactionTotal} singular="transaction logged" plural="transactions logged" />
+      </div>
+    </div></header>
     <GlassTabs className="finance-tabs" label="Finance sections" tabs={tabs} value={view} onChange={selectView} />
     <main className="finance-content">
       {view === "transactions" && <FinanceTransactions reportFilter={reportLedgerFilter} accounts={accounts} categories={allCategories} transactions={transactions} recurringCount={recurring.length} recurringDueCount={dueFinanceRecurring(recurring, todayKey).length} onRecurring={() => setRecurringOpen(true)} onImport={() => setImportOpen(true)} onEdit={editTransaction} onDelete={removeTransaction} onSetVisibility={async (item, hidden) => { if (!item.id) return; await setFinanceTransactionLedgerVisibility(item.id, hidden); experience.playFeedback(hidden ? "task-dismissed" : "task-restored"); undo.show({ message: hidden ? "Transaction hidden from ledger" : "Transaction restored to ledger", undo: () => setFinanceTransactionLedgerVisibility(item.id!, !hidden) }); }} />}

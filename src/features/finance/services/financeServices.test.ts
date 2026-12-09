@@ -8,7 +8,7 @@ import { calculateBudgetRows, calculateMonthReviewRows, calculateYearReviewRows,
 import { ensureFinanceCategories, renameFinanceCategory, visibleFinanceCategories } from "./financeCategoryService";
 import { auditFinanceRolloverChain, closeFinanceMonth, getFinanceCloseReadiness, reopenFinanceMonth, visibleFinanceReviews } from "./financeCloseService";
 import { createFinanceGoal, getFinanceGoalProgress, softDeleteFinanceGoal, visibleFinanceGoals } from "./financeGoalService";
-import { createFinanceAccount, createFinanceTransaction, setFinanceAccountBalance, setFinanceTransactionLedgerVisibility, softDeleteFinanceAccount, softDeleteFinanceTransaction, updateFinanceTransaction } from "./financeService";
+import { createFinanceAccount, createFinanceTransaction, renameFinanceTransactionMerchant, setFinanceAccountBalance, setFinanceTransactionLedgerVisibility, softDeleteFinanceAccount, softDeleteFinanceTransaction, updateFinanceTransaction } from "./financeService";
 import { importFinanceCsv, previewFinanceCsv, revertFinanceImport } from "./financeImportService";
 import { saveManualNetWorthSnapshot, upsertMonthlyNetWorthSnapshot, visibleNetWorthSnapshots } from "./financeSnapshotService";
 
@@ -177,7 +177,7 @@ describe("finance foundation", () => {
     const checking = await createFinanceAccount({ name: "Checking", type: "checking", openingBalance: 1000 });
     await setBudgetAllocation("2026-08", category("Rent").id!, 800); await setBudgetAllocation("2026-08", category("Groceries").id!, 300);
     await createFinanceTransaction({ date: "2026-08-08", amount: 800, type: "expense", merchant: "Rent", accountId: checking, categoryId: category("Rent").id, category: "Rent" });
-    await createFinanceTransaction({ date: "2026-08-09", amount: 200, type: "expense", merchant: "Aldi", accountId: checking, categoryId: category("Groceries").id, category: "Groceries" });
+    const aldiId = await createFinanceTransaction({ date: "2026-08-09", amount: 200, type: "expense", merchant: "Aldii", accountId: checking, categoryId: category("Groceries").id, category: "Groceries" });
     await createFinanceTransaction({ date: "2026-08-10", amount: 50, type: "expense", merchant: "Cafe", accountId: checking });
     const accounts = await db.financeAccounts.toArray(); const transactions = await db.financeTransactions.toArray(); const allocations = await db.financeBudgetAllocations.toArray();
     expect(getFinanceCloseReadiness("2026-08", allocations, categories, transactions)).toMatchObject({ uncategorized: 1, overBudget: 0, unplanned: 0, positiveRollover: 100, rolloverCandidates: [expect.objectContaining({ categoryName: "Groceries", amount: 100 })] });
@@ -195,6 +195,17 @@ describe("finance foundation", () => {
     expect(await db.financeBudgetAllocations.where("[month+categoryId]").equals(["2026-10", category("Groceries").id!]).first()).toMatchObject({ baseAmount: 300, rolloverAmount: 400 });
     expect(auditFinanceRolloverChain(await db.financeMonthlyReviews.toArray(), await db.financeBudgetAllocations.toArray())).toMatchObject({ closedMonths: 2, decisions: 2, issues: [], valid: true });
     await expect(reopenFinanceMonth("2026-08")).rejects.toThrow(/following closed month/i);
+    const reviewsBeforeRename = await db.financeMonthlyReviews.toArray();
+    const budgetsBeforeRename = await db.financeBudgetAllocations.toArray();
+    const snapshotsBeforeRename = await db.financeNetWorthSnapshots.toArray();
+    await expect(renameFinanceTransactionMerchant(aldiId, " ")).rejects.toThrow("Enter a merchant name.");
+    await expect(renameFinanceTransactionMerchant(aldiId, " Aldi ")).resolves.toBe("Aldi");
+    expect(await db.financeTransactions.toArray()).toEqual(transactions.map(item => item.id === aldiId
+      ? { ...item, merchant: "Aldi", updatedAt: expect.any(String) }
+      : item));
+    expect(await db.financeMonthlyReviews.toArray()).toEqual(reviewsBeforeRename);
+    expect(await db.financeBudgetAllocations.toArray()).toEqual(budgetsBeforeRename);
+    expect(await db.financeNetWorthSnapshots.toArray()).toEqual(snapshotsBeforeRename);
     await reopenFinanceMonth("2026-09");
     await expect(closeFinanceMonth({ month: "2026-08", accounts, transactions, categories, budgetMonths: [], allocations: await db.financeBudgetAllocations.toArray(), rollovers: [], reflections: {} })).rejects.toThrow(/already closed/i);
     await reopenFinanceMonth("2026-08");

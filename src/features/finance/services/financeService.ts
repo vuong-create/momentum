@@ -130,6 +130,21 @@ export async function updateFinanceTransaction(id: number, input: FinanceTransac
   await db.financeTransactions.put({ ...normalizeTransaction(input, current), id });
 }
 
+// Merchant labels aren't used by the month-close totals or rollover calculations.
+export async function renameFinanceTransactionMerchant(id: number, name: string) {
+  const merchant = name.trim();
+  if (!merchant) throw new Error("Enter a merchant name.");
+  return db.transaction("rw", db.financeTransactions, async () => {
+    const current = await db.financeTransactions.get(id);
+    if (!current || current.deletedAt) throw new Error("This transaction is no longer available.");
+    if (current.type === "adjustment") throw new Error("Balance adjustments cannot be renamed.");
+    if (current.merchant !== merchant) {
+      await db.financeTransactions.update(id, { merchant, updatedAt: nowISO() });
+    }
+    return merchant;
+  });
+}
+
 export async function softDeleteFinanceTransaction(id: number) {
   await db.financeTransactions.update(id, { deletedAt: nowISO(), updatedAt: nowISO() });
 }
