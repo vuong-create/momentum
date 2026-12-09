@@ -4,6 +4,7 @@ import {
   type AthleticsWorkout, type AthleticsWorkoutExercise, type PlannedActivity,
 } from "../../../database/db";
 import { isActivityCompleted, toDateKey } from "../../activities/services/activityLifecycle";
+import { completeLiftHabitForWorkout } from "../../progress/habitAtlas";
 import { isValidDateKey } from "../../settings/services/backupRecordValidation";
 import { visibleAthleticsBlockTemplates } from "./trainingBlockService";
 import { recordWorkoutCompletionXP, workoutCompletionXPKey } from "./workoutXP";
@@ -90,7 +91,7 @@ export async function saveLogBlock(input: LogBlockInput, editingId?: number) {
 
 export type SetDraft = { id: string; weight: string; reps: string; seconds: string; side: "" | "left" | "right"; done: boolean };
 export type ExerciseDraft = { sets: SetDraft[]; notes: string };
-export const blankSet = (): SetDraft => ({ id: crypto.randomUUID(), weight: "", reps: "", seconds: "", side: "", done: false });
+export const blankSet = (id: string = crypto.randomUUID()): SetDraft => ({ id, weight: "", reps: "", seconds: "", side: "", done: false });
 const key = (value: string) => value.trim().toLowerCase().replace(/\s+/g, " ");
 
 function readNumber(value: string, label: string, integer = false) {
@@ -122,9 +123,10 @@ function parseSets(draft: ExerciseDraft | undefined, move: AthleticsPlannedExerc
 
 export async function saveWorkoutLog(input: {
   blockId: number; routineId: string; date: string; notes: string; exercises: Record<string, ExerciseDraft>;
-}): Promise<{ id: number; xpAwarded: number }> {
+}): Promise<{ id: number; xpAwarded: number; liftCheckedIn: boolean }> {
   if (!isValidDateKey(input.date) || input.date > toDateKey(new Date())) throw new Error("Choose today or an earlier date.");
-  return db.transaction("rw", [db.athleticsTrainingBlocks, db.athleticsBlockTemplates, db.athleticsWorkouts, db.xpEvents], async () => {
+  return db.transaction("rw", [db.athleticsTrainingBlocks, db.athleticsBlockTemplates, db.athleticsWorkouts,
+    db.habits, db.recurrenceRules, db.plannedActivities, db.appSettings, db.xpEvents], async () => {
     const block = await db.athleticsTrainingBlocks.get(input.blockId);
     if (!block?.templateId || block.deletedAt || input.date < block.startDate || input.date > block.endDate) {
       throw new Error("Choose a date within this block.");
@@ -148,7 +150,8 @@ export async function saveWorkoutLog(input: {
     const id = await db.athleticsWorkouts.add(workout);
     const award = await recordWorkoutCompletionXP({ ...workout, id }, input.date);
     await db.athleticsWorkouts.update(id, { xpEventId: award.id });
-    return { id, xpAwarded: award.xpAwarded };
+    const liftCheckedIn = workout.kind === "gym" && await completeLiftHabitForWorkout(input.date);
+    return { id, xpAwarded: award.xpAwarded, liftCheckedIn };
   });
 }
 

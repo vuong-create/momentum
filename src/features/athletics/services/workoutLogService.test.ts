@@ -3,6 +3,7 @@ import { beforeEach, expect, it } from "vitest";
 import { db, type AthleticsBlockTemplateActivity } from "../../../database/db";
 import { completePlannedActivity, correctCompletionDate, createPlannedActivity } from "../../activities/services/activityService";
 import { getActivitiesForMonth, getActivitiesForWeek } from "../../planner/services/plannerService";
+import { readHabitViews, saveAtlasHabit, setHabitCategoryPillar, setHabitCheckIn } from "../../progress/habitAtlas";
 import { createMomentumBackup, restoreMomentumBackup } from "../../settings/services/backupService";
 import { restoreAthleticsWorkout, softDeleteAthleticsWorkout } from "./athleticsService";
 import { ensureAthleticsBlockTemplates, scheduleAthleticsTrainingBlock } from "./trainingBlockService";
@@ -130,7 +131,27 @@ it("moves a saved workout within its block without changing sets, notes, or its 
 it("uses the existing tournament reward even when no sets are needed", async () => {
   const tournament: AthleticsBlockTemplateActivity = { ...routine, kind: "volleyball", volleyballType: "tournament", exercises: [] };
   const blockId = await saveLogBlock({ ...input, routines: [tournament] });
-  const { xpAwarded } = await saveWorkoutLog({ blockId, routineId: routine.id, date: "2020-11-04", notes: "", exercises: {} });
+  await saveAtlasHabit({ title: "Lift", category: "Fitness", options: [], weekdays: [3], start: "2020-11-02" });
+  const { xpAwarded, liftCheckedIn } = await saveWorkoutLog({ blockId, routineId: routine.id, date: "2020-11-04", notes: "", exercises: {} });
+  expect(liftCheckedIn).toBe(false);
+  expect((await readHabitViews())[0].entries.size).toBe(0);
   expect(xpAwarded).toBe(50);
   expect(await db.xpEvents.toArray()).toMatchObject([{ amount: 50, actionType: "volleyball-tournament" }]);
+});
+
+it("checks off only Lift on the actual gym date, once, and preserves a manual option", async () => {
+  const blockId = await saveLogBlock(input);
+  await setHabitCategoryPillar("Fitness", "athletics");
+  const habit = { category: "Fitness", options: ["Upper body"], weekdays: [1], start: "2020-11-02" };
+  const liftId = await saveAtlasHabit({ ...habit, title: "  LiFt  " });
+  const otherId = await saveAtlasHabit({ ...habit, title: "Lift more" });
+  await setHabitCheckIn(liftId, "2020-11-02", { option: "Upper body" });
+  const log = { blockId, routineId: routine.id, notes: "", exercises: {} };
+  expect((await saveWorkoutLog({ ...log, date: "2020-11-02" })).liftCheckedIn).toBe(false);
+  expect((await saveWorkoutLog({ ...log, date: "2020-11-04" })).liftCheckedIn).toBe(true);
+  expect((await saveWorkoutLog({ ...log, date: "2020-11-04" })).liftCheckedIn).toBe(false);
+  expect((await db.habits.get(liftId))?.checkIns).toEqual({ "2020-11-02": { option: "Upper body" }, "2020-11-04": {} });
+  expect((await db.habits.get(otherId))?.checkIns).toBeUndefined();
+  expect(await db.xpEvents.filter(event => event.actionType === "habit-check-in" && event.date === "2020-11-04").count()).toBe(1);
+  expect(await db.plannedActivities.count()).toBe(0);
 });

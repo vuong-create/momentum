@@ -129,6 +129,18 @@ export async function saveAtlasHabit(input: {
 }
 
 export async function setHabitCheckIn(id: number, day: string, entry: CheckIn | null) {
+  return (await writeHabitCheckIn(id, day, entry, "manual")) ?? [];
+}
+
+export async function completeLiftHabitForWorkout(day: string) {
+  const matches = await db.habits.filter(habit => !habit.archivedOn && habit.title.trim().toLowerCase() === "lift").toArray();
+  if (matches.length !== 1 || matches[0].id === undefined) return false;
+  const period = periodOn(matches[0], day);
+  if (!period || period.weekdays?.length === 0) return false;
+  return (await writeHabitCheckIn(matches[0].id, day, {}, "workout")) !== null;
+}
+
+async function writeHabitCheckIn(id: number, day: string, entry: CheckIn | null, source: "manual" | "workout") {
   const today = todayKey();
   if (!isValidDateKey(day) || day > today) throw new Error("Choose today or an earlier day.");
   return db.transaction("rw", [db.habits, db.recurrenceRules, db.plannedActivities, db.appSettings, db.xpEvents], async () => {
@@ -137,9 +149,11 @@ export async function setHabitCheckIn(id: number, day: string, entry: CheckIn | 
     const rules = await db.recurrenceRules.filter(rule => rule.habitId === id).toArray();
     const tasks = await db.plannedActivities.filter(task => task.habitId === id && task.completed).toArray();
     const [view] = buildHabitViews([habit], rules, tasks);
-    if (!canLogHabit(view, day)) throw new Error("This habit wasn't scheduled on that date.");
+    if (source === "manual" && !canLogHabit(view, day)) throw new Error("This habit wasn't scheduled on that date.");
     if (entry?.option && !habit.options?.includes(entry.option)) throw new Error("That option is no longer available.");
     const existing = view.entries.get(day);
+    // A workout can log an off-schedule Lift day but must not overwrite a manual choice.
+    if (source === "workout" && existing) return null;
     if (entry ? existing && existing.option === entry.option : !existing) return [];
     const dedupeKey = `habit-check-in:${id}:${day}`;
     const award = await db.xpEvents.where("dedupeKey").equals(dedupeKey).first();
