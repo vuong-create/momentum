@@ -19,7 +19,7 @@ import {
 } from "../activities/services/activityService";
 import {
   isActivityCompleted,
-  isActivityVisible,
+  isActivityOnAgenda,
   resolveActivityScheduledDate,
 } from "../activities/services/activityLifecycle";
 import useScheduledWeeks from "../activities/hooks/useScheduledWeeks";
@@ -201,7 +201,7 @@ export default function HomeDashboard() {
     () =>
       tasks.filter(
         (activity) =>
-          !activity.habitId && isActivityVisible(activity) &&
+          isActivityOnAgenda(activity) &&
           resolveActivityScheduledDate(activity, todayKey) ===
           todayKey
       ),
@@ -216,10 +216,9 @@ export default function HomeDashboard() {
             resolveActivityScheduledDate(activity, todayKey);
 
           return (
-            isActivityVisible(activity) &&
+            isActivityOnAgenda(activity) &&
             Boolean(scheduledDate) &&
             scheduledDate! < todayKey &&
-            !activity.habitId &&
             !activity.completed
           );
         })
@@ -256,8 +255,7 @@ export default function HomeDashboard() {
           const activities =
             tasks.filter(
               (activity) =>
-                !activity.habitId &&
-                isActivityVisible(activity) &&
+                isActivityOnAgenda(activity) &&
                 resolveActivityScheduledDate(
                   activity,
                   todayKey

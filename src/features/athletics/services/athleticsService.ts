@@ -19,7 +19,6 @@ import {
   getActivityStatus,
   isActivityVisible,
 } from "../../activities/services/activityLifecycle";
-import { recordXPEvent } from "../../xp/XPService";
 import {
   getAthleticsTemplateActivityKind,
   getVolleyballActivityKind,
@@ -27,6 +26,7 @@ import {
   starterAthleticsTemplates,
 } from "../athleticsCatalog";
 import { getEffectivePlannedExercises } from "./septemberTrainingBlock";
+import { recordWorkoutCompletionXP } from "./workoutXP";
 
 export type AthleticsTemplateInput = {
   name: string;
@@ -484,9 +484,7 @@ async function findWorkoutPlan(workout: AthleticsWorkout) {
 }
 
 async function linkCompletionXP(
-  workout: AthleticsWorkout,
-  spontaneousXP: number,
-  actionType: string
+  workout: AthleticsWorkout & { id: number }
 ) {
   const linkedPlan = workout.plannedActivityId
     ? await db.plannedActivities.get(workout.plannedActivityId)
@@ -508,18 +506,7 @@ async function linkCompletionXP(
     };
   }
 
-  const award = await recordXPEvent({
-    amount: spontaneousXP,
-    source: `athletics-workout:${workout.id}`,
-    scope: "pillar",
-    pillar: "athletics",
-    actionType,
-    sourceType: "athletics-workout",
-    sourceId: String(workout.id),
-    description: workout.name,
-    dedupeKey: `athletics-workout:${workout.id}:completion`,
-    baseXP: spontaneousXP,
-  });
+  const award = await recordWorkoutCompletionXP(workout);
   return { xpEventId: award.id, xpAwarded: award.xpAwarded };
 }
 
@@ -541,7 +528,7 @@ export async function completeAthleticsWorkout(
 
       const priorWorkouts = await db.athleticsWorkouts.toArray();
       const personalRecords = detectPersonalRecords(workout, priorWorkouts);
-      const completion = await linkCompletionXP(workout, 20, "workout-completed");
+      const completion = await linkCompletionXP({ ...workout, id });
       const now = new Date().toISOString();
 
       await db.athleticsWorkouts.update(id, {
@@ -590,11 +577,7 @@ export async function logVolleyballSession(
         personalRecords: [],
       });
       const workout = (await db.athleticsWorkouts.get(workoutId))!;
-      const completion = await linkCompletionXP(
-        workout,
-        definition.xp,
-        `volleyball-${type}`
-      );
+      const completion = await linkCompletionXP({ ...workout, id: workoutId });
       await db.athleticsWorkouts.update(workoutId, completion);
 
       return {
@@ -750,22 +733,11 @@ export async function restoreAthleticsWorkout(id: number) {
           xpEventId: xpEvent?.id,
           xpAwarded: planCompletion.xpAwarded,
         };
+      } else if (workout.routineId !== undefined && workout.xpEventId === undefined) {
+        // Workouts logged before the form awarded XP keep their original history.
+        completion = { xpAwarded: 0 };
       } else {
-        const xp = workout.kind === "volleyball" && workout.volleyballType
-          ? getVolleyballDefinition(workout.volleyballType).xp
-          : 20;
-        const award = await recordXPEvent({
-          amount: xp,
-          source: `athletics-workout:${id}`,
-          scope: "pillar",
-          pillar: "athletics",
-          actionType: workout.kind === "volleyball" ? `volleyball-${workout.volleyballType}` : "workout-completed",
-          sourceType: "athletics-workout",
-          sourceId: String(id),
-          description: workout.name,
-          dedupeKey: `athletics-workout:${id}:completion`,
-          baseXP: xp,
-        });
+        const award = await recordWorkoutCompletionXP({ ...workout, id }, workout.routineId !== undefined ? workout.date : undefined);
         completion = { xpEventId: award.id, xpAwarded: award.xpAwarded };
       }
 

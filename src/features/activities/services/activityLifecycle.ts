@@ -104,6 +104,16 @@ export function isActivityVisible(
     status !== "cancelled";
 }
 
+export function getTrainingSessionIdFromActivity(activity: Pick<PlannedActivity, "activityKind">) {
+  const match = activity.activityKind?.match(/^athletics-plan-session:(\d+)$/);
+  return match ? Number(match[1]) : null;
+}
+
+export function isActivityOnAgenda(activity: PlannedActivity) {
+  // Legacy block mirrors remain available as history, not as Home/Planner tasks.
+  return !activity.habitId && getTrainingSessionIdFromActivity(activity) === null && isActivityVisible(activity);
+}
+
 export function isActivityWeeklyEligible(
   activity: PlannedActivity
 ) {

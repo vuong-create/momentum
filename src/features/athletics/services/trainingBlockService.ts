@@ -11,7 +11,7 @@ import {
   type PlannedActivity,
 } from "../../../database/db";
 import { cancelPlannedActivity, completePlannedActivity, createPlannedActivity, reopenPlannedActivity } from "../../activities/services/activityService";
-import { getActivityDisplayStatus, getActivityStatus, isActivityVisible } from "../../activities/services/activityLifecycle";
+import { getActivityDisplayStatus, getActivityStatus, getTrainingSessionIdFromActivity, isActivityVisible } from "../../activities/services/activityLifecycle";
 import {
   lowerAExercises,
   lowerBExercises,
@@ -203,9 +203,7 @@ function septemberSessionSeeds(): SessionSeed[] {
 function activityKind(sessionId: number) { return `athletics-plan-session:${sessionId}`; }
 function sessionActivityTitle(session: Pick<AthleticsPlannedSession, "kind" | "name" | "focus">) { return session.name || (session.kind === "volleyball" ? "Volleyball" : "Workout"); }
 function sessionActivityNotes(session: Pick<AthleticsPlannedSession, "phaseName" | "phaseGuidance" | "notes">) { return `${session.phaseName} · ${session.phaseGuidance}${session.notes ? `\n${session.notes}` : ""}`; }
-export function getTrainingSessionIdFromActivity(activity: Pick<PlannedActivity, "activityKind">) {
-  const match = activity.activityKind?.match(/^athletics-plan-session:(\d+)$/); return match ? Number(match[1]) : null;
-}
+export { getTrainingSessionIdFromActivity };
 export function isTrainingSessionActivity(activity: Pick<PlannedActivity, "activityKind">) { return getTrainingSessionIdFromActivity(activity) !== null; }
 
 export async function createSessionActivity(session: AthleticsPlannedSession & { id: number }) {

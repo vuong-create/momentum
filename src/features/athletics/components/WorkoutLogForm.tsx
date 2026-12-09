@@ -15,7 +15,7 @@ function reuseSet(previous: AthleticsSet, move: AthleticsPlannedExercise): SetDr
 
 export default function WorkoutLogForm({ routine, date, blockId, workouts, onSaved }: {
   routine: AthleticsBlockTemplateActivity; date: string; blockId: number; workouts: AthleticsWorkout[];
-  onSaved: (id: number, name: string, date: string) => void;
+  onSaved: (id: number, name: string, date: string, xpAwarded: number) => void;
 }) {
   const [draft, setDraft] = useState<Record<string, ExerciseDraft>>(() => Object.fromEntries(
     routine.exercises.map(move => [move.id, { sets: [blankSet()], notes: "" }]),
@@ -39,8 +39,8 @@ export default function WorkoutLogForm({ routine, date, blockId, workouts, onSav
     setSaving(true);
     setError("");
     try {
-      const id = await saveWorkoutLog({ blockId, routineId: routine.id, date, exercises: draft, notes });
-      onSaved(id, routine.name, date);
+      const { id, xpAwarded } = await saveWorkoutLog({ blockId, routineId: routine.id, date, exercises: draft, notes });
+      onSaved(id, routine.name, date, xpAwarded);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not save the workout.");
     } finally { pending.current = false; setSaving(false); }

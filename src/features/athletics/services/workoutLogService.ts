@@ -6,6 +6,7 @@ import {
 import { isActivityCompleted, toDateKey } from "../../activities/services/activityLifecycle";
 import { isValidDateKey } from "../../settings/services/backupRecordValidation";
 import { visibleAthleticsBlockTemplates } from "./trainingBlockService";
+import { recordWorkoutCompletionXP, workoutCompletionXPKey } from "./workoutXP";
 
 export function getBlockRoutines(template?: AthleticsBlockTemplate): AthleticsBlockTemplateActivity[] {
   if (!template) return [];
@@ -121,9 +122,9 @@ function parseSets(draft: ExerciseDraft | undefined, move: AthleticsPlannedExerc
 
 export async function saveWorkoutLog(input: {
   blockId: number; routineId: string; date: string; notes: string; exercises: Record<string, ExerciseDraft>;
-}): Promise<number> {
+}): Promise<{ id: number; xpAwarded: number }> {
   if (!isValidDateKey(input.date) || input.date > toDateKey(new Date())) throw new Error("Choose today or an earlier date.");
-  return db.transaction("rw", db.athleticsTrainingBlocks, db.athleticsBlockTemplates, db.athleticsWorkouts, async () => {
+  return db.transaction("rw", [db.athleticsTrainingBlocks, db.athleticsBlockTemplates, db.athleticsWorkouts, db.xpEvents], async () => {
     const block = await db.athleticsTrainingBlocks.get(input.blockId);
     if (!block?.templateId || block.deletedAt || input.date < block.startDate || input.date > block.endDate) {
       throw new Error("Choose a date within this block.");
@@ -138,12 +139,16 @@ export async function saveWorkoutLog(input: {
       return sets.length || notes ? [{ id: move.id, name: move.name, sets, notes, logMode: modeForExercise(move),
         category: move.category, tracking: move.tracking, targetLabel: move.targetLabel, repRange: move.repRange }] : [];
     });
-    return db.athleticsWorkouts.add({
+    const workout: AthleticsWorkout = {
       trainingBlockId: input.blockId, routineId: routine.id, name: routine.name,
       kind: routine.kind === "volleyball" ? "volleyball" : "gym", volleyballType: routine.volleyballType,
       status: "completed", date: input.date, exercises, notes: input.notes.trim() || undefined,
       startedAt: timestamp, updatedAt: timestamp, completedAt: timestamp, personalRecords: [],
-    });
+    };
+    const id = await db.athleticsWorkouts.add(workout);
+    const award = await recordWorkoutCompletionXP({ ...workout, id }, input.date);
+    await db.athleticsWorkouts.update(id, { xpEventId: award.id });
+    return { id, xpAwarded: award.xpAwarded };
   });
 }
 
@@ -155,14 +160,51 @@ export function exerciseHistory(workouts: AthleticsWorkout[], exercise: Pick<Ath
       .map(move => ({ log, exercise: move, sets: move.sets.filter(set => set.completed) })));
 }
 
-export type CalendarEntry = { key: string; date: string; name: string; workout?: AthleticsWorkout; legacyId?: number };
+export type CalendarEntry = { key: string; date: string; name: string; blockId?: number; workout?: AthleticsWorkout; legacyId?: number };
+
+export function isWorkoutDateWithinBlock(date: string, block: Pick<AthleticsTrainingBlock, "startDate" | "endDate"> | undefined, today: string) {
+  return isValidDateKey(date) && date <= today && (!block || (date >= block.startDate && date <= block.endDate));
+}
+
+export async function moveWorkoutCalendarEntry(entry: Pick<CalendarEntry, "workout" | "legacyId">, date: string) {
+  const today = toDateKey(new Date());
+  if (!isWorkoutDateWithinBlock(date, undefined, today)) throw new Error("Choose today or an earlier date.");
+
+  return db.transaction("rw", [db.athleticsWorkouts, db.athleticsPlannedSessions, db.athleticsTrainingBlocks, db.plannedActivities, db.xpEvents], async () => {
+    const workout = entry.workout?.id === undefined ? undefined : await db.athleticsWorkouts.get(entry.workout.id);
+    const session = entry.workout || entry.legacyId === undefined ? undefined : await db.athleticsPlannedSessions.get(entry.legacyId);
+    const id = workout?.trainingBlockId ?? session?.blockId;
+    const block = id === undefined ? undefined : await db.athleticsTrainingBlocks.get(id);
+    if (!isWorkoutDateWithinBlock(date, block, today)) throw new Error("Keep the workout within its block dates.");
+
+    const updatedAt = new Date().toISOString();
+    if (workout?.id !== undefined && workout.status === "completed" && !workout.deletedAt) {
+      await db.athleticsWorkouts.update(workout.id, { date, updatedAt });
+      if (workout.xpEventId !== undefined) {
+        const xp = await db.xpEvents.get(workout.xpEventId);
+        if (xp?.dedupeKey === workoutCompletionXPKey(workout.id)) {
+          await db.xpEvents.update(workout.xpEventId, { date });
+        }
+      }
+      return;
+    }
+    if (session?.id !== undefined && !session.deletedAt && session.kind !== "recovery" && session.plannedActivityId !== undefined) {
+      const task = await db.plannedActivities.get(session.plannedActivityId);
+      if (task && !task.deletedAt && isActivityCompleted(task)) {
+        await db.athleticsPlannedSessions.update(session.id, { workoutDateOverride: date, updatedAt });
+        return;
+      }
+    }
+    throw new Error("That completed workout is no longer available.");
+  });
+}
 
 export function workoutCalendarEntries(workouts: AthleticsWorkout[], sessions: AthleticsPlannedSession[], activities: PlannedActivity[]): CalendarEntry[] {
   const completed = workouts.filter(log => log.status === "completed" && !log.deletedAt);
   const associated = new Set(completed.flatMap(log => log.plannedActivityId === undefined ? [] : [log.plannedActivityId]));
   const byId = new Map(activities.map(activity => [activity.id, activity]));
   return [
-    ...completed.map(workout => ({ key: `workout-${workout.id}`, name: workout.name, date: workout.date, workout })),
+    ...completed.map(workout => ({ key: `workout-${workout.id}`, name: workout.name, date: workout.date, blockId: workout.trainingBlockId, workout })),
     ...sessions.flatMap(session => {
       const task = session.plannedActivityId && byId.get(session.plannedActivityId);
       if (!task || session.deletedAt || session.kind === "recovery" || task.deletedAt || associated.has(session.plannedActivityId!) || !isActivityCompleted(task)) return [];
@@ -170,7 +212,7 @@ export function workoutCalendarEntries(workouts: AthleticsWorkout[], sessions: A
       const timestamp = completedAt && Date.parse(completedAt);
       const date = completedAt && isValidDateKey(completedAt) ? completedAt :
         typeof timestamp === "number" && Number.isFinite(timestamp) ? toDateKey(new Date(timestamp)) : session.date;
-      return [{ key: `legacy-${session.id}`, legacyId: session.id, name: session.name, date }];
+      return [{ key: `legacy-${session.id}`, legacyId: session.id, name: session.name, date: session.workoutDateOverride ?? date, blockId: session.blockId }];
     }),
   ];
 }

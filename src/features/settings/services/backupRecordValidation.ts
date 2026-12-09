@@ -20,7 +20,7 @@ const requiredFields: Record<string, Record<string, "string" | "number" | "boole
   pomodoroSessions: { phase: "string", status: "string", durationMs: "number", remainingMs: "number", startedAt: "number" },
 };
 
-const dateFields = new Set(["date", "entryDate", "scheduledDate", "originalScheduledDate", "startDate", "endDate", "nextDate", "deadline", "weekStart", "weekEnd", "planningWeekStart", "recurrenceDate"]);
+const dateFields = new Set(["date", "entryDate", "scheduledDate", "originalScheduledDate", "startDate", "endDate", "nextDate", "deadline", "weekStart", "weekEnd", "planningWeekStart", "recurrenceDate", "workoutDateOverride"]);
 const amountFields = new Set(["amount", "baseAmount", "rolloverAmount", "expectedIncome", "targetAmount"]);
 const enums: Record<string, Record<string, string[]>> = {
   plannedActivities: { pillar: ["core", "chinese", "athletics", "cooking", "finance", "happiness"], difficulty: ["easy", "medium", "hard"], status: ["planned", "completed", "dismissed", "cancelled"] },
