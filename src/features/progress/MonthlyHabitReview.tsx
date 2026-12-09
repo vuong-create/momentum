@@ -21,7 +21,6 @@ export default function MonthlyHabitReview({ views, today }: { views: HabitView[
   const { weeks, rows, daily, totals } = useMemo(() => buildMonthlyHabitReview(views, month, today), [views, month, today]);
   const monthLabel = monthFormat.format(utc(month + "-01"));
   const max = Math.max(1, ...daily.map(item => item.count ?? 0));
-  const weekStarts = new Set(weeks.map(week => week.days[0]));
   const width = 720;
   const step = width / daily.length;
   const y = (value: number) => 96 - 88 * value / max;
@@ -71,8 +70,7 @@ export default function MonthlyHabitReview({ views, today }: { views: HabitView[
             <th scope="row" className="habit-month-name">
               <span className="habit-identity"><HabitIcon id={habit.icon} /><span>{habit.title}</span></span>
             </th>
-            {cells.map(({ day, state, option }) => <td key={day} data-today={day === today}
-              className={weekStarts.has(day) ? "habit-month-week-start" : undefined}
+            {cells.map(({ day, state, option }) => <td key={day} className="habit-month-day"
               title={`${habit.title} · ${dateFormat.format(utc(day))} · ${statusLabel[state]}${option ? ` · ${option}` : ""}`}>
               <span className="habit-month-pixel" data-state={state} aria-hidden="true" />
               <span className="habit-month-visually-hidden">{statusLabel[state]}{option ? `: ${option}` : ""}</span>

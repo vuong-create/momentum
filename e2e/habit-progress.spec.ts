@@ -76,6 +76,13 @@ test("habit options, yesterday corrections and charts stay in sync without Plann
   const cell = matrix.locator('[title="Read · Nov 3 · Done · 30 pages"]');
   const pixel = cell.locator(".habit-month-pixel");
   await expect(pixel).toHaveAttribute("data-state", "done");
+  const todayCell = matrix.locator('tbody td[title^="Read · Nov 4 ·"]');
+  await expect(todayCell).toHaveCount(1);
+  for (const dayCell of [cell, todayCell]) {
+    await expect(dayCell).toHaveCSS("border-bottom-width", "0px");
+    await expect(dayCell).toHaveCSS("border-left-width", "0px");
+    await expect(dayCell).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  }
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const square = (await pixel.boundingBox())!;
