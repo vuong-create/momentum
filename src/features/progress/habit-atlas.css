@@ -62,10 +62,11 @@
 .habit-atlas .atlas-category-pillar select { padding: 4px 8px; font-size: 12px; }
 .atlas-group h2 span { width: 8px; height: 8px; background: var(--habit-accent); }
 .atlas-group h2 small { color: var(--habit-muted); font-weight: 400; }
-.atlas-card-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 352px), 1fr)); }
+.atlas-card-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .atlas-card-grid[data-wide="true"] { grid-template-columns: 1fr; }
-.atlas-card { min-width: 0; padding: 12px; display: grid; gap: 9px; }
-.atlas-card-stats { display: flex; gap: 8px 16px; flex-wrap: wrap; color: var(--habit-muted); font-size: 11px; padding-block: 2px 4px; }
+.atlas-card { min-width: 0; padding: 8px; display: grid; gap: 5px; }
+.atlas-card > :is(header, footer) { gap: 4px 8px; }
+.atlas-card-stats { display: flex; gap: 4px 12px; flex-wrap: wrap; color: var(--habit-muted); font-size: 11px; }
 .atlas-card-stats b { color: var(--habit-ink); font-size: 14px; margin-right: 3px; }
 .atlas-calendar { --habit-cell: 16px; --habit-cell-gap: 2px; display: flex; gap: 5px; min-width: 0; }
 .atlas-weekday-axis, .atlas-calendar-week { display: grid; grid-template-rows: 14px repeat(7, var(--habit-cell)); gap: var(--habit-cell-gap); flex: none; }

@@ -13,6 +13,7 @@ import HabitIcon from "./HabitIcon";
 import HabitEditor from "./HabitEditor";
 import HabitHeatmap from "./HabitHeatmap";
 import ProgressAnalytics from "./ProgressAnalytics";
+import MonthlyHabitReview from "./MonthlyHabitReview";
 import { habitTotals, rangeEnding } from "./habitAnalytics";
 import { canLogHabit, deleteAtlasHabit, milestones, pillarForHabitCategory, readHabitCategoryPillars, readHabitViews,
   setHabitArchived, setHabitCategoryPillar, setHabitCheckIn, streakFor,
@@ -100,14 +101,20 @@ export default function ProgressAtlas() {
       <label>Find a habit<input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search habits" /></label>
       <label>Category<select value={category} onChange={e => setCategory(e.target.value)}><option value="">All categories</option>
         <option value="ungrouped">{ungrouped}</option>{categories.map(name => <option key={name} value={"group:" + name}>{name}</option>)}</select></label>
-      <label>Range<select value={weeks} onChange={e => setWeeks(Number(e.target.value))}><option value={12}>12 weeks</option><option value={53}>Year</option></select></label>
-      {tab === "habits" && <><label>Sort within groups<select value={sort} onChange={e => setSort(e.target.value)}>
+      {tab === "habits" && <><label>Range<select value={weeks} onChange={e => setWeeks(Number(e.target.value))}><option value={12}>12 weeks</option><option value={53}>Year</option></select></label>
+      <label>Sort within groups<select value={sort} onChange={e => setSort(e.target.value)}>
         <option value="name">Name</option><option value="streak">Current streak</option><option value="rate">28-day consistency</option>
       </select></label><button type="button" className="glass-button glass-button-compact" aria-pressed={archived} onClick={() => { setArchived(!archived); setSelected(undefined); setConfirmDelete(undefined); }}>Archived</button></>}
     </div>
     {editing !== undefined && <HabitEditor key={editing} view={editView} today={today} categories={categories} onClose={() => setEditing(undefined)} />}
     <div role="status">{reward ? <p className="habit-reward-toast">{reward}</p> : status && <p>{status}</p>}</div>
-    {!views ? <p>Loading your habit history…</p> : tab === "analytics" ? <ProgressAnalytics views={filtered} today={today} weeks={weeks} onInspect={showHeatmaps} /> : <>
+    {!views ? <p>Loading your habit history…</p> : tab === "analytics" ? <>
+      <MonthlyHabitReview views={filtered} today={today} />
+      <div className="habit-pattern-header"><h2 className="app-section-title">Longer-term patterns</h2>
+        <label>Range<select value={weeks} onChange={e => setWeeks(Number(e.target.value))}><option value={12}>12 weeks</option><option value={53}>Year</option></select></label>
+      </div>
+      <ProgressAnalytics views={filtered} today={today} weeks={weeks} onInspect={showHeatmaps} />
+    </> : <>
       <div className="atlas-legend"><span><i data-state="done" /> Done</span><span><i data-state="due" /> Scheduled, not logged</span>
         <span><i data-state="off" /> Not scheduled</span><span>Select a square or pick a past date to edit.</span></div>
       {detailView && selected && <section className="habit-surface atlas-detail" aria-label="Edit dated check-in">

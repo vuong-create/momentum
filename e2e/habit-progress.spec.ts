@@ -67,6 +67,23 @@ test("habit options, yesterday corrections and charts stay in sync without Plann
   await expect(page.getByText("First Check-In", { exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("habit-heatmaps.png"), animations: "disabled" });
   await page.getByRole("button", { name: "Analytics", exact: true }).click();
+  const monthly = page.getByRole("region", { name: "November 2026" });
+  const matrix = monthly.getByRole("table", { name: "Daily habit check-ins for November 2026" });
+  await expect(matrix.getByRole("rowheader", { name: "Read", exact: true })).toBeVisible();
+  await expect(matrix.getByText("Learning", { exact: true })).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Category", exact: true }).selectOption("group:Learning");
+  await expect(matrix.getByRole("rowheader", { name: "Read", exact: true })).toBeVisible();
+  const cell = matrix.locator('[title="Read · Nov 3 · Done · 30 pages"]');
+  const pixel = cell.locator(".habit-month-pixel");
+  await expect(pixel).toHaveAttribute("data-state", "done");
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const square = (await pixel.boundingBox())!;
+    expect(square).toMatchObject({ width: 15, height: 15 });
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(matrix.locator('[title="Read · Nov 5 · Future date"]')).toHaveCount(1);
+  await expect(monthly.getByRole("heading", { name: "Daily check-ins" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Weekday patterns" })).toBeVisible();
   const currentWeek = page.getByRole("button", { name: /3 of 3 scheduled; view check-ins/ });
   await expect(currentWeek.locator(".habit-bar-column > i")).toHaveCSS("background-color", accent);
@@ -74,8 +91,16 @@ test("habit options, yesterday corrections and charts stay in sync without Plann
   await expect(page.locator(".habit-option-bar")).toHaveCount(3);
   await page.screenshot({ path: testInfo.outputPath("habit-analytics.png"), animations: "disabled" });
   await page.getByLabel("Range").selectOption("53");
+  await expect(matrix).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  const scroll = page.getByRole("region", { name: "Scrollable monthly habit grid" });
+  expect(await scroll.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  await page.getByRole("button", { name: "Previous habit month" }).click();
+  await expect(page.getByRole("heading", { name: "October 2026" })).toBeVisible();
+  await expect(page.getByText("No habits were tracked this month with the current filters.")).toBeVisible();
+  await page.getByRole("button", { name: "This month" }).click();
+  await expect(matrix).toBeVisible();
   await page.getByRole("button", { name: "Habits", exact: true }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
