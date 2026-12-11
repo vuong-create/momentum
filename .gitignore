@@ -2,6 +2,9 @@ node_modules
 dist
 .env
 .env.local
+.env.*.local
+dexie-cloud.json
+dexie-cloud.key
 
 .DS_Store
 
