@@ -60,3 +60,25 @@ explicit migration from numeric local IDs, stable cross-device references, and
 an opt-in rollout tested against a copy. Add Athletics first, then task and habit
 completion (including XP deduplication), then the ledger. Ledger rollout must
 test duplicate transactions, closed months, reconciliation, and verified backups.
+
+### Prepare a local Athletics-only copy
+
+In the Mac Momentum app, use Settings to export a regular backup. Keep that
+full backup on your Mac. From this checkout, run the following with your file:
+
+```sh
+node scripts/prepare-athletics-pilot.mjs "/path/to/momentum-backup.json"
+```
+
+This dry run prints block and workout counts and the size of the filtered data.
+If those counts look right, add a second argument for a new local output path:
+
+```sh
+node scripts/prepare-athletics-pilot.mjs "/path/to/momentum-backup.json" "/path/to/athletics-pilot.json"
+```
+
+The output keeps active/non-deleted blocks, their available routines, and
+completed/non-deleted workouts and sets. It excludes Finance, tasks, habits,
+XP, and app preferences. Workout notes are kept and may be personal. The
+script cannot overwrite a file or upload anything. Do not load this copy into
+the sample cloud database; a separate private Athletics pilot is the next step.
